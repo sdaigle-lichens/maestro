@@ -45,6 +45,11 @@ in [Epics](epics.md).
   `node_modules` is never mounted over.
 - Commands (`installCommandFor`): pnpm `install --frozen-lockfile --store-dir /pnpm-store` (the only one with a store
   volume), yarn `install --frozen-lockfile`, npm `ci`. `MAESTRO_WORKER_NO_INSTALL=1` skips the step.
+- **Store variables (`457`).** Every container that mounts the store sets `npm_config_store_dir` and
+  `pnpm_config_store_dir`: pnpm 12 ignores the first, older versions the second. Without the one it reads, the worker's
+  own install leaves a store folder in the worktree, which blocks the merge.
+- **After a merge (`457`).** The merge turn prints the same install for a lockfile the merge changed (see
+  [Landing](landing.md)). A worker launched with no install has no store volume, so there that pnpm command fails.
 - A failed prepare or install still starts the worker, with a `maestro worker:` line. A prepare that prints a NOT ready
   line stops the launch (`329`).
 

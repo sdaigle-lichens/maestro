@@ -192,6 +192,7 @@ export {
   routesFrom,
   handoffPairs,
   testHintRoutes,
+  brokenTestsRefreshRoutes,
   laterSuccessSteps,
   type HandoffRoute,
 } from "../handoff-routes.js";
@@ -340,6 +341,7 @@ export {
   HANDBACK_POLL_MS,
   isHandbackCall,
 } from "../handoff-label.js";
+export { handoffStatus } from "../text.js";
 
 // The hand-back gate (`275`): refuse a bad hand-back at the PreToolUse of the call, once per wrong label and
 // run (`395`: a channel path every time, capped). Pure.
@@ -369,6 +371,8 @@ export {
   checkHandoff,
   checkRoute,
   checkPayload,
+  checkBrokenTestsRefresh,
+  isBlockingIssue,
   routedEdgeLabel,
   reportVerdict,
   BLOCKED_LABEL,
@@ -384,6 +388,7 @@ export {
   handoffCandidates,
   payloadRequirement,
   testHintRequirement,
+  brokenTestsRefreshRequirement,
   payloadWrittenSince,
   readProjectHandoff,
   runStartedAt,
@@ -401,6 +406,8 @@ export {
   INTERIM_SETTLED_KIND,
   type InterimSettlement,
 } from "../interim-stop.js";
+// `457`: a late hand-back read as the on-time entry it would have been. `fs` only.
+export { withLateHandbacks } from "../late-handback.js";
 
 // A resumed loop-back target gets its lane by path through the orchestrator's SendMessage, since a
 // resume never receives SubagentStart's additionalContext (`088`). `fs`/`path` only.
@@ -411,6 +418,7 @@ export {
   recordPathDeliveries,
   dropPathDeliveries,
   restoreInterruptedDeliveries,
+  stampLateHandback,
   lastFinishedRunAt,
   lastResumableEndAt,
   latestWorkflowHandoff,

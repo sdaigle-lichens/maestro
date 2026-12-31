@@ -221,6 +221,24 @@ export function testHintRequirement(
 }
 
 /**
+ * `457`: the instruction for `routes` (resolved from `brokenTestsRefreshRoutes()`), or null when there
+ * are none: a builder whose cold review fix is done writes its test payload again in that run. File
+ * names only, the shape is the one its `success` payload already has.
+ */
+export function brokenTestsRefreshRequirement(routes: PayloadRoute[]): string | null {
+  if (routes.length === 0) return null;
+  const lines = routes.map(
+    (r) => `- with \`HANDOFF: ${r.label}\` → also write \`${shown(r)}\` (for \`${r.receiver}\`)`
+  );
+  return (
+    "REQUIRED when you hand a cold review fix back: the fix can change which tests are broken, so also write your whole test " +
+    "payload again, with `brokenTests` and your test run (command, result, tree) as they are now, even when they " +
+    "did not change. The stop hook names the file when this run did not write it. Nothing of it goes in the cold " +
+    `reviewer's payload.\n${lines.join("\n")}`
+  );
+}
+
+/**
  * When this run of `agentId` started: the timestamp of the LAST `kind:"dispatch"` log entry for
  * it (a resume logs a fresh dispatch, so a resumed pass is measured from its own start). Null when
  * the log has none.

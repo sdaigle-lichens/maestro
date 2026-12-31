@@ -31,7 +31,7 @@ Launch refusals (each ends "the worker was not started", never a value):
 
 - a relative path, or one inside the repository or a task worktree;
 - an env file that is missing, non-regular, unreadable or over 1 MiB; a folder that is missing or not a directory;
-- a bad variable or file name, a name set by both routes, or a reserved name (`ANTHROPIC_*`, `CLAUDE_*`, `HOME`, `PATH`, `NODE_PATH`, every name the launcher's argument builders set and their families `MAESTRO_*`, `GIT_*`, `npm_*`, CI exact);
+- a bad variable or file name, a name set by both routes, or a reserved name (`ANTHROPIC_*`, `CLAUDE_*`, `HOME`, `PATH`, `NODE_PATH`, every name the launcher's argument builders set and their families `MAESTRO_*`, `GIT_*`, `npm_*`, `pnpm_*`, CI exact);
 - an env-file line that is an `export ` line, a quoted value, has no `=`, or has a bad name (reported by line number).
 
 ## What a worker skips from claude-tools' guardrails (`272`)
@@ -67,7 +67,7 @@ A committed, reviewed project file that runs only inside the image build, as roo
 | Any other word | Refused: FROM (a new stage discards maestro's image), USER, ENTRYPOINT, CMD, WORKDIR, SHELL, ONBUILD, unknown words. |
 | ADD, COPY without `--from` | Refused. The build context holds only maestro's own files. |
 | Heredoc | Refused: any word with two `<`. A run of exactly three (`<<<`) is set aside. |
-| ENV | Plain identifier name. Reserved names refused: HOME, NODE_PATH, `CLAUDE_*`, `ANTHROPIC_*`, `npm_config_*`, `COREPACK_*`. PATH only as a plain prepend (`isPathPrepend`, optionally in double quotes). |
+| ENV | Plain identifier name. Reserved names refused: HOME, NODE_PATH, `CLAUDE_*`, `ANTHROPIC_*`, `npm_config_*` and `pnpm_config_*` (any case, `457`), `COREPACK_*`. PATH only as a plain prepend (`isPathPrepend`, optionally in double quotes). |
 | Leftover `\` | A continuation open at end of file is refused: it would swallow maestro's next line. A whole-fragment re-read checks the emitted lines read back unchanged. |
 
 **COPY rule (exact):** the leading words starting with `--` are the flags. Each must be plain (`--name` or `--name=value`, no quote, backslash or whitespace) and a bare `--` is refused. Exactly one of them is a `--from` flag, counted in any case, and it must be lowercase `--from=<non-empty value>`. Reason: buildkit flag names are case-sensitive, and an empty From reads the COPY from the build context. Sources and destination are unrestricted.

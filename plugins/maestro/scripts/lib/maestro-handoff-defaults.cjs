@@ -258,12 +258,16 @@ var TEST_TO_REVIEWER_V7 = TEST_TO_REVIEWER_V6.replace(
   "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
 `
 );
-var TEST_TO_REVIEWER = TEST_TO_REVIEWER_V7.replace(
+var TEST_TO_REVIEWER_V8 = TEST_TO_REVIEWER_V7.replace(
   `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
 `,
   () => `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <the test covering each branch; every row needs one, or 'untested: <reason>'>, or 'none'"],
   "builder_behaviors": ["<each \`behaviors\` entry from the builder's hints> => <the test covering it; every entry needs one, or 'untested: <reason>'>, or 'none'"],
 `
+);
+var TEST_TO_REVIEWER = TEST_TO_REVIEWER_V8.replace(
+  "<acceptance criterion> => <test names, or 'untested: <reason>'>",
+  () => "<acceptance criterion> => <test names, or 'untested: <what makes a test impossible here, e.g. it needs a live host>'; 'not done yet', 'out of time' and 'covered by the builder' are no reasons: do that work first. A test that passes because its target is missing or not installed counts as no test>"
 );
 var SEED_HANDOFFS = {
   "backend/frontend": BACKEND_TO_FRONTEND,
@@ -397,6 +401,7 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "failing_tests": ["<test name \u2014 behavior it expects>"],\n    "test_files_added": ["<list, or \'none\'>"],\n    "implementation_targets": ["<component/page the frontend must implement>"],\n    "how_to_run": ["<command to run the failing tests, or \'none\'>"]\n  }\n}\n```'
   ],
   "test/reviewer": [
+    TEST_TO_REVIEWER_V8,
     TEST_TO_REVIEWER_V7,
     TEST_TO_REVIEWER_V6,
     TEST_TO_REVIEWER_V5,

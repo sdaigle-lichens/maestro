@@ -16,6 +16,13 @@
 //   fits           the written text is a word-boundary prefix of the edge's own text (verdict prefix
 //                  stripped), OR names the edge's receiver as a whole word.
 //   result         one fit = near; two or more = ambiguous; none = none.
+//
+// The success receiver's bare name (`457`), tried before the rule above: a report whose verdict is
+// SUCCESS and whose WHOLE label is the name of the agent the step's success edge leads to
+// (`HANDOFF: reviewer`) means success, and routes there as a near-miss on the `success` edge. It is
+// ambiguous, so nothing is guessed, when a condition edge leads to that same agent, when a condition
+// label fits the word too, or when the caller marked the success route `receiverShared`. With a FAIL
+// verdict or none, or with any other word in the label, this rule never applies.
 
 import { normalizeHandoffLabel } from "./handoff-label.js";
 
@@ -23,6 +30,8 @@ import { normalizeHandoffLabel } from "./handoff-label.js";
 export interface RouteRef {
   label: string;
   receiver?: string | null;
+  /** `457`: on a `success` route only, see `HandoffRoute.receiverShared`. */
+  receiverShared?: boolean;
 }
 
 export type RouteResolution<R extends RouteRef> =
@@ -80,6 +89,21 @@ export function resolveHandoffRoute<R extends RouteRef>(
     if (isWordPrefix(text, bodyOf(r.label))) return true;
     return !!r.receiver && namesWord(text, r.receiver);
   });
+
+  // `457`: the bare name of the success receiver. Same answer whichever caller asks, exact text only.
+  const onward =
+    verdict === "SUCCESS"
+      ? routes.find((r) => r.label.toLowerCase() === SUCCESS_LABEL && r.receiver && want === r.receiver.toLowerCase())
+      : undefined;
+  if (onward) {
+    const others = routes.filter(
+      (r) =>
+        r.label.toLowerCase() !== SUCCESS_LABEL && (r.receiver?.toLowerCase() === want || fits.some((f) => f === r))
+    );
+    if (others.length === 0 && !onward.receiverShared) return { kind: "near", route: onward, written };
+    return { kind: "ambiguous", candidates: [onward, ...others] };
+  }
+
   if (fits.length === 1) return { kind: "near", route: fits[0], written };
   if (fits.length > 1) return { kind: "ambiguous", candidates: fits };
   return { kind: "none" };

@@ -13,6 +13,7 @@ Source: `apps/maestro/src/core/repl-code.ts` (tables `TOOLS`, `JUST`, `GIT`, `RE
 | read | `cat`, `head`, `tail`, `ls`, `wc`, `grep`, `egrep`, `fgrep`, `rg`, `sort`, `uniq`, `find`, `echo`, `diff`, `stat`, `file`, `which`, `cut`, `nl`, `basename`, `dirname`, `realpath`, `uname`, `date`, `du`, `df` |
 | sed | `sed -n <range>p` only |
 | just | `test`, `lint`, `typecheck`, `check`, `verify`; flags `--list`, `--dry-run`, `--justfile`, `--working-directory` |
+| just affected-tests (`457`) | `just affected-tests`, `just affected-tests --list`, `just affected-tests --base <one plain revision>`, alone in its command: no chaining, pipe or redirection, a pipe to `tail` and `2>&1` included (`affectedTestsFits`, `affectedTestsAlone`). Like test and verify, the name is a convention: in another project it runs that project's own recipe |
 | package runners | `pnpm`/`npm`/`yarn` with `--filter`, `--dir`/`-C`, a `run` of test, lint, check, typecheck or verify, or `exec` of an allowed tool |
 | tools | `vitest`, `eslint`, `prettier`, `tsc`, `turbo` |
 | shell | `/dev/null` and `2>&1`-style redirects; `;`, `|`, `&` and newline split segments |
@@ -20,7 +21,8 @@ Source: `apps/maestro/src/core/repl-code.ts` (tables `TOOLS`, `JUST`, `GIT`, `RE
 ## Refused
 
 - `cd dir && cmd` (`cd` has no template).
-- `just lint-file`, `just format-file` (only the five recipes above).
+- `just lint-file`, `just format-file` (only the recipes above).
+- `just affected-tests` with `--range`, a range (`a..b`, `rev^!`), `--base=<rev>`, `--list` and `--base` together, a justfile or folder option, a second recipe, or any chaining, pipe or redirection, even with an allowed command; the same name through `pnpm`, `npm`, `yarn` or `turbo`.
 - `git diff --output`, any write-capable git form.
 - `sed -i`, `sed` with anything but `-n <range>p`.
 - `find -exec`, `node`, `pnpm refresh:runtime`.

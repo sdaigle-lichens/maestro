@@ -19,7 +19,7 @@ import {
 } from "./manager-approval.js";
 import type { MaestroConfigV3 } from "./types.js";
 import { readJsonSafe } from "./config.js";
-import { gitdirOf, realPathOrResolved, shellQuoteAlways } from "./runtime-helpers.js";
+import { gitdirOf, realPathOrResolved, shellQuoteAlways, shellQuoteIfNeeded } from "./runtime-helpers.js";
 import { worktreeBranchFor, worktreePathFor } from "./worktree.js";
 import {
   CONTAINER_HERDR_HOOK,
@@ -1047,31 +1047,62 @@ export function workspaceModuleDirs(root: string): string[] {
   return [".", ...[...found].filter((d) => !excluded.has(d)).sort()];
 }
 
+const LOCKFILES = { pnpm: "pnpm-lock.yaml", yarn: "yarn.lock", npm: "package-lock.json" } as const;
+
 /** `216`: the package manager of a worktree: package.json `packageManager`, else the lockfile, else null. */
 export function worktreePackageManager(root: string): "pnpm" | "yarn" | "npm" | null {
   const pkg = readJsonSafe(path.join(root, "package.json")) as Record<string, unknown> | null;
   const pm = parsePackageManager(pkg?.packageManager)?.split("@")[0];
   if (pm === "pnpm" || pm === "yarn" || pm === "npm") return pm;
-  if (fs.existsSync(path.join(root, "pnpm-lock.yaml"))) return "pnpm";
-  if (fs.existsSync(path.join(root, "yarn.lock"))) return "yarn";
-  if (fs.existsSync(path.join(root, "package-lock.json"))) return "npm";
+  for (const pm of ["pnpm", "yarn", "npm"] as const) if (fs.existsSync(path.join(root, LOCKFILES[pm]))) return pm;
   return null;
 }
 
-/** `216`: the in-container install, reproducible from the lockfile; null for a manager with no such command here. */
-export function installCommandFor(pm: string | null): string[] | null {
+/**
+ * `216`: the in-container install, reproducible from the lockfile; null for a manager with no such command here.
+ * `457`: with `dir` (one plain word of the list, never quoted here) it installs that folder from anywhere.
+ */
+export function installCommandFor(pm: string | null, dir?: string): string[] | null {
+  const at = (flag: string) => (dir ? [flag, dir] : []);
   if (pm === "pnpm")
     return [
       "pnpm",
+      ...at("--dir"),
       "install",
       "--frozen-lockfile",
       "--config.confirmModulesPurge=false",
       "--store-dir",
       CONTAINER_PNPM_STORE,
     ];
-  if (pm === "yarn") return ["yarn", "install", "--frozen-lockfile"];
-  if (pm === "npm") return ["npm", "ci"];
+  if (pm === "yarn") return ["yarn", ...at("--cwd"), "install", "--frozen-lockfile"];
+  if (pm === "npm") return ["npm", ...at("--prefix"), "ci"];
   return null;
+}
+
+/** `457`: the install step of a Docker worker's merge turn: the lockfile it depends on, and the exact command. */
+export interface MergeTurnInstall {
+  lockfile: string;
+  command: string;
+}
+
+/**
+ * `457`: that step for `folder`, the worktree's plain path: each word is quoted here for the shell the worker
+ * pastes it in. The package manager is read from the main checkout, as the launcher reads it. Null when it is
+ * unknown: the launcher installs nothing then either.
+ */
+export function mergeTurnInstall(root: string, folder: string): MergeTurnInstall | null {
+  const pm = worktreePackageManager(root);
+  const command = installCommandFor(pm, folder);
+  return pm && command ? { lockfile: LOCKFILES[pm], command: command.map(shellQuoteIfNeeded).join(" ") } : null;
+}
+
+/**
+ * `216`, `457`: the shared store, for every pnpm run in a container that mounts it. pnpm 12 reads only
+ * `pnpm_config_*` from the environment, older versions `npm_config_*`.
+ */
+function pnpmStoreEnvArgs(mounts: Mount[]): string[] {
+  if (!mounts.some((m) => m.target === CONTAINER_PNPM_STORE)) return [];
+  return ["npm_config_store_dir", "pnpm_config_store_dir"].flatMap((n) => ["-e", `${n}=${CONTAINER_PNPM_STORE}`]);
 }
 
 /**
@@ -1147,8 +1178,7 @@ export function workerInstallArgs(o: InstallArgsInput): string[] {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-install`];
   args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", "CI=true");
   args.push(...containerGitConfigArgs()); // `281`
-  if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
-    args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
+  args.push(...pnpmStoreEnvArgs(o.mounts));
   for (const m of o.mounts) args.push("-v", mountArg(m));
   args.push("-w", o.worktreePath, o.tag, ...o.command);
   return args;
@@ -1270,8 +1300,7 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   if (o.mounts.some((m) => m.target === keptDir))
     args.push("-e", `${HERDR_STATE_FILE_ENV}=${keptDir}/${HERDR_STATE_FILE_NAME}`);
   // `216`: a later `pnpm install` by the worker reuses the shared store.
-  if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
-    args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
+  args.push(...pnpmStoreEnvArgs(o.mounts));
   // `191`: the one branch the reference-transaction guard lets this worker move.
   const ownBranch = worktreeBranchFor(path.basename(o.taskRel));
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
@@ -1389,7 +1418,7 @@ export function launcherEnvNames(): string[] {
  * `285`: why `name` may not come from `worker_env_file` or `worker_credentials.env`, or null when it may.
  * Reserved: ANTHROPIC_*, CLAUDE_*, HOME, PATH, NODE_PATH, every name the launcher sets
  * (`launcherEnvNames`) and the family of each (its first word through the first `_`: MAESTRO_*, GIT_*,
- * npm_*); a launcher name with no `_` (CI) is reserved alone.
+ * npm_*, pnpm_*); a launcher name with no `_` (CI) is reserved alone.
  */
 export function reservedEnvReason(name: string, launcherNames: readonly string[] = launcherEnvNames()): string | null {
   if (RESERVED_ENV_NAMES.includes(name) || RESERVED_ENV_PREFIXES.some((p) => name.startsWith(p)))
@@ -1940,8 +1969,9 @@ const RESERVED_ENV: ReadonlyArray<{ test: (name: string) => boolean; label: stri
   { test: (n) => n === "NODE_PATH", label: "NODE_PATH" },
   { test: (n) => n.startsWith("CLAUDE_"), label: "CLAUDE_*" },
   { test: (n) => n.startsWith("ANTHROPIC_"), label: "ANTHROPIC_*" },
-  // npm reads its config variables case-insensitively.
+  // npm reads its config variables case-insensitively; pnpm 12 reads its own in lower and upper case.
   { test: (n) => n.toLowerCase().startsWith("npm_config_"), label: "npm_config_*" },
+  { test: (n) => n.toLowerCase().startsWith("pnpm_config_"), label: "pnpm_config_*" },
   { test: (n) => n.startsWith("COREPACK_"), label: "COREPACK_*" },
 ];
 

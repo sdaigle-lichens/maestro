@@ -16,7 +16,7 @@
 // (`interimSettleEntry`). An interim stop logged since then carries `settles_in_log: true`, telling
 // a reader that no such line yet means "not settled yet", never "missing".
 
-import { checkHandoff, type HandoffIssue } from "./handoff-check.js";
+import { checkHandoff, reportVerdict, type HandoffIssue } from "./handoff-check.js";
 import { lastHandoffLabel } from "./handoff-label.js";
 import type { HandoffIssueRecord, PendingInterimStop } from "./types.js";
 
@@ -42,6 +42,8 @@ export interface InterimSettlement {
   stop: PendingInterimStop;
   as: "missing" | "late_handback";
   label: string | null;
+  /** `457`: a late hand-back's verdict: `next` routes from the logged line, as the judgement did from the text. */
+  verdict?: "SUCCESS" | "FAIL" | null;
   issue: HandoffIssue | null;
 }
 
@@ -67,6 +69,7 @@ export function interimSettleEntry(s: InterimSettlement, nowIso: string): Record
     stop_ts: s.stop.ts,
     settled_as: s.as,
     label: s.label,
+    ...(s.as === "late_handback" ? { verdict: s.verdict ?? null } : {}),
     ...(s.issue
       ? {
           handoff_issue: {
@@ -75,6 +78,9 @@ export function interimSettleEntry(s: InterimSettlement, nowIso: string): Record
             label: s.issue.label,
             message: s.issue.message,
             ...(s.issue.files ? { files: s.issue.files } : {}),
+            ...(s.issue.edge ? { edge: s.issue.edge } : {}),
+            ...(s.issue.candidates ? { candidates: s.issue.candidates } : {}),
+            ...(s.issue.non_blocking ? { non_blocking: true } : {}),
           },
         }
       : {}),
@@ -139,7 +145,9 @@ export function settleInterimStops(
   nowIso: string,
   recheck?: (stop: PendingInterimStop) => LandedHandback | null,
   /** `203`: the caller knows no later check will run (the path's last agent step), so every marker is final. */
-  final = false
+  final = false,
+  /** `457`: settle only the stops whose hand-back landed; every other marker is left exactly as it is. */
+  landedOnly = false
 ): { issues: HandoffIssueRecord[]; pending: Record<string, PendingInterimStop>; settled: InterimSettlement[] } {
   const issues: HandoffIssueRecord[] = [];
   const left: Record<string, PendingInterimStop> = {};
@@ -149,7 +157,13 @@ export function settleInterimStops(
     const landed = recheck ? recheck(p) : null;
     if (landed) {
       const found = landed.issue;
-      settled.push({ stop: p, as: "late_handback", label: lastHandoffLabel(landed.message), issue: found });
+      settled.push({
+        stop: p,
+        as: "late_handback",
+        label: lastHandoffLabel(landed.message),
+        verdict: reportVerdict(landed.message),
+        issue: found,
+      });
       if (found) {
         issues.push({
           ts: nowIso,
@@ -160,11 +174,16 @@ export function settleInterimStops(
           label: found.label,
           message: found.message,
           ...(found.files ? { files: found.files } : {}),
+          // `457`: as the SubagentStop hook records them: the edge taken, the candidates, and that the route goes on.
+          ...(found.edge ? { edge: found.edge } : {}),
+          ...(found.candidates ? { candidates: found.candidates } : {}),
+          ...(found.non_blocking ? { non_blocking: true as const } : {}),
         });
       }
       continue;
     }
-    if (final || p.moved_on || p.seen) {
+    if (landedOnly) left[id] = p;
+    else if (final || p.moved_on || p.seen) {
       const base = checkHandoff(null)!;
       settled.push({ stop: p, as: "missing", label: null, issue: base });
       issues.push({

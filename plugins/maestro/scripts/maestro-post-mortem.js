@@ -30,6 +30,7 @@ const {
   sessionPathsFor,
   listSessionIds,
   payloadDeliveredAfter,
+  handoffStatus,
 } = require("./lib/maestro-session.cjs");
 
 // --- tuning knobs (candidate thresholds, intentionally loose) -----------------
@@ -187,7 +188,8 @@ function analyze(entries, session, root) {
       agent: d.agent || "?",
       agent_id: d.agent_id || "",
       input: clip(d.input, INPUT_CLIP),
-      status: h ? h.status : "no-return",
+      // `457`: a hand-back that landed late has its label's status, as on time.
+      status: settled === "late_handback" ? handoffStatus(rec.label, rec.handoff_issue) : h ? h.status : "no-return",
       interim,
       // `169`: how the run's last (interim) stop was settled, from its `interim_settled` record:
       // "missing" | "late_handback" | null. `pending`: interim, no record, and the log records

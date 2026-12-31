@@ -194,8 +194,8 @@ For tools that are not Debian packages (terraform, the AWS CLI v2, a pinned rele
 - Allowed: `RUN`, `ENV`, `ARG` and `COPY --from=<image>` (for example, copy a pinned binary out of its official
   image). Refused, each message naming the setting, the file and the line: any other instruction (`FROM`,
   `USER`, `ENTRYPOINT`, `CMD`, `WORKDIR`, `SHELL`, `ONBUILD`, `ADD`), `COPY` without `--from`, heredocs (`<<EOF`),
-  `ENV` of `HOME`, `NODE_PATH`, `CLAUDE_*`, `ANTHROPIC_*`, `npm_config_*` or `COREPACK_*`, and `PATH` unless the
-  value only prepends (`PATH=/opt/tool/bin:${PATH}`).
+  `ENV` of `HOME`, `NODE_PATH`, `CLAUDE_*`, `ANTHROPIC_*`, `npm_config_*`, `pnpm_config_*` or `COREPACK_*`, and `PATH`
+  unless the value only prepends (`PATH=/opt/tool/bin:${PATH}`).
 - Lines ending in `\` are joined before they are checked. Some valid-looking lines are refused on purpose:
   a quoted `$PATH`, whitespace other than space or tab, a lone carriage return, a quoted or backslashed `COPY`
   flag, and an upper- or mixed-case `--from`.
@@ -298,7 +298,7 @@ the repository, a reserved variable name, or an env-file line in an unsupported 
 `export ` or a quoted value, reported by line number). The message never shows a value.
 
 Reserved names, which a key may not set: `ANTHROPIC_*`, `CLAUDE_*`, `HOME`, `PATH`, `NODE_PATH`, and
-the names the launcher sets itself (`MAESTRO_*`, `GIT_*`, `npm_*`, `CI`).
+the names the launcher sets itself (`MAESTRO_*`, `GIT_*`, `npm_*`, `pnpm_*`, `CI`).
 
 **Limits:**
 

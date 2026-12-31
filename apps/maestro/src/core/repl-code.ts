@@ -155,6 +155,11 @@ const VALUE: Record<string, (v: string) => boolean> = {
   word: (v) => /^[\w@.:,/+=%-]+$/.test(v) && !v.startsWith("-"),
   text: (v) => !v.startsWith("-"),
   glob: (v) => /^[\w@.+%,*?-]+$/.test(v) && !v.startsWith("-"),
+  /**
+   * One plain git revision (`457`): a name or id, then only ~N and ^N steps. No range (a..b, and the
+   * rev^!, rev^@ and rev^- spellings of one), no leading dash, no rev:path, @{...} or shell character.
+   */
+  rev: (v) => /^\w(?:[\w./-]*\w)?(?:~\d*|\^\d*)*$/.test(v) && !v.includes(".."),
   range: (v) => /^\d+(?:,\d+)?$/.test(v),
   vreporter: (v) => v.split(",").every((r) => CONSOLE_REPORTERS.has(r) || r === "json"),
   reporter: (v) => v.split(",").every((r) => CONSOLE_REPORTERS.has(r)),
@@ -560,10 +565,33 @@ function sedFits(args: string[]): boolean {
   return quiet && /^(?:\d+|\$)(?:,(?:\d+|\$))?p$/.test(args[k] ?? "") && args.slice(k + 1).every(pathOk);
 }
 
+/**
+ * `457`: just affected-tests, whole and in three forms only: no argument, --list, or --base with one plain
+ * revision. Its name is a convention like test and verify: it runs the project's own recipe. On purpose not
+ * in CHECK_RECIPES, which would also admit it as a package script, a turbo task, after a justfile or
+ * folder option, or beside a second recipe.
+ */
+function affectedTestsFits(args: string[]): boolean {
+  if (args[0] !== "affected-tests") return false;
+  if (args.length === 1) return true;
+  if (args.length === 2) return args[1] === "--list";
+  return args.length === 3 && args[1] === "--base" && VALUE.rev?.(args[2] as string) === true;
+}
+
+/**
+ * `457`: just affected-tests stands alone in its command: no second command before or after it, no pipe and
+ * no redirection, the harmless ones included. The other recipes may be chained with admitted commands.
+ */
+const CHAIN_OR_REDIRECT = /[;|&<>\n\r]/;
+function affectedTestsAlone(command: string, segs: string[][]): boolean {
+  const uses = segs.some(([program, ...args]) => program === "just" && affectedTestsFits(args));
+  return !uses || !CHAIN_OR_REDIRECT.test(command.trim());
+}
+
 function commandFits(program: string, args: string[]): boolean {
   if (program === "git") return gitFits(args);
   if (program === "pnpm" || program === "npm" || program === "yarn") return packageRunFits(args);
-  if (program === "just") return fits(JUST, args);
+  if (program === "just") return affectedTestsFits(args) || fits(JUST, args);
   if (program === "sed") return sedFits(args);
   if (program.startsWith("node_modules/.bin/") || own(TOOLS, program)) return toolFits(program, args);
   const tpl = own(READ, program);
@@ -635,6 +663,7 @@ function shellSegments(cmd: string): string[][] | null {
 export function shellCommandIsReadOnly(command: string): boolean {
   const segs = shellSegments(command);
   if (!segs || segs.length === 0) return false;
+  if (!affectedTestsAlone(command, segs)) return false;
   return segs.every(([program, ...args]) => program !== undefined && commandFits(program, args));
 }
 

@@ -1410,28 +1410,33 @@ function workspaceModuleDirs(root) {
   }
   return [".", ...[...found].filter((d) => !excluded.has(d)).sort()];
 }
+var LOCKFILES = { pnpm: "pnpm-lock.yaml", yarn: "yarn.lock", npm: "package-lock.json" };
 function worktreePackageManager(root) {
   const pkg = readJsonSafe(import_node_path19.default.join(root, "package.json"));
   const pm = parsePackageManager(pkg?.packageManager)?.split("@")[0];
   if (pm === "pnpm" || pm === "yarn" || pm === "npm") return pm;
-  if (import_node_fs18.default.existsSync(import_node_path19.default.join(root, "pnpm-lock.yaml"))) return "pnpm";
-  if (import_node_fs18.default.existsSync(import_node_path19.default.join(root, "yarn.lock"))) return "yarn";
-  if (import_node_fs18.default.existsSync(import_node_path19.default.join(root, "package-lock.json"))) return "npm";
+  for (const pm2 of ["pnpm", "yarn", "npm"]) if (import_node_fs18.default.existsSync(import_node_path19.default.join(root, LOCKFILES[pm2]))) return pm2;
   return null;
 }
-function installCommandFor(pm) {
+function installCommandFor(pm, dir) {
+  const at = (flag) => dir ? [flag, dir] : [];
   if (pm === "pnpm")
     return [
       "pnpm",
+      ...at("--dir"),
       "install",
       "--frozen-lockfile",
       "--config.confirmModulesPurge=false",
       "--store-dir",
       CONTAINER_PNPM_STORE
     ];
-  if (pm === "yarn") return ["yarn", "install", "--frozen-lockfile"];
-  if (pm === "npm") return ["npm", "ci"];
+  if (pm === "yarn") return ["yarn", ...at("--cwd"), "install", "--frozen-lockfile"];
+  if (pm === "npm") return ["npm", ...at("--prefix"), "ci"];
   return null;
+}
+function pnpmStoreEnvArgs(mounts) {
+  if (!mounts.some((m) => m.target === CONTAINER_PNPM_STORE)) return [];
+  return ["npm_config_store_dir", "pnpm_config_store_dir"].flatMap((n) => ["-e", `${n}=${CONTAINER_PNPM_STORE}`]);
 }
 function prepareNotReadyReason(output) {
   const reasons = String(output).split(/\r?\n/).map((line) => /^Maestro tasks: worker worktree for .+? is NOT ready: (.+)$/.exec(line.trim())?.[1]).filter((why) => !!why);
@@ -1456,8 +1461,7 @@ function workerInstallArgs(o) {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-install`];
   args.push("-e", `${WORKER_RUNTIME_ENV}=docker`, "-e", "CI=true");
   args.push(...containerGitConfigArgs());
-  if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
-    args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
+  args.push(...pnpmStoreEnvArgs(o.mounts));
   for (const m of o.mounts) args.push("-v", mountArg(m));
   args.push("-w", o.worktreePath, o.tag, ...o.command);
   return args;
@@ -1500,8 +1504,7 @@ function workerRunArgs(o) {
   const keptDir = containerTranscriptDir(cwd);
   if (o.mounts.some((m) => m.target === keptDir))
     args.push("-e", `${HERDR_STATE_FILE_ENV}=${keptDir}/${HERDR_STATE_FILE_NAME}`);
-  if (o.mounts.some((m) => m.target === CONTAINER_PNPM_STORE))
-    args.push("-e", `npm_config_store_dir=${CONTAINER_PNPM_STORE}`);
+  args.push(...pnpmStoreEnvArgs(o.mounts));
   const ownBranch = worktreeBranchFor(import_node_path19.default.basename(o.taskRel));
   if (ownBranch) args.push("-e", `${WORKER_BRANCH_ENV}=${ownBranch}`);
   if (ownWorktree) args.push("-e", `${WORKER_WORKTREE_ENV}=${ownWorktree}`);
@@ -1883,8 +1886,9 @@ var RESERVED_ENV = [
   { test: (n) => n === "NODE_PATH", label: "NODE_PATH" },
   { test: (n) => n.startsWith("CLAUDE_"), label: "CLAUDE_*" },
   { test: (n) => n.startsWith("ANTHROPIC_"), label: "ANTHROPIC_*" },
-  // npm reads its config variables case-insensitively.
+  // npm reads its config variables case-insensitively; pnpm 12 reads its own in lower and upper case.
   { test: (n) => n.toLowerCase().startsWith("npm_config_"), label: "npm_config_*" },
+  { test: (n) => n.toLowerCase().startsWith("pnpm_config_"), label: "pnpm_config_*" },
   { test: (n) => n.startsWith("COREPACK_"), label: "COREPACK_*" }
 ];
 var PATH_PREPEND = /^\/[^:$\s"'`\\]*(?::\/[^:$\s"'`\\]*)*:(?:\$PATH|\$\{PATH\})$/;

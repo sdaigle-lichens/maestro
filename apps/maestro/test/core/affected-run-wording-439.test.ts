@@ -88,7 +88,7 @@ describe("439: the just-commands rule and checklist item 5 agree on which affect
 });
 
 describe("439: the recipe stays out of plugins/ and the orchestrator template", () => {
-  it("no file under plugins/ names affected-tests", () => {
+  it("no file under plugins/ names affected-tests, but for the guard's own bundles", () => {
     const hits: string[] = [];
     const walk = (dir: string): void => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -99,7 +99,10 @@ describe("439: the recipe stays out of plugins/ and the orchestrator template", 
       }
     };
     walk(path.join(ROOT, "plugins"));
-    expect(hits).toEqual([]);
+    // `457`: the confined-agent guard admits the recipe by its conventional name, so the two bundles generated
+    // from `repl-code.ts` carry it. No published text, and no other script, does.
+    const lib = path.join("plugins", "maestro", "scripts", "lib");
+    expect(hits.sort()).toEqual([path.join(lib, "maestro-epic.cjs"), path.join(lib, "maestro-session.cjs")]);
   });
 
   it("the orchestrator template does not name the recipe", () => {

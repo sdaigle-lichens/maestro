@@ -110,7 +110,7 @@ Heuristic permission-level checks on the host; Docker is the isolation for worke
 
 ## Hand-back gate (`275`)
 
-`maestro-handback-gate.js` (`core/handback-gate.ts`) judges a hand-back when it is made, with the stop hook's own judgement (`checkHandoff`, then `checkRoute`). A PreToolUse deny on `SubagentHandback` shows the subagent the reason and lets it call again. Confirmed live in installed mode; **not** confirmed in plugin mode or a Docker worker.
+`maestro-handback-gate.js` (`core/handback-gate.ts`) judges a hand-back when it is made, with the stop hook's own judgement (`checkHandoff`, then `checkRoute`). A PreToolUse deny on `SubagentHandback` shows the subagent the reason and lets it call again. Confirmed live in installed mode; **not** confirmed in plugin mode or a Docker worker. For a Docker worker, the exact command its container settings register refuses an unrouted label on that worker's folder layout (`457`, `handback-gate-docker-457.test.ts`); that does not show that Claude Code calls the hook in a container. A repeated `HANDOFF:` prefix reads as one, and with verdict SUCCESS the bare name of the step's one success receiver routes as success, recorded as a near miss (`457`, see [`handoff-contract.md`](handoff-contract.md)).
 
 **Refused**, per agent and run:
 

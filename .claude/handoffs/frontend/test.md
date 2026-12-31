@@ -1,3 +1,5 @@
+When you hand a cold review fix back, write this whole payload again in that run, with `brokenTests` and your test run (`preHandoffChecks`: command, result, tree) as they are now, even when they did not change.
+
 ```json
 {
   "hintsOnly": "Implementer hints, not the test scope. Derive your test plan from the ticket's acceptance criteria and the code first, then check these hints against it. They never narrow what you test: this list is biased toward what the implementer already handled, and the gaps are what it did not think of.",

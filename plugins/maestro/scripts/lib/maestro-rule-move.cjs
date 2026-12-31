@@ -804,90 +804,20 @@ var TEST_TO_REVIEWER_V7 = TEST_TO_REVIEWER_V6.replace(
   "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
 `
 );
-var TEST_TO_REVIEWER = TEST_TO_REVIEWER_V7.replace(
+var TEST_TO_REVIEWER_V8 = TEST_TO_REVIEWER_V7.replace(
   `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
 `,
   () => `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <the test covering each branch; every row needs one, or 'untested: <reason>'>, or 'none'"],
   "builder_behaviors": ["<each \`behaviors\` entry from the builder's hints> => <the test covering it; every entry needs one, or 'untested: <reason>'>, or 'none'"],
 `
 );
+var TEST_TO_REVIEWER = TEST_TO_REVIEWER_V8.replace(
+  "<acceptance criterion> => <test names, or 'untested: <reason>'>",
+  () => "<acceptance criterion> => <test names, or 'untested: <what makes a test impossible here, e.g. it needs a live host>'; 'not done yet', 'out of time' and 'covered by the builder' are no reasons: do that work first. A test that passes because its target is missing or not installed counts as no test>"
+);
 
 // src/core/handoff-payload.ts
 var NO_PAYLOAD_MARKER = "<!-- maestro:no-payload -->";
-
-// src/core/success-path.ts
-function bareAgentName(s) {
-  return (s || "").split(":").pop() ?? "";
-}
-function nodeById(wf, id) {
-  return (wf.nodes ?? []).find((n) => n.id === id);
-}
-function nodeInstance(node, instances) {
-  if (!node || node.type !== "agent" || node.instance === void 0) return void 0;
-  return (instances ?? []).find((i) => i.name === node.instance);
-}
-function nodeAgent(node, instances) {
-  const inst = nodeInstance(node, instances);
-  return inst ? bareAgentName(inst.agent) : null;
-}
-function nodeLabel(id, wf, instances) {
-  if (id === "main-session") return "";
-  const n = nodeById(wf, id);
-  if (!n) return id;
-  if (n.type === "agent") {
-    const inst = nodeInstance(n, instances);
-    return "@" + (inst?.name || n.instance || n.id);
-  }
-  if (n.type === "skill") return "/" + (n.skill || n.id);
-  if (n.type === "manager_review") return "manager review";
-  return "human review";
-}
-function successPathSteps(wf, instances) {
-  const out = [];
-  let cur = "main-session";
-  const seen = /* @__PURE__ */ new Set();
-  while (!seen.has(cur)) {
-    seen.add(cur);
-    const next = (wf.edges ?? []).find((e) => e.from === cur && e.kind === "success");
-    if (!next) break;
-    const label = nodeLabel(next.to, wf, instances);
-    if (label) out.push(label);
-    cur = next.to;
-  }
-  return out;
-}
-
-// src/core/handoff-routes.ts
-function handoffRoutes(workflows, instances) {
-  const out = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const wf of workflows ?? []) {
-    const nodes = wf.nodes ?? [];
-    const edges = wf.edges ?? [];
-    const agentOfNode = (node, followSuccess, visited = /* @__PURE__ */ new Set()) => {
-      if (!node || visited.has(node.id)) return null;
-      visited.add(node.id);
-      if (node.type === "agent") return nodeAgent(node, instances);
-      if (!followSuccess) return null;
-      const next = edges.find((e) => e.from === node.id && e.kind === "success");
-      return next ? agentOfNode(nodeById(wf, next.to), true, visited) : null;
-    };
-    for (const node of nodes) {
-      const sender = nodeAgent(node, instances);
-      if (sender === null) continue;
-      for (const edge of edges) {
-        if (edge.from !== node.id) continue;
-        const label = edge.kind === "success" ? "success" : edge.label;
-        if (!label) continue;
-        const key = `${sender} ${label}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push({ sender, receiver: agentOfNode(nodeById(wf, edge.to), edge.kind === "success"), label });
-      }
-    }
-  }
-  return out;
-}
 
 // src/core/step-names.ts
 var GENERATED_SEPARATOR = "--";
@@ -942,6 +872,97 @@ function isGeneratedRecord(record) {
 }
 function isStepInstance(inst) {
   return !!inst && typeof inst.step === "string" && inst.step.trim() !== "";
+}
+
+// src/core/success-path.ts
+function bareAgentName(s) {
+  return (s || "").split(":").pop() ?? "";
+}
+function nodeById(wf, id) {
+  return (wf.nodes ?? []).find((n) => n.id === id);
+}
+function nodeInstance(node, instances) {
+  if (!node || node.type !== "agent" || node.instance === void 0) return void 0;
+  return (instances ?? []).find((i) => i.name === node.instance);
+}
+function nodeAgent(node, instances) {
+  const inst = nodeInstance(node, instances);
+  return inst ? bareAgentName(inst.agent) : null;
+}
+function nodeLabel(id, wf, instances) {
+  if (id === "main-session") return "";
+  const n = nodeById(wf, id);
+  if (!n) return id;
+  if (n.type === "agent") {
+    const inst = nodeInstance(n, instances);
+    return "@" + (inst?.name || n.instance || n.id);
+  }
+  if (n.type === "skill") return "/" + (n.skill || n.id);
+  if (n.type === "manager_review") return "manager review";
+  return "human review";
+}
+function successPathSteps(wf, instances) {
+  const out = [];
+  let cur = "main-session";
+  const seen = /* @__PURE__ */ new Set();
+  while (!seen.has(cur)) {
+    seen.add(cur);
+    const next = (wf.edges ?? []).find((e) => e.from === cur && e.kind === "success");
+    if (!next) break;
+    const label = nodeLabel(next.to, wf, instances);
+    if (label) out.push(label);
+    cur = next.to;
+  }
+  return out;
+}
+
+// src/core/handoff-routes.ts
+function handoffRoutes(workflows, instances) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const onward = /* @__PURE__ */ new Map();
+  const conditional = /* @__PURE__ */ new Map();
+  const note = (map, sender, to) => {
+    map.set(sender, (map.get(sender) ?? /* @__PURE__ */ new Set()).add(to));
+  };
+  for (const wf of workflows ?? []) {
+    const nodes = wf.nodes ?? [];
+    const edges = wf.edges ?? [];
+    const agentOfNode = (node, followSuccess, visited = /* @__PURE__ */ new Set()) => {
+      if (!node || visited.has(node.id)) return null;
+      visited.add(node.id);
+      if (node.type === "agent") return nodeAgent(node, instances);
+      if (!followSuccess) return null;
+      const next = edges.find((e) => e.from === node.id && e.kind === "success");
+      return next ? agentOfNode(nodeById(wf, next.to), true, visited) : null;
+    };
+    for (const node of nodes) {
+      const sender = nodeAgent(node, instances);
+      if (sender === null) continue;
+      for (const edge of edges) {
+        if (edge.from !== node.id) continue;
+        note(
+          edge.kind === "success" ? onward : conditional,
+          sender,
+          // Through a review step, unlike the route itself: the name must mean one thing only.
+          agentOfNode(nodeById(wf, edge.to), true)
+        );
+        const label = edge.kind === "success" ? "success" : edge.label;
+        if (!label) continue;
+        const key = `${sender} ${label}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ sender, receiver: agentOfNode(nodeById(wf, edge.to), edge.kind === "success"), label });
+      }
+    }
+  }
+  for (const r of out) {
+    if (r.label !== "success" || !r.receiver) continue;
+    const shown = out.some((o) => o !== r && o.sender === r.sender && o.receiver === r.receiver);
+    const several = (onward.get(r.sender)?.size ?? 0) > 1;
+    if (several || !shown && conditional.get(r.sender)?.has(r.receiver)) r.receiverShared = true;
+  }
+  return out;
 }
 
 // src/core/generated-agents.ts

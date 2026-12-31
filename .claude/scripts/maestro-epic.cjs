@@ -841,7 +841,9 @@ try {
     // `410`: the hand-over's commit approval, for a Docker worker only; a host worker's approvals stay the user's.
     const handOver = host ? null : mergeTurnHandOver(task, viaApprove, taken.turn.base);
     const lead = handOver ? `${epics.handOverWorkerLead(handOver, task)} ` : "";
-    const steps = `Your merge turn. ${lead}${epics.mergeTurnSteps(task, worktree, taken.turn.base)}`;
+    // `457`: a Docker worker's container has its own packages; the launcher's own install command refreshes them.
+    const install = host ? null : epics.mergeTurnInstall(epics.mainCheckoutRoot(projectDir), worktree);
+    const steps = `Your merge turn. ${lead}${epics.mergeTurnSteps(task, worktree, taken.turn.base, false, install)}`;
     // `326`: a Docker worker's turn is typed into its recorded pane here, as merge and review-verdict do;
     // the manager never runs herdr pane run with it (the approval guard refuses the quoted line).
     const dockerTurn = host

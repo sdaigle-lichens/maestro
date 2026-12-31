@@ -106,9 +106,12 @@ const {
   testHintRoutes,
   laterSuccessSteps,
   testHintRequirement,
+  brokenTestsRefreshRoutes,
+  brokenTestsRefreshRequirement,
   readLane,
   retire,
   restoreInterruptedDeliveries,
+  withLateHandbacks,
   isGapReport,
   channelScopeOf,
   channelRelPath,
@@ -244,6 +247,11 @@ function collect(cfg, sessionPath, agentType, roleOf) {
   // `155`: an implementer with `@test` later on its success path but no edge of its own into it.
   // `350`: by role, so a renamed fork of backend sends hints and a renamed fork of test gets its own.
   const hintRoutes = routesFrom(testHintRoutes(searchList, instances, roleOf), agentType);
+  // `457`: a builder that hands a cold review fix back writes its test payload again. Guarded like the next one.
+  const refreshRoutes =
+    typeof brokenTestsRefreshRoutes === "function"
+      ? routesFrom(brokenTestsRefreshRoutes(searchList, instances, roleOf), agentType)
+      : [];
   // Guarded: an older lib next to this script (a half-refreshed install) has no such export.
   const laterSteps = typeof laterSuccessSteps === "function" ? laterSuccessSteps(searchList, instances, agentType) : [];
 
@@ -274,6 +282,7 @@ function collect(cfg, sessionPath, agentType, roleOf) {
     referencedSkills: referencedList,
     routes,
     hintRoutes,
+    refreshRoutes,
     laterSteps,
     warning,
   };
@@ -657,6 +666,21 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
       });
   }
 
+  // `457`: file names only: the shape is the test payload's, in one of the two blocks above.
+  if (!offWorkflow && result && result.refreshRoutes.length > 0) {
+    const refresh = payloadRoutes(
+      projectDir,
+      scope,
+      result.refreshRoutes,
+      readGlobalHandoff,
+      worktreeRef,
+      roleOf,
+      payloadRound
+    );
+    const required = brokenTestsRefreshRequirement(refresh);
+    if (required) add("broken-tests-refresh", required, "required");
+  }
+
   // ── channel delivery — independent of workflow matching ────────────────
   //
   // `036`: whatever is waiting for this agent in `.claude/channels/<scope>/<bare agentType>/`, resolved
@@ -673,12 +697,14 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
     // A resume is handled by maestro-resume-target.cjs, which hands its files over by path.
     if (!isResume && sess) {
       try {
+        const logged = readLogLines(sess.log);
         restoreInterruptedDeliveries(
           projectDir,
           scope,
           bareAgent,
           ensureSessionRunId(sess.state),
-          readLogLines(sess.log)
+          // `457`: a late hand-back finished its run too, also before anything settled it.
+          typeof withLateHandbacks === "function" ? withLateHandbacks(logged, sessionState) : logged
         );
       } catch {
         // Best-effort — never fail the hook over it; the lane is read as it is.

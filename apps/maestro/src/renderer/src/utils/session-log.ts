@@ -1,5 +1,5 @@
 import { titleFromName, stripNamespace } from "./text";
-import { contextWindowFor } from "../../../core/text.js";
+import { contextWindowFor, handoffStatus } from "../../../core/text.js";
 import type { SessionLogEntry, SessionLogHandoffIssue, ChannelDelivery } from "./maestro-session-log";
 
 export type { ChannelDelivery };
@@ -56,6 +56,8 @@ export function buildInstances(entries: SessionLogEntry[]): Instance[] {
   // Index (in `entries`) of each instance's own handoff entry, by instance.id. `null` until a
   // handoff for that segment is seen; a still-open segment (in-flight/killed agent) keeps it null.
   const handoffIndexByInstance: (number | null)[] = [];
+  // The instance holding each agent_id's last handoff entry, for a hand-back that landed after it.
+  const lastStopByAgentId = new Map<string, Instance>();
   let current: Instance | null = null;
 
   for (let i = 0; i < entries.length; i++) {
@@ -95,6 +97,16 @@ export function buildInstances(entries: SessionLogEntry[]): Instance[] {
       // fallback (`skillsTriage` in the output) is applied once the segment is complete, below.
       current.loadedSkills = loadedSkillsField(entry.loaded_skills);
       handoffIndexByInstance[current.id] = i;
+      if (entry.agent_id) lastStopByAgentId.set(entry.agent_id, current);
+    } else if (entry.kind === "interim_settled" && entry.settled_as === "late_handback" && entry.agent_id) {
+      // `457`: the hand-back landed after the interim stop, so the run's card gets its label and status, as
+      // on time. Only while that stop is still the last one its card shows.
+      const run = lastStopByAgentId.get(entry.agent_id);
+      const stop = run && entries[handoffIndexByInstance[run.id] ?? -1];
+      if (run && stop?.interim === true && stop.agent_id === entry.agent_id) {
+        run.status = handoffStatus(entry.label, entry.handoff_issue);
+        run.label = entry.label ?? null;
+      }
     } else if (entry.kind === "transition") {
       // A non-workflow boundary — keep its message for the detail panel but
       // mark it neutral so it doesn't render as a failed/unknown handoff.

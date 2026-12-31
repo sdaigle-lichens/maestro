@@ -10,11 +10,24 @@
 // Also where a hand-back GOES (`handbackRoute`): down the success path, or along the condition edge
 // its label resolves to, named by the target's plan label. Pure apart from the payload check's reads.
 
-import { checkHandoff, checkPayload, checkRoute, reportVerdict, type HandoffIssue } from "./handoff-check.js";
+import {
+  checkBrokenTestsRefresh,
+  checkHandoff,
+  checkPayload,
+  checkRoute,
+  reportVerdict,
+  type HandoffIssue,
+} from "./handoff-check.js";
 import { lastHandoffLabel } from "./handoff-label.js";
-import { payloadRoutes, payloadWrittenSince } from "./handoff-payload.js";
-import { resolveHandoffRoute } from "./handoff-route.js";
-import { handoffRoutes, routesFrom, testHintRoutes, type HandoffRoute } from "./handoff-routes.js";
+import { payloadRoutes, payloadWrittenSince, type PayloadRoute } from "./handoff-payload.js";
+import { resolveHandoffRoute, type RouteRef } from "./handoff-route.js";
+import {
+  brokenTestsRefreshRoutes,
+  handoffRoutes,
+  routesFrom,
+  testHintRoutes,
+  type HandoffRoute,
+} from "./handoff-routes.js";
 import type { GlobalHandoffInput } from "./handoff-resolution.js";
 import { roleResolver, roleRoots } from "./fork-template.js";
 import type { HandbackRoute } from "./plan.js";
@@ -91,13 +104,15 @@ export function judgeReport(i: JudgeReportInput): HandoffIssue | null {
     const hints = routesFrom(testHintRoutes(searchList, instances, roleOf), i.agentType);
     const since = i.since;
     const minRound = givenRound(i.state, i.agentId);
+    const scope = i.scope;
+    const filesFor = (list: HandoffRoute[]) => payloadRoutes(i.cwd, scope, list, i.readGlobal, null, roleOf, minRound);
+    const written = (r: PayloadRoute) => payloadWrittenSince(i.cwd, r, since, minRound);
+    // `457`: after the route's own payloads, the test payload a cold review fix writes again (non-blocking).
+    const refresh = routesFrom(brokenTestsRefreshRoutes(searchList, instances, roleOf), i.agentType);
     return (
-      checkPayload(
-        i.message,
-        payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal, null, roleOf, minRound),
-        (r) => payloadWrittenSince(i.cwd, r, since, minRound),
-        activeRoutes
-      ) || nearMiss
+      checkPayload(i.message, filesFor([...routes, ...hints]), written, activeRoutes) ||
+      checkBrokenTestsRefresh(i.message, filesFor(refresh), written, activeRoutes, nearMiss) ||
+      nearMiss
     );
   } catch {
     // Best-effort, as before: never fail a hand-back on a payload check.
@@ -136,6 +151,7 @@ export function successEdgeTarget(
 /**
  * Where this hand-back goes in workflow `wf`: `success`, or the condition edge its label resolves to
  * (exact, or a unique near-miss) from the agent node(s) of `agentType`, with the target's plan label.
+ * `457`: the success receiver's bare name in a SUCCESS report is `success` too, by the same resolver.
  * Null when there is no label, or it names no edge (an unrouted or `blocked` label: the user decides).
  */
 export function handbackRoute(
@@ -149,12 +165,16 @@ export function handbackRoute(
   if (label.toLowerCase() === "success") return { kind: "success" };
   const instances = cfg.workflow_instances || [];
   const agentNodes = agentNodeIds(agentType, wf, cfg);
-  const edges = (wf.edges ?? [])
+  const conditions: Array<RouteRef & { to: string | null }> = (wf.edges ?? [])
     .filter((e) => agentNodes.has(e.from) && e.kind === "condition" && e.label)
     .map((e) => {
       return { label: e.label as string, receiver: nodeAgent(nodeById(wf, e.to), instances), to: e.to };
     });
-  const res = resolveHandoffRoute(label, edges, reportVerdict(message));
+  const onward = routesFrom(handoffRoutes([wf], instances), agentType)
+    .filter((r) => r.label === "success")
+    .map((r) => ({ ...r, to: null }));
+  const res = resolveHandoffRoute(label, [...conditions, ...onward], reportVerdict(message));
   if (res.kind !== "exact" && res.kind !== "near") return null;
+  if (res.route.to === null) return { kind: "success" };
   return { kind: "edge", edge: res.route.label, target: nodeLabel(res.route.to, wf, instances) || null };
 }
