@@ -3731,8 +3731,9 @@
     "epic": "manager-sidebar"
   },
   "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   }
 }

@@ -71,17 +71,11 @@ Expansion: now.
 
 ## Merge plan
 
-Base branch for every task: `main` (origin/HEAD). Workers never bump `plugins/maestro/.claude-plugin/plugin.json`
-except task 266, which owns this epic's only plugin bump; if another epic's plugin task merged first, 266
-rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-bumps.
+Base branch for every task: `main` (origin/HEAD). A task that changes plugin files bumps `plugins/maestro/.claude-plugin/plugin.json`
+in its own commit, checked again against the handed commit in its merge turn (rule since 452).
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 16 | 448 sidebar rectangles, tooltips, blocked worker badge, notifications | main | 449: contracts.ts, managers-rail skill, manager-page sub-concept, generated libs and plugin.json if they change; parallel OK, either merge order, the later one merges main. 447 (no epic): generated libs, plugin.json only. Skill edits: commit and merge stops go to the user |
-| 16 | 449 message times, collapsed terminal screen (guarded: cold review) | main | 448: same surfaces, either merge order. Skill edits: commit and merge stops go to the user |
-| 17 | 450 Allow and Deny below a numbered list (guarded: cold review) | main | 448, 449: manager-page sub-concept, generated libs; blocked by both. 452: workers-and-landing skill, generated files. Skill edits: commit and merge stops go to the user |
-| 16 | 451 safe writes of the session file (guarded: cold review) | main | 448, 449: generated libs, plugin.json only. 447 (no epic): epics.ts only if its lock moves, generated libs. 452: maestro-task-status.cjs (different parts), maestro-architecture skill, generated files, version. Later one merges main and rebuilds. Skill edits: commit and merge stops go to the user |
-| 18 | 452 one instruction path for refresh, reviews, version bump, Docker merges (guarded: cold review) | main | Blocked by 447 (no epic). 451: see its row. 448, 449, 450: workers-and-landing skill, generated files, version; parallel OK, later one merges main. Edits the manager skill: stops go to the user |
 | 19 | 453 finished-reply labels, no wasted steps (guarded: cold review) | main | Blocked by 451 and 452. Edits agents, skills, maestro.json: stops go to the user |
 | 18 | 454 replies to other sessions and worker tabs (guarded: cold review) | main | 452: workers-and-landing skill; 453: none listed. Parallel OK, the later one merges main. No plugin bump expected. Skill edits: commit and merge stops go to the user |
 
@@ -89,7 +83,7 @@ Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launche
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
 "Maestro worker context bloat"; clean up once the latter says it is done measuring. 436 launched on 0.16.182: not concerned.
 
-Merged rows (266 to 270, 362, 363, 414, 434 to 436) and their decisions: see EPIC-decisions.md.
+Merged rows (266 to 270, 362, 363, 414, 434 to 436, 448 to 452) and their decisions: see EPIC-decisions.md.
 
 Idea only (user, 2026-12-29; no task, don't plan unasked): a "play" button beside the copy button on shell code blocks of the
 manager page. Proposed shape: confirm in the app (exact command and folder, odd characters flagged), then run in a new herdr tab
@@ -191,8 +185,7 @@ Test notification from the branded app shown and clicked on the user's Mac: `.cl
 The manager writes the recorder (watch only, presses nothing) and redacts the result into `permission-prompt-screen.md`.
 437 is on hold (user, 2026-12-29) though the tracker says ready. 447 belongs to no epic: not ours to start.
 
-451, 452, 453 added 2026-12-30 by the session "Maestro worker context bloat" (2bf07624, local). Until 452 lands: acking a Docker worker's
-done report does not give the merge turn; give it with the pinned `approve --merge-turn`.
+451, 452, 453 added 2026-12-30 by the session "Maestro worker context bloat" (2bf07624, local).
 
 450 recording done 2026-12-30: `.claude/maestro-tasks/notes/permission-prompt-screen.md`. Status always `blocked`; the current rule
 recognises all five prompts; only a numbered list under an intro line breaks it. 450's "tool must match" and "no unseen option" checks
@@ -214,14 +207,17 @@ Known limits: an unclear or unrecorded prompt block under a recorded footer give
 451 merged 2026-12-30 as 1aeda569 (local, not pushed; plugin 0.16.189), cleaned up. First full run red: 448's jsdom was missing in the container; fixed by an install typed in the worker's own tab (p041).
 Doubts from 451: the "session.json.lock is a symlink" fix is a guess, never reproduced; most new tests also pass on the old code. 453 amended by the user's other session (19f8f3dd).
 
-452 started 2026-12-30 (worker manager-sidebar-452, pane w1:p2Q) after 447 merged as d8c76dc6; user: "you can start the next task(s)", so no
-worker hold is on. 453 starts after 452 is merged.
+No worker hold is on (user, 2026-12-30: "you can start the next task(s)").
 448 hand checks confirmed by the user 2026-12-30: sound, tooltips. Its notification click is still owed.
 Small fix 1dc7269b (user request; local, not pushed): Chat / Log switch moved into the manager page header, "Open in herdr" removed there;
 a worker's tab keeps its own. Skill doc: ab4cf317. `managers.focus` has no renderer caller left. Layout not checked in the running app.
 
-452 review m022 on-track 2026-12-30; waits for the user's host install and refresh, then its cold review.
+452 merged 2026-12-30 as 3e70e29a (local, not pushed; plugin 0.16.191), cleaned up: see EPIC-decisions.md.
+453 started 2026-12-30 (worker manager-sidebar-453, pane w1:p2S).
+
 454 planned 2026-12-30 (user: "2. Yes, and for worker tabs too"), plan-reviewed (F1 to F10, all settled): replies from the app to other
 sessions and worker tabs. Decided by the user: a Docker worker whose manager is closed stays read only, with the true reason (F7).
 Tested by the user 2026-12-30: `herdr agent prompt` is refused on a Docker worker (agent_not_ready: docker is the program in front). User: "1.": 454 updated
 to use `herdr pane run` for Docker workers with a container name check, committed, and its Docker worker started.
+454 review m023 on-track 2026-12-30, with host facts on herdr 0.9.5 (process-info shape; `pane run` takes dash text without `--`). Hand check owed: one Docker reply starting with a dash.
+453 review m024 on-track 2026-12-30: Refactor re-review edges after the final review and `step-names.ts` (`broken_tests` path) go beyond the ticket, to be named in its commit request. Needs a host install and refresh before its final review.
