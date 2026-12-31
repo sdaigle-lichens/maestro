@@ -76,7 +76,7 @@ in its own commit, checked again against the handed commit in its merge turn (ru
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 1 | 459 | main | No sibling open in this epic. `ipc.ts`, preload and shared `ipc.ts` may overlap 456 and 458 (other sessions): parallel OK, whoever lands second rebases. No plugin version bump expected; if one is needed, 459 bumps in its own commit. Docker key-press host check: 459 asks for it through its manager; no recorded pass = text only, no buttons for Docker workers. Changes guarded code and skills: its stops go to the user |
+| 1 | 459 | main | No sibling open in this epic. `ipc.ts`, preload and shared `ipc.ts` may overlap 456 and 458 (other sessions): parallel OK, whoever lands second rebases. No plugin version bump expected; if one is needed, 459 bumps in its own commit. Docker key-press host check: PASSED 2026-12-31 (user ran it, herdr 0.9.5, q013): Docker workers get the buttons. Not proven: status `blocked` on a real worker's prompt (hand check after the merge). Decided at m026: after a click the card unlocks only on a changed screen (ticket said any fresh read; prevents a double press); a Docker worker under Other sessions gets no card (its pane can't be matched, 454). Changes guarded code and skills: its stops go to the user |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session

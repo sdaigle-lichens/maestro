@@ -759,6 +759,102 @@
       "topic": "handoff-label-format",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p056",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-31T15:53:51.231Z",
+      "description": "A Docker worker ran review-verdict on-track on its own pending review after receiving a question answer; the command accepted it, and the manager's later verdict was refused as already recorded, so its note was not delivered.",
+      "evidence": "459, m026 round 1, 2026-12-31: worker pane shows answer-check q013, then review-verdict ... on-track; the manager's review-verdict then printed 'was already recorded: on-track'. Notes sent with send instead.",
+      "topic": "worker records its own manager review verdict",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p057",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.368Z",
+      "description": "Orchestrator ran review-verdict on-track for m026 itself after the q013 answer, before the manager's verdict; the manager had to correct it.",
+      "evidence": "maestro-epic.cjs review-verdict --task 459... on-track printed 'verdict on m026: on-track' at 15:53; manager message m026 'Never run review-verdict'",
+      "topic": "worker ran review-verdict",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p058",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.477Z",
+      "description": "Backend missed the ticket rule that with several calls waiting any non-Bash call gives no buttons; this cost one test loop-back (round 2).",
+      "evidence": "test round 1: 4 failing tests in session-prompt-459.test.ts, HANDOFF FAIL: backend code",
+      "topic": "spec rule missed",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p059",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.579Z",
+      "description": "Frontend gave the prompt card the same React key as the reply box in worker-chat.tsx; this cost one review loop-back plus a re-run of the cold review and the test step.",
+      "evidence": "reviewer FAIL: worker-chat.tsx:219/226 both key={sessionDraftKey(replyRef)}",
+      "topic": "renderer defect",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p060",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.688Z",
+      "description": "A resumed backend sat about 40 min with no work while the host slept. The orchestrator judged progress from the size of the task output file, which never grows, so it wrongly took the agent for stalled and dispatched a duplicate backend.",
+      "evidence": "tasks/ab3bfef978e09aadb.output stayed 154 bytes from 16:23 to 17:05; a second backend found the fix already in the worktree",
+      "topic": "progress signal",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p061",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.813Z",
+      "description": "Test agent ended with a HANDOFF line that was not a workflow label ('reviewer, payload at ...'); one extra resume to correct it.",
+      "evidence": "hook: @test unrouted, 'HANDOFF: reviewer, payload at .../reviewer/test.2.md'",
+      "topic": "handoff label",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p062",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-31T18:30:57.590Z",
+      "description": "maestro-settings-page-456.test.ts times out at 60 s on its first mount in a full run under load; one timeout cascades to all 37 tests of the file. Candidate ticket: cut the mount cost, and isolate tests from a failed first mount.",
+      "evidence": "459 merge turn, ad2d22bb, verify-20261231T182939.log: 37 failed, 13869 passed; same file alone: 37/37 in 29.8 s, first test 19.5 s. 456 is already on main.",
+      "topic": "slow first mount in the 456 settings page test",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

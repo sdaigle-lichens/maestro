@@ -2513,6 +2513,109 @@
       "file": "inbox/r096-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
       "at": "2026-12-31T14:13:17.917Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q013",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "file": "inbox/q013-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "source": ".claude/maestro-tasks/notes/459-docker-send-keys-check.question.md",
+      "at": "2026-12-31T15:46:05.571Z",
+      "from": "manager-sidebar-459"
+    },
+    {
+      "kind": "review",
+      "id": "m026",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.review.md",
+      "at": "2026-12-31T15:52:51.884Z",
+      "from": "manager-sidebar-459"
+    },
+    {
+      "kind": "answer",
+      "id": "q013",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "text": "Host check PASSED. Run by the user 2026-12-31T15:52Z, herdr 0.9.5, Claude Code 2.1.358 (container).\n- Syntax: herdr pane send-keys PANE_ID KEY... ; \"1\" and \"esc\" accepted (help: esc is canonical, escape also accepted).\n- \"1\" on an open Bash prompt: exit 0, no output, prompt closed, command ran (its file exists).\n- \"esc\" on a second Bash prompt: exit 0, no output, prompt closed, command did not run, input line empty after.\n- Closing footer seen: \"tab to amend · ctrl+x r to report unwanted prompt · esc to cancel\". Option 2 read \"Yes, and always allow access to PATH from this project\": never offer it.\nSetup differences, record them: a throwaway Claude started with docker exec -it in your container (a real worker's pane runs docker run -it), permission mode default, own HOME, state-file variable unset, so no status relay.\nNot proven: herdr status was \"unknown\" at both prompts, because the relay was off. That a real worker's pane says \"blocked\" rests on reading worker-herdr-relay.ts only (Notification permission_prompt gives blocked). Keep requiring blocked; do not loosen it to accept unknown. Keep the Docker Allow once / Deny hand check in the done report.\nDo: record this in permission-prompt-screen.md and the task's notes, set DOCKER_PANE_KEYS_CHECKED to true; keep the tests for the text-only path. This is not an approval of any stop.",
+      "at": "2026-12-31T15:53:18.187Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "verdict",
+      "id": "m026",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-31T15:53:33.020Z",
+      "by": "manager-sidebar-459"
+    },
+    {
+      "kind": "report",
+      "id": "r097",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "file": "inbox/r097-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T17:31:56.932Z",
+      "from": "manager-sidebar-459"
+    },
+    {
+      "kind": "ack",
+      "id": "r097",
+      "file": "inbox/r097-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:20:38.795Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r098",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "file": "inbox/r098-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:21:15.241Z",
+      "from": "manager-sidebar-459"
+    },
+    {
+      "kind": "ack",
+      "id": "r098",
+      "file": "inbox/r098-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:21:27.126Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r099",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "file": "inbox/r099-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:30:36.899Z",
+      "from": "manager-sidebar-459"
+    },
+    {
+      "kind": "ack",
+      "id": "r099",
+      "file": "inbox/r099-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:30:57.542Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r100",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "file": "inbox/r100-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:34:16.695Z",
+      "from": "manager-sidebar-459"
+    },
+    {
+      "kind": "ack",
+      "id": "r100",
+      "file": "inbox/r100-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:39:03.220Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r101",
+      "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "file": "inbox/r101-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:39:10.150Z",
+      "from": "manager-sidebar-459"
     }
   ],
   "boundaries": {
@@ -2529,9 +2632,9 @@
     }
   },
   "merge_turn": {
-    "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
-    "base": "2ac479e4b2b9748ebbcb07816c97df417357efd7",
-    "at": "2026-12-31T14:02:22.288Z"
+    "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+    "base": "814b83698c61479db1161ef3ec91a21bd237de4f",
+    "at": "2026-12-31T18:21:30.270Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -2671,14 +2774,22 @@
       "base": "2ac479e4b2b9748ebbcb07816c97df417357efd7",
       "result": "green",
       "at": "2026-12-31T14:05:19.935Z"
+    },
+    "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md": {
+      "commit": "ad2d22bb403146153e995438d7cb8fd964d3865e",
+      "base": "814b83698c61479db1161ef3ec91a21bd237de4f",
+      "result": "green",
+      "at": "2026-12-31T18:34:08.370Z"
     }
   },
   "suite_attempts": {
     "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": 1,
-    "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": 1
+    "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": 1,
+    "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md": 1
   },
   "suite_routes": {
     "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": "worker",
-    "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": "rerun"
+    "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": "rerun",
+    "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md": "rerun"
   }
 }
