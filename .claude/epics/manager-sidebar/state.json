@@ -220,12 +220,12 @@
     {
       "name": "manager-sidebar-454",
       "task": ".claude/maestro-tasks/454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
-      "pane": "w1:p2R",
       "added_at": "2026-12-31T01:11:30.304Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-31T02:12:25.332Z"
     },
     {
       "name": "manager-sidebar-453",
@@ -2281,6 +2281,13 @@
       "file": "inbox/r087-454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
       "at": "2026-12-31T02:10:52.722Z",
       "from": "manager-sidebar-454"
+    },
+    {
+      "kind": "ack",
+      "id": "r087",
+      "file": "inbox/r087-454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+      "at": "2026-12-31T02:11:33.239Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
