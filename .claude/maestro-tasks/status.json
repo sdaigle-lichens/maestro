@@ -3758,7 +3758,11 @@
   "456-the-maestro-settings-page-has-a-left-sidebar-a-one-line-runtime-status-and-clickable-skill-diagrams.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "798bacdddaa68d854e6de652c764588883874393",
+      "at": "2026-12-31T15:29:08.144Z"
+    }
   },
   "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md": {
     "status": "ready",
