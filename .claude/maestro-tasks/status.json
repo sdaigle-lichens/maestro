@@ -3749,7 +3749,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "2451ac2036e672e1748acd2ba76f940ee4bce3a4",
+      "at": "2026-12-31T14:13:17.469Z"
+    }
   },
   "456-the-maestro-settings-page-has-a-left-sidebar-a-one-line-runtime-status-and-clickable-skill-diagrams.md": {
     "status": "ready",
