@@ -11,6 +11,8 @@ Read and reason first; change nothing until the user opts in.
 
 ## Workflow
 
+**Problems already written in a task file.** When the user asks to review those, skip steps 1 to 4: no digest and no session log are needed. Read the section of that file that lists them (normally `## Post-Mortem`), show the problems, and go to step 5. If the file lists none, say so and stop.
+
 1. **Check for prior art.** If a Post-Mortem section and/or a `postmortems.log` excerpt were injected as context above, use them in step 4: for any snag that matches one, say so and note what (if anything) was already tried. Don't re-propose a fix that was already tried and didn't hold. If nothing was injected, there's no prior art.
 
 2. **Generate the digest.** The log embeds full subagent input/output, so don't read it raw; run the helper, which condenses it:
@@ -33,7 +35,7 @@ Read and reason first; change nothing until the user opts in.
 
    For each snag give: **what happened**, **evidence** (a digest line or a moment from context), and **why it was suboptimal**. A snag matching step 1's prior art (a `## Post-Mortem` bullet on the active task or a `postmortems.log` entry) says so instead of being presented as new.
 
-5. **Offer to explore fixes (user-run retro only).** When the user asked for `/maestro-post-mortem`, read [`references/explore-fixes.md`](references/explore-fixes.md) now and follow it: it asks which snags to address, checks each fix against earlier decisions before proposing it, and applies only what the user confirms. Never read it in an epic worker's orchestrator Step 5 (see below).
+5. **Offer to explore fixes (user-run retro only).** When the user asked for `/maestro-post-mortem`, read [`references/explore-fixes.md`](references/explore-fixes.md) now and follow it: it asks which snags to address, checks each fix against earlier decisions and chooses its place before proposing it, and applies only what the user confirms. Never read it in an epic worker's orchestrator Step 5 (see below).
 
 ## Inside an epic
 

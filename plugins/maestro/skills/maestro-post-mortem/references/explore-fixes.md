@@ -1,6 +1,6 @@
 # Exploring fixes (step 5 of a user-run retro)
 
-Read this only in a user-run retro (the user asked for `/maestro-post-mortem`), after step 4's list is shown. An epic worker's orchestrator Step 5 never reads it: a worker runs steps 2 to 4 only and applies no fix. The manager's post-mortem review applies the same fix check (the three bullets under "Offer to explore fixes") from `maestro-manager`'s `references/post-mortem-review.md`.
+Read this only in a user-run retro (the user asked for `/maestro-post-mortem`), after step 4's list, or the problems of a task file the user asked to review, are shown. An epic worker's orchestrator Step 5 never reads it: a worker runs steps 2 to 4 only and applies no fix. The manager's post-mortem review applies the same fix check (the three bullets under "Offer to explore fixes") from `maestro-manager`'s `references/post-mortem-review.md`.
 
 ## Offer to explore fixes
 
@@ -9,16 +9,9 @@ Ask the user which snags they want to address; don't fix unprompted. For each on
 - Ask whether the project's own skills or the runtime already handle the behaviour the fix would add. If so, drop the proposal and report it as "already covered by <skill>".
 - If the project has no skill for the area, mark the proposal "unchecked" rather than presenting it as verified.
 
-Then pick a concrete remediation mapped to the right Maestro lever and **apply it once they confirm**. If the snag matches a bullet in the active task's `## Post-Mortem` section, also update that bullet's `Fix:` line in place to describe what you applied, so a later run (or `postmortems.log`, once the ticket is deleted) shows whether the fix held.
-- tighten a subagent's prompt, or its handoff payload template at `.claude/handoffs/<sender>/<receiver>.md`
-  (the project's own copy — editing it detaches it from the global default, which is what you want here)
-- add or adjust a skill/rule mapping — edit it on the Maestro desktop app's canvas (`apps/maestro`, which renders and applies on save), or hand-edit `.claude/maestro.json` and run `/maestro-update`
-- make a skill agents *should* be using actually usable: give it proper frontmatter (`name` + a `description` that names the files/logic it covers); a skill with no/weak description never gets loaded, so the agent reverse-engineers from source instead
-- retune where a skill lives: move it between an instance's `loaded_skills` (auto-load up front) and `referenced_skills` (load on demand) in `.claude/maestro.json` (then `/maestro-update`) when it was loaded too eagerly (context tax on unrelated tasks) or not eagerly enough (agent dove into source first)
-- adjust the orchestrator's prose in `.claude/skills/maestro/SKILL.md`
-- fix a workflow edge or a condition label that misrouted a handoff
-- wrong or missing workflow (none matched the request, or the matched one has the wrong steps/routing for this kind of work): run `/create-workflow` to add one, or `/update-workflow` to change an existing one
-- or a plain process fix (e.g. "read the file once and reuse it", "run the typecheck only after the edit batch")
+Then **choose where the fix goes with [`fix-placement.md`](fix-placement.md)**, read once before the first proposal. Show each proposal with the one-line justification it asks for, and **apply it once they confirm**.
+
+If the snag matches a bullet in a task file's `## Post-Mortem` section (the active task's, or the file the user asked to review), also update that bullet's `Fix:` line in place, the changed file first and then what changed, so a later run (or `postmortems.log`, once the ticket is deleted) shows whether the fix held. When the user agrees that nothing should change, write `none needed` and why.
 
 Leave snags the user doesn't pick at the proposal stage.
 

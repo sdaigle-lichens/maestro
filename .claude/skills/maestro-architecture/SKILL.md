@@ -137,6 +137,15 @@ SessionEnd → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
 - **Inside the Linux Bash sandbox a user plugin's skill reads `unconfirmed` (`306`), as expected.** The sandbox hides `~/.claude/settings.json`, so it looks missing; `SANDBOX_RUNTIME=1` is the only signal. Only plugins with a `scope: "user"` record in `installed_plugins.json` get this; one with no record stays `dangling`. The note's `! node …` command re-runs the check outside the sandbox and settles it.
 - **Plugin hints**: a root `scribe.config.json` or a legacy `.claude/concept-skills.json` without `code-graph` enabled gets an enable or install hint. The seeded design check comes from `seedSkillsFor` over `DESIGN_CHECK_CANDIDATES` (first available wins), so a project without the plugin seeds none.
 
+### Where a fix goes (`460`)
+
+`plugins/maestro/skills/maestro-post-mortem/references/fix-placement.md` is the one copy of the order of places, the one-line
+justification, the traps and the past-fix search. Never copy the order into a caller. Readers: the post-mortem's fix step
+(`explore-fixes.md`), the manager's `post-mortem-review.md`, the team meeting's moderator before the approval table, and
+`update-workflow`/`create-workflow` only for a request that describes a problem. An epic worker never reads it. How to edit each
+kind of place stays in the team meeting's `apply-kinds.md` (its table, and the places below it: a new rule, orchestrator text, `/maestro-update`). The post-mortem skill also reviews problems already written in a task
+file, without the digest.
+
 ### Post-mortem digest
 
 `maestro-post-mortem.js` reads the invoking session's `log.jsonl` (read-only). **Run it mid-session: a final `SessionEnd` keeps the folder 7 days (`443`), but a log can still be read after the session ends.** `--session <id>` picks another; with no id resolvable it lists the sessions rather than digest an arbitrary one.

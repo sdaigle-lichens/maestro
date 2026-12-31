@@ -333,7 +333,10 @@ scope file and its path count. The run is claimed when the line is printed.
   - `post-mortem-review <slug>`: unreviewed items only, one short line each, no evidence; a repeated group gets one
     header with its count and sources.
   - `post-mortem-show <slug> <id>...`: full items, from the store or the archive; an unknown id is refused.
-  - `post-mortem-decide <slug> <decision> <id>...`: all or nothing; an archived id is refused as already decided.
+  - `post-mortem-decide <slug> <decision> <id>...`: all or nothing; an archived id is refused as already decided. The note of a
+    `fix` names the changed file first (`460`, skill text only).
+- **Choosing the fix (`460`).** The manager's review reads `maestro-post-mortem`'s `references/fix-placement.md` before it
+  recommends one; a worker recording items never does.
 - **Refusals.** A stale container view refuses (`assertFreshShared`). An unreadable file is never read as empty, so the
   next write cannot erase it.
 - **Archive (`371`).** `boundary <slug> end` moves decided items to `post-mortem-archive.json` after its claim, also on an

@@ -93,6 +93,10 @@ SubagentStop marks its log entries `owner_run: true`, skips stamping, and `agent
 so a later loop-back never resumes one. Owner runs are NOT write-confined, unlike participants. `agent.fork` and `rule.move` are
 also main-session kinds, applied with `maestro-agent-fork.cjs` and `maestro-rules.cjs`.
 
+**Replacement rows (`460`).** Before the approval table the moderator checks each row against `fix-placement.md` and may show another
+place beside it. The scripts know nothing of a replacement: when the user takes it, the original id goes in `apply-placement --skip`
+or stays out of `owner-runs --approved`, and the moderator applies the replacement by hand after `end`.
+
 ## Things that bite
 
 - **The guard cannot see a Bash write.** A participant told "propose, never apply" can still write a

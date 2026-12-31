@@ -41,6 +41,13 @@ onward. Never set `kind` on a condition route.
      current spec and `agents_available` which steps bear on it, then propose the change against
      the current spec — e.g. remove `@test` and re-point any condition that routed to it. **Wait for
      explicit confirmation before writing.**
+   - **A problem, not a change** — the user described something that went wrong in a run ("the
+     reviewer keeps finding X") and named no change. Read
+     [fix-placement.md](../maestro-post-mortem/references/fix-placement.md) first. If it points to
+     another place, say so, propose that place with the one-line justification it asks for instead of
+     a workflow change, and make that change only once the user confirms; the steps below are then
+     not needed. If it points to the workflow, go on as for Vague. Never open it for a Concrete
+     request.
 
 4. **Write the new spec to a scratch file** and run:
 
