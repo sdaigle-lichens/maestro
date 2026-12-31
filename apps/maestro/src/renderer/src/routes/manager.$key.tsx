@@ -10,8 +10,7 @@
 // and after a reply. It shows the conversation (manager text as markdown, the user's replies,
 // other input, tool activity collapsed), the newest unanswered marked question (`362`: its numbered options, when
 // parsed, as a pick list above the reply box; `414`: answered through `managers.pick`, only while the manager
-// waits), a blocked manager's screen read-only plus "answer this in herdr", "Open in herdr", and the plain-questions
-// hint.
+// waits), a blocked manager's screen read-only plus "answer this in herdr", and the plain-questions hint.
 //
 // `434`: the open question reads as a normal conversation message in the info style (`QUESTION_INFO_CLASSES`, never
 // amber), without its option lines while those sit above the reply box (`conversationEntryText`); once answered it
@@ -41,14 +40,13 @@
 // manager's `managers.page` read waits while a worker's tab is open. The chat display is shared
 // (`components/manager-chat.tsx`). When the open worker finishes, the page returns to the manager's tab with one line.
 //
-// `443`: every tab has a Chat / Log switch (`ChatLogSwitch`, each tab keeps its own choice). Log shows that session's
+// `443`: every tab has a Chat / Log switch in the header (`ChatLogSwitch`, each tab keeps its own choice). Log shows that session's
 // log only (`SessionLogPanel`: main resolves the folder from the manager key and the worker's name, and tails only the
 // open Log tab). The manager's chat stays mounted, hidden, while its Log or a worker's tab is shown.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowSquareOutIcon, WarningIcon } from "@phosphor-icons/react";
-import Button from "@repo/ui/button";
+import { WarningIcon } from "@phosphor-icons/react";
 import TopNav from "../components/top-nav";
 import ManagerMarkdown from "../components/manager-markdown";
 import ManagerMenuCard from "../components/manager-menu-card";
@@ -124,7 +122,7 @@ export const Route = createFileRoute("/manager/$key")({
 
 function ManagerPageRoute() {
   const { key } = Route.useParams();
-  // Remount per key: a refusal or a focus error never carries over to another manager. The unsent draft is kept
+  // Remount per key: a refusal never carries over to another manager. The unsent draft is kept
   // per key outside the view (`utils/reply-box.ts`), so it comes back when the user returns to this manager.
   return <ManagerPageView key={key} managerKey={key} />;
 }
@@ -141,7 +139,6 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   const { snapshot } = useManagers();
   const navigate = useNavigate();
   const [load, setLoad] = useState<ManagerPageLoad>({ status: "loading" });
-  const [focusError, setFocusError] = useState<string | null>(null);
   // `414`: texts this page sent that the transcript does not show yet. Lost when the page closes (remount per key).
   const [pending, setPending] = useState<PendingReply[]>([]);
   const pendingSeq = useRef(0);
@@ -275,13 +272,6 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
     [openManagerTab]
   );
 
-  const openInHerdr = async (): Promise<void> => {
-    setFocusError(null);
-    const res = await callMain(() => window.maestro.managers.focus(managerKey));
-    if (!res.ok) setFocusError(`Could not open it in herdr: ${res.error}`);
-    else if (!res.value.ok) setFocusError(res.value.message);
-  };
-
   const page = load.status === "ready" ? load.page : null;
 
   // `414`: drop the waiting rows the transcript now shows. Keeping a matched one would show it again once its
@@ -364,42 +354,19 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
               </p>
             ) : null}
           </div>
-          {page?.live && openTab === MANAGER_TAB ? (
-            <div className="flex shrink-0 flex-col items-end gap-1">
-              <Button
-                variant="secondary"
-                className="h-7! px-2.5! text-[12px]!"
-                icon={<ArrowSquareOutIcon size={14} aria-hidden />}
-                onClick={() => void openInHerdr()}
-              >
-                Open in herdr
-              </Button>
-              {focusError ? (
-                <p
-                  data-testid="manager-focus-error"
-                  role="status"
-                  className="m-0 max-w-[260px] text-right text-xs text-maestro-danger"
-                >
-                  {focusError}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-        </header>
-        {/* `442`: the manager's tab, then one per unfinished worker; scrolls sideways when the window is narrow. */}
-        {/* `442`: the manager's tab, then one per unfinished worker; `443`: the open tab's Chat / Log switch. */}
-        <div className={`${PAGE_COLUMN} flex items-center gap-2 pb-1.5`}>
-          <div className="min-w-0 flex-1">
-            {workers.length > 0 ? (
-              <WorkerTabs managerLabel={heading.label} workers={workers} open={openTab} onOpen={openTabNamed} />
-            ) : null}
-          </div>
+          {/* `443`: the open tab's Chat / Log switch. */}
           <ChatLogSwitch
             view={openView}
             onChange={setOpenView}
             label={openWorker ? workerTabTitle(openWorker) : heading.label}
           />
-        </div>
+        </header>
+        {/* `442`: the manager's tab, then one per unfinished worker; no row without a worker. */}
+        {workers.length > 0 ? (
+          <div className={`${PAGE_COLUMN} pb-1.5`}>
+            <WorkerTabs managerLabel={heading.label} workers={workers} open={openTab} onOpen={openTabNamed} />
+          </div>
+        ) : null}
         {tabNotice && openTab === MANAGER_TAB ? (
           <p
             data-testid="manager-tab-notice"
