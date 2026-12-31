@@ -22,6 +22,12 @@ This is a code change to the epic command and its gate, with tests, the maestro-
 3. When the plain `finish-worker` cannot remove a host worker's worktree or branch, it names the exempt command, as it does for a Docker worker. When the exclusion is not in effect, that command is printed with `! ` for the user. The worktree teardown's behaviour and its hand-over line do not change, and the message that names the exempt command for a host worker still says when the teardown already ran, or ran and failed (`afterFailedRemoval` says it today; the exempt message drops it).
 4. The cleanup reference and the manager skill tell the manager to run the printed exempt command itself for a host worker, and give the user a line only when it starts with `! `. Asking the user to stop a host session stays: the manager never closes it or types into it.
 
+5. (User decision during the run, 30 December 2026.) When the launch record disagrees with the epic record about a host worker's runtime (a task that ran in Docker first, then on the host), the exempt form still refuses. The plain `finish-worker` then does not name the exempt command, which could only refuse: it prints the raw git commands (`worktree remove` without force, `branch -d`) as `! ` lines for the user, only for what is still left to remove. Covered by a test.
+
+6. (User decision during the run, 30 December 2026.) The exempt form refuses a host worker when the `workers` of any scope's `state.json` is not a list of objects, with a clear message naming the file, and removes nothing. Covered by a test.
+
+**Known limit, accepted by the user (30 December 2026), to record in the guard-design notes.** An unfinished worker recorded with no task is not seen by the check for another unfinished worker, because nothing ties it to the task. Refusing there would let one badly recorded worker block every host cleanup.
+
 **Do not raise `PINNED_COMMANDS_MIN_VERSION`.** The command's form does not change, and a higher floor would turn every pinned command into a `! ` line until each project updates its plugin. An older installed plugin refuses a host worker as it does today. Record this choice in the comment at the constant.
 
 **Known limit, to record in the guard-design notes.** The finished record is in the epic's state file, which a sandboxed session can write, so it is a check against mistakes and not proof that the session is stopped. The merged-branch, own-worktree and no-force checks are what protect work. As today, `git worktree remove` does not refuse because of ignored files.
