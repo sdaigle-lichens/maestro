@@ -80,3 +80,6 @@ question is open, and return once it is answered.
 - 455 merged 2026-12-31 as 2451ac20 (local, not pushed), cleaned up; suite recorded green at 27c002f9 (counts not seen by the manager: the log was gone).
 - Small fix a8756226 (user's choice, local, not pushed): page header drops the state, `replyHint` and `pickHint` say "herdr isn't running." when herdr is down; `managerStateLabel` and `APPROVAL_STATE_LABEL` removed. No state line under the input (rejected: takes height). managers-rail SKILL.md corrected to match (user's yes, 2026-12-31).
 - Header without the state (a8756226): checked by the user in the restarted app, 2026-12-31.
+- 459 q013 2026-12-31: Docker key-press host check PASSED (user ran it, herdr 0.9.5): Docker workers get the Allow once and Deny buttons. Not proven: status `blocked` on a real worker's prompt (hand check owed).
+- 459 review m026 on-track 2026-12-31: after a click the card unlocks only on a changed screen (ticket said any fresh read; prevents a double press); a Docker worker under Other sessions gets no card (its pane can't be matched, 454).
+- 459 merged 2026-12-31 as ce1d68fe (local, not pushed), cleaned up; suite green at ad2d22bb on the second run (13,906 passed, 22 skipped). First run red: 37 timeouts in 456's maestro-settings-page test, which passes alone (p062, no task).

@@ -3765,8 +3765,9 @@
     }
   },
   "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "unmerged": true
   },
   "458-switching-project-during-a-tag-accept-an-install-or-an-uninstall-never-touches-or-shows-the-wrong-project.md": {
     "status": "ready",
@@ -3787,5 +3788,23 @@
   "460-fixes-to-a-project-s-workflow-setup-go-to-the-narrowest-place-that-works-chosen-without-the-user-s-guidance.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "461-explore-a-per-project-list-of-check-commands-for-confined-agents.md": {
+    "status": "ready",
+    "blockedBy": [
+      "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md"
+    ]
+  },
+  "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md": {
+    "status": "ready",
+    "blockedBy": [
+      "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md"
+    ],
+    "epic": "manager-sidebar"
+  },
+  "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
   }
 }

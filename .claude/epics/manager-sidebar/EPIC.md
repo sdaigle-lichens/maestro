@@ -76,7 +76,9 @@ in its own commit, checked again against the handed commit in its merge turn (ru
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 1 | 459 | main | No sibling open in this epic. `ipc.ts`, preload and shared `ipc.ts` may overlap 456 and 458 (other sessions): parallel OK, whoever lands second rebases. No plugin version bump expected; if one is needed, 459 bumps in its own commit. Docker key-press host check: PASSED 2026-12-31 (user ran it, herdr 0.9.5, q013): Docker workers get the buttons. Not proven: status `blocked` on a real worker's prompt (hand check after the merge). Decided at m026: after a click the card unlocks only on a changed screen (ticket said any fresh read; prevents a double press); a Docker worker under Other sessions gets no card (its pane can't be matched, 454). Changes guarded code and skills: its stops go to the user |
+
+459 merged 2026-12-31 as ce1d68fe (local, not pushed), cleaned up: see EPIC-decisions.md. Hand checks owed: Allow once and Deny on an other session with
+two commands waiting; on a host worker; on a Docker worker, including that its pane reads `blocked` and the card appears.
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
@@ -182,6 +184,8 @@ with sound; badge for blocked workers; message times; collapsed screen when butt
 Test notification from the branded app shown and clicked on the user's Mac: `.claude/maestro-tasks/notes/desktop-notification-check.md`.
 450 needs a recording by the user: Bash, file edit, one web or MCP tool, each prompt left open ~10 s, with herdr's status per second.
 The manager writes the recorder (watch only, presses nothing) and redacts the result into `permission-prompt-screen.md`.
+462 (container only confirms a verdict; p056 p057 p015) and 463 (456's settings page test; p062) written 2026-12-31, task files at 7f7d9010. 462 waits for 457's merge (another session's task). 463 ready; user approved writing, not starting: do not spawn either without their word. Post-mortem review complete.
+
 437 is on hold (user, 2026-12-29) though the tracker says ready. 447 belongs to no epic: not ours to start.
 
 451, 452, 453 added 2026-12-30 by the session "Maestro worker context bloat" (2bf07624, local).
