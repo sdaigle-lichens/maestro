@@ -24,6 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { mainCheckoutRoot, worktreeBranchFor, worktreePathFor } from "./worktree.js";
 import type { GitRead } from "./manager-approval.js";
+import type { MergeTurnInstall } from "./worker-runtime.js";
 
 /** A merge command in the one accepted form: the folder after `-C`, and the full commit id. */
 export interface HandedMerge {
@@ -172,15 +173,23 @@ function handedMergeFolder(worktree: string): string {
  * advance-branch command its prepare step granted, before `tested`. `452`: when the project requires a version
  * bump, a version that is not higher than the handed commit's gets one version-only commit before `tested`, under
  * a new commit approval for the merge commit (the turn's approval does not cover it). A host worker makes it on the
- * still-detached HEAD, before advance-branch: its sandbox cannot update its branch once HEAD is back on it. Text only.
+ * still-detached HEAD, before advance-branch: its sandbox cannot update its branch once HEAD is back on it.
+ * `457`: with `install` (`mergeTurnInstall`) a Docker worker installs from a lockfile the merge changed, right after
+ * the merge, since its container's packages are its own. A host worker's turn never holds that step. Text only.
  */
-export function mergeTurnSteps(task: string, worktree: string, base: string, host = false): string {
+export function mergeTurnSteps(
+  task: string,
+  worktree: string,
+  base: string,
+  host = false,
+  install: MergeTurnInstall | null = null
+): string {
   const name = path.basename(task);
   const versionStep = (approval: string) =>
     "if the project requires a version bump for your changed files and your version is not higher than the handed commit's " +
     "(read it from the handed commit, never from this checkout's view of the default branch), add one commit with only the version change; " +
     "when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. " +
-    `That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved; `;
+    `That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved`;
   if (host) {
     const num = worktreeBranchFor(task)?.replace(/^task-/, "") ?? "NNN";
     return (
@@ -188,23 +197,34 @@ export function mergeTurnSteps(task: string, worktree: string, base: string, hos
       `(2) detach HEAD at that commit: git -C ${handedMergeFolder(worktree)} switch --detach; ` +
       `(3) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
       "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); " +
-      `(4) on the still-detached HEAD, ${versionStep("ask for a new commit approval")}` +
+      `(4) on the still-detached HEAD, ${versionStep("ask for a new commit approval")}; ` +
       "(5) move your branch to that last commit with the advance-branch command your worktree's sandbox.excludedCommands lists, " +
       `exactly as listed and alone in the call (node <installed plugin>/scripts/maestro-advance-branch.cjs --task ${num} --worktree ${worktree}); ` +
       `(6) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; ` +
       "(7) when it is green, ask for the merge approval for the new commit."
     );
   }
-  return (
-    "(1) run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): " +
-    `node .claude/scripts/maestro-epic.cjs approval-check --task "${name}" --stop "commit" --commit <sha>; ` +
-    "only when it fails, request the commit approval and wait for it; " +
-    `(2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
-    "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); " +
-    `(3) ${versionStep(`file node .claude/scripts/maestro-epic.cjs approval-request --task "${name}" --stop "commit" --commit <merge commit> --file <report>`)}` +
-    `(4) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; ` +
-    "(5) when it is green, ask for the merge approval for the new commit."
-  );
+  const steps = [
+    "run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): " +
+      `node .claude/scripts/maestro-epic.cjs approval-check --task "${name}" --stop "commit" --commit <sha>; ` +
+      "only when it fails, request the commit approval and wait for it",
+    `merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
+      "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new)",
+    versionStep(
+      `file node .claude/scripts/maestro-epic.cjs approval-request --task "${name}" --stop "commit" --commit <merge commit> --file <report>`
+    ),
+    `run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}`,
+    "when it is green, ask for the merge approval for the new commit",
+  ];
+  // HEAD~1 is the merge commit's first parent: the branch as it was before the merge.
+  if (install)
+    steps.splice(
+      2,
+      0,
+      `when the merge changed the lockfile (git -C ${handedMergeFolder(worktree)} diff --name-only HEAD~1 HEAD -- ${install.lockfile} prints its name), ` +
+        `install from it into your container's own packages, before any other commit or test run: ${install.command}; when it prints nothing, skip this step`
+    );
+  return `${steps.map((step, i) => `(${i + 1}) ${step}`).join("; ")}.`;
 }
 
 function realOrNull(p: string | null): string | null {

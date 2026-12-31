@@ -16,7 +16,7 @@
 // plan stands (`advanceOffPlan`), and a target with no plan step is kept in `plan.off_plan_target`.
 
 import { resumeTarget } from "./agent-runs.js";
-import type { HandoffIssue } from "./handoff-check.js";
+import { isBlockingIssue, type HandoffIssue } from "./handoff-check.js";
 import { handbackRoute, isWorkflowAgent, recordedWorkflow, successEdgeTarget } from "./handback-judge.js";
 import { currentReviewStop } from "./human-review-gate.js";
 import {
@@ -34,6 +34,7 @@ import {
   type HandbackRoute,
 } from "./plan.js";
 import type { GlobalHandoffInput } from "./handoff-resolution.js";
+import { withLateHandbacks } from "./late-handback.js";
 import { appendHandoffIssue, resumeHandover } from "./resume-delivery.js";
 import { bareAgentName, nodeLabel, resolveSearchList, successPathSteps } from "./success-path.js";
 import type { HandoffIssueRecord, MaestroConfigV3, MaestroSession } from "./types.js";
@@ -97,6 +98,7 @@ function issueRecord(issue: HandoffIssue, agentType: string, agentId: string, no
     ...(issue.files ? { files: issue.files } : {}),
     ...(issue.edge ? { edge: issue.edge } : {}),
     ...(issue.candidates ? { candidates: issue.candidates } : {}),
+    ...(issue.non_blocking ? { non_blocking: true as const } : {}),
   };
 }
 
@@ -127,7 +129,7 @@ export type SettleResult =
 
 /**
  * Apply one judged report of one agent run to the session (`348`). A blocking issue (anything but a
- * near-miss) is recorded and leaves the plan alone; two planned steps of the type record
+ * near-miss or, `457`, a `non_blocking` one: `isBlockingIssue`) is recorded and leaves the plan alone; two planned steps of the type record
  * `plan_mismatch`; otherwise `advancePlan`. A settled run also clears this agent's interim marker and
  * its `missing` issues (the stop came before the hand-back reached the transcript), and one with no
  * blocking issue its earlier `unrouted` ones (`453`); other kinds and other agents' issues stay.
@@ -150,7 +152,7 @@ export function settleHandback(i: SettleInput): SettleResult {
   if (base !== plan) next.plan = base;
   let issue = i.issue;
   let note = "";
-  const blocking = !!issue && issue.kind !== "near_miss";
+  const blocking = !!issue && isBlockingIssue(issue);
   if (!blocking) {
     const label = lastHandoffLabel(i.message);
     let route: HandbackRoute | null = null;
@@ -198,6 +200,12 @@ export function settleHandback(i: SettleInput): SettleResult {
                 ? `@${bareAgentName(i.agentType)} routes to ${routed}.`
                 : "";
       }
+      // `457`: the route goes on; the note is where the orchestrator first reads which file is old.
+      if (issue?.non_blocking)
+        note =
+          `${note} @${bareAgentName(i.agentType)} did not write ${(issue.files ?? []).join(", ")} again after its cold review fix ` +
+          `(not blocking; before the cold re-review starts, do what ${stopCommand("handoff-issues")} says).`;
+      note = note.trim();
     }
   } else note = `@${bareAgentName(i.agentType)}: handoff problem (${issue!.kind}).`;
   next.settled_runs = { ...(next.settled_runs ?? {}), [key]: i.nowIso };
@@ -208,7 +216,7 @@ export function settleHandback(i: SettleInput): SettleResult {
   }
   if (Array.isArray(next.handoff_issues)) {
     // `453`: a report with no blocking issue also clears this agent id's earlier `unrouted` issues.
-    const clean = !issue || issue.kind === "near_miss";
+    const clean = !issue || !isBlockingIssue(issue);
     next.handoff_issues = next.handoff_issues.filter(
       (x) => !(x.agent_id === i.agentId && (x.kind === "missing" || (clean && x.kind === "unrouted")))
     );
@@ -300,7 +308,7 @@ export function nextAction(i: NextActionInput): { line: string; state: MaestroSe
     const labels = successPathSteps(wf, i.cfg?.workflow_instances).map((l) => JSON.stringify(l));
     return { line: `NO PLAN: run maestro-task-status.cjs plan ${labels.join(" ")}`, state };
   }
-  const issues = (state.handoff_issues ?? []).filter((x) => x.kind !== "near_miss");
+  const issues = (state.handoff_issues ?? []).filter(isBlockingIssue);
   if (issues.length) {
     const first = issues[0];
     return {
@@ -354,7 +362,8 @@ function stillRunning(i: NextActionInput, createdAt: string | undefined): { id: 
   const offType = offPlan ? agentOfStep(offPlan, i.cfg) : null;
   const last = new Map<string, { type: string; start: number }>();
   const reported = new Map<string, number>();
-  for (const l of i.lines ?? []) {
+  // `457`: a late hand-back counts once it was judged and logged; until then its interim stop is no report.
+  for (const l of withLateHandbacks(i.lines ?? [])) {
     const e = l as LogLine;
     if (!e || typeof e.agent_id !== "string" || !inWorkflow(e)) continue;
     const t = tsMs(e.ts);

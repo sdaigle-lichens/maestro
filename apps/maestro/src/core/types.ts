@@ -684,6 +684,8 @@ export interface HandoffIssueRecord {
   edge?: string;
   /** `unrouted` with a label that fit two or more edges: those edges' labels. */
   candidates?: string[];
+  /** `457`: a `missing_payload` that is reported while the route goes on (a cold review fix's test payload). */
+  non_blocking?: true;
 }
 
 /** One channel file handed to a resumed agent by path (`088`). */

@@ -511,11 +511,21 @@ const TEST_TO_REVIEWER_V7 = TEST_TO_REVIEWER_V6.replace(
 
 // `389`: every builder consumers row and listed behaviour gets a test, or a stated reason it has none.
 // The template is published, so it names no reviewer verdict: what an untested row costs is the project's rule.
-const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V7.replace(
+// Before `457` said which reasons count for an untested acceptance criterion.
+const TEST_TO_REVIEWER_V8 = TEST_TO_REVIEWER_V7.replace(
   "  \"builder_consumers\": [\"<each `consumers` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'\"],\n",
   () =>
     "  \"builder_consumers\": [\"<each `consumers` row from the builder's hints, copied word for word> => <the test covering each branch; every row needs one, or 'untested: <reason>'>, or 'none'\"],\n" +
     "  \"builder_behaviors\": [\"<each `behaviors` entry from the builder's hints> => <the test covering it; every entry needs one, or 'untested: <reason>'>, or 'none'\"],\n"
+);
+
+// `457`: the same rule the test agent and the reviewer's coverage check state.
+const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V8.replace(
+  "<acceptance criterion> => <test names, or 'untested: <reason>'>",
+  () =>
+    "<acceptance criterion> => <test names, or 'untested: <what makes a test impossible here, e.g. it needs a live host>'; " +
+    "'not done yet', 'out of time' and 'covered by the builder' are no reasons: do that work first. A test that passes " +
+    "because its target is missing or not installed counts as no test>"
 );
 
 /**
@@ -847,6 +857,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "test/reviewer": [
+    TEST_TO_REVIEWER_V8,
     TEST_TO_REVIEWER_V7,
     TEST_TO_REVIEWER_V6,
     TEST_TO_REVIEWER_V5,

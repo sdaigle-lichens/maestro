@@ -573,6 +573,11 @@ export interface SessionLogHandoffIssue {
   label: string | null;
   message: string;
   files?: string[];
+  /** `457`: reported while the route went on. */
+  non_blocking?: true;
+  /** `457`: the edge a near-miss label was routed by; unrouted, the edges it could be. */
+  edge?: string;
+  candidates?: string[];
 }
 
 export interface SessionLogEntry {
@@ -594,6 +599,8 @@ export interface SessionLogEntry {
   offered_skills?: { loaded: string[]; referenced: string[] };
   /** handoff only */
   status?: "success" | "condition" | "unknown";
+  /** handoff only (`160`): the run stopped with no hand-back yet; the entry carries no label. */
+  interim?: boolean;
   /** handoff, and interim_settled (the late hand-back's HANDOFF label, null when `missing`) */
   label?: string | null;
   /** handoff only: full final message (agent → main session) */
@@ -618,6 +625,8 @@ export interface SessionLogEntry {
   stop_ts?: string;
   /** interim_settled only (`169`): no hand-back ever came, or one landed after the stop. */
   settled_as?: "missing" | "late_handback";
+  /** interim_settled only (`457`): the late hand-back's verdict, null when it states none. Absent in older logs. */
+  verdict?: "SUCCESS" | "FAIL" | null;
   /**
    * The issue the hooks judged on this hand-off (`108`): written on a defective `handoff` entry, and
    * on an `interim_settled` record whose late hand-back was judged wrong (`169`). Absent when fine.

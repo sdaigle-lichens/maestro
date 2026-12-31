@@ -85,6 +85,7 @@
         "apps/maestro/src/core/meeting-mode.ts",
         "apps/maestro/src/core/resume-delivery.ts",
         "apps/maestro/src/core/interim-stop.ts",
+        "apps/maestro/src/core/late-handback.ts",
         "apps/maestro/src/core/human-review-gate.ts",
         "apps/maestro/src/core/gate-project.ts",
         "apps/maestro/src/core/channel-write-log.ts",
@@ -277,14 +278,6 @@
   "skills": {
     "version": "1.166",
     "last_update": "2e2862de73fd8a014de2aaedee370dd836c6e4ad",
-    "agents": [
-      "backend",
-      "frontend",
-      "refactor",
-      "reviewer",
-      "reviewer--cold-review",
-      "scribe",
-      "test"
-    ]
+    "agents": ["backend", "frontend", "refactor", "reviewer", "reviewer--cold-review", "scribe", "test"]
   }
 }

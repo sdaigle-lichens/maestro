@@ -194,6 +194,7 @@ __export(maestro_epic_exports, {
   mergeOutcomeMessage: () => mergeOutcomeMessage,
   mergeOutcomeNotifiesWorker: () => mergeOutcomeNotifiesWorker,
   mergeRuntimeOf: () => mergeRuntimeOf,
+  mergeTurnInstall: () => mergeTurnInstall,
   mergeTurnOf: () => mergeTurnOf,
   mergeTurnSteps: () => mergeTurnSteps,
   movedOutsideBookkeeping: () => movedOutsideBookkeeping,
@@ -578,6 +579,9 @@ function hasAcceptanceCriteria(text2) {
 }
 function shellQuoteAlways(value) {
   return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+function shellQuoteIfNeeded(value) {
+  return /^[A-Za-z0-9_./@:=+-]+$/.test(value) ? value : shellQuoteAlways(value);
 }
 
 // src/core/merge-trust.ts
@@ -2959,6 +2963,7 @@ var HOOK_REGISTRATIONS = [
 var WORKER_RUNTIME_SCRIPT = ".claude/scripts/maestro-worker-runtime.cjs";
 var WORKER_TOKEN_REL = import_node_path19.default.join(".config", "maestro", "worker-token");
 var CONTAINER_HOME = "/home/worker";
+var CONTAINER_PNPM_STORE = "/pnpm-store";
 var CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(import_node_path19.default.sep).join("/")}`;
 var WORKER_BRANCH_ENV = "MAESTRO_WORKER_BRANCH";
 var WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
@@ -3050,11 +3055,45 @@ function removeTaskWorkerModules(home, projectRoot, task) {
   }
   return removed;
 }
+var LOCKFILES = { pnpm: "pnpm-lock.yaml", yarn: "yarn.lock", npm: "package-lock.json" };
+function worktreePackageManager(root) {
+  const pkg = readJsonSafe(import_node_path19.default.join(root, "package.json"));
+  const pm = parsePackageManager(pkg?.packageManager)?.split("@")[0];
+  if (pm === "pnpm" || pm === "yarn" || pm === "npm") return pm;
+  for (const pm2 of ["pnpm", "yarn", "npm"]) if (import_node_fs18.default.existsSync(import_node_path19.default.join(root, LOCKFILES[pm2]))) return pm2;
+  return null;
+}
+function installCommandFor(pm, dir) {
+  const at = (flag) => dir ? [flag, dir] : [];
+  if (pm === "pnpm")
+    return [
+      "pnpm",
+      ...at("--dir"),
+      "install",
+      "--frozen-lockfile",
+      "--config.confirmModulesPurge=false",
+      "--store-dir",
+      CONTAINER_PNPM_STORE
+    ];
+  if (pm === "yarn") return ["yarn", ...at("--cwd"), "install", "--frozen-lockfile"];
+  if (pm === "npm") return ["npm", ...at("--prefix"), "ci"];
+  return null;
+}
+function mergeTurnInstall(root, folder) {
+  const pm = worktreePackageManager(root);
+  const command = installCommandFor(pm, folder);
+  return pm && command ? { lockfile: LOCKFILES[pm], command: command.map(shellQuoteIfNeeded).join(" ") } : null;
+}
 var CONTAINER_CREDENTIALS_DIR = "/run/maestro-credentials";
 var ENV_FILE_MAX_BYTES = 1024 * 1024;
 var DOCKER_SPACE = "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 var ODD_SPACE = new RegExp(`(?![ \\t])[${DOCKER_SPACE}\\s]`);
 var LEADING_SPACE = new RegExp(`^[${DOCKER_SPACE}]+`);
+function parsePackageManager(value) {
+  if (typeof value !== "string") return null;
+  const m = /^(npm|pnpm|yarn|bun)@(\d+\.\d+\.\d+[A-Za-z0-9.-]*)(?:\+.*)?$/.exec(value.trim());
+  return m ? `${m[1]}@${m[2]}` : null;
+}
 var SCAN_MAX_BYTES = 8 * 1024 * 1024;
 var SECRET_FILE_PATTERNS = [
   "**/.env",
@@ -7618,6 +7657,11 @@ var VALUE = {
   word: (v) => /^[\w@.:,/+=%-]+$/.test(v) && !v.startsWith("-"),
   text: (v) => !v.startsWith("-"),
   glob: (v) => /^[\w@.+%,*?-]+$/.test(v) && !v.startsWith("-"),
+  /**
+   * One plain git revision (`457`): a name or id, then only ~N and ^N steps. No range (a..b, and the
+   * rev^!, rev^@ and rev^- spellings of one), no leading dash, no rev:path, @{...} or shell character.
+   */
+  rev: (v) => /^\w(?:[\w./-]*\w)?(?:~\d*|\^\d*)*$/.test(v) && !v.includes(".."),
   range: (v) => /^\d+(?:,\d+)?$/.test(v),
   vreporter: (v) => v.split(",").every((r) => CONSOLE_REPORTERS.has(r) || r === "json"),
   reporter: (v) => v.split(",").every((r) => CONSOLE_REPORTERS.has(r)),
@@ -7978,10 +8022,21 @@ function sedFits(args) {
   }
   return quiet && /^(?:\d+|\$)(?:,(?:\d+|\$))?p$/.test(args[k] ?? "") && args.slice(k + 1).every(pathOk);
 }
+function affectedTestsFits(args) {
+  if (args[0] !== "affected-tests") return false;
+  if (args.length === 1) return true;
+  if (args.length === 2) return args[1] === "--list";
+  return args.length === 3 && args[1] === "--base" && VALUE.rev?.(args[2]) === true;
+}
+var CHAIN_OR_REDIRECT = /[;|&<>\n\r]/;
+function affectedTestsAlone(command, segs) {
+  const uses = segs.some(([program, ...args]) => program === "just" && affectedTestsFits(args));
+  return !uses || !CHAIN_OR_REDIRECT.test(command.trim());
+}
 function commandFits(program, args) {
   if (program === "git") return gitFits(args);
   if (program === "pnpm" || program === "npm" || program === "yarn") return packageRunFits(args);
-  if (program === "just") return fits(JUST, args);
+  if (program === "just") return affectedTestsFits(args) || fits(JUST, args);
   if (program === "sed") return sedFits(args);
   if (program.startsWith("node_modules/.bin/") || own(TOOLS, program)) return toolFits(program, args);
   const tpl = own(READ, program);
@@ -8041,6 +8096,7 @@ function shellSegments(cmd) {
 function shellCommandIsReadOnly(command) {
   const segs = shellSegments(command);
   if (!segs || segs.length === 0) return false;
+  if (!affectedTestsAlone(command, segs)) return false;
   return segs.every(([program, ...args]) => program !== void 0 && commandFits(program, args));
 }
 var Unreadable = class extends Error {
@@ -9968,14 +10024,29 @@ function handedMergeFolder(worktree) {
   else if (worktree.includes("'") && !/["$`\\!]/.test(worktree)) folder = `"${worktree}"`;
   return folder;
 }
-function mergeTurnSteps(task, worktree, base, host = false) {
+function mergeTurnSteps(task, worktree, base, host = false, install = null) {
   const name = import_node_path47.default.basename(task);
-  const versionStep = (approval) => `if the project requires a version bump for your changed files and your version is not higher than the handed commit's (read it from the handed commit, never from this checkout's view of the default branch), add one commit with only the version change; when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved; `;
+  const versionStep = (approval) => `if the project requires a version bump for your changed files and your version is not higher than the handed commit's (read it from the handed commit, never from this checkout's view of the default branch), add one commit with only the version change; when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved`;
   if (host) {
     const num = worktreeBranchFor(task)?.replace(/^task-/, "") ?? "NNN";
-    return `(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); (2) detach HEAD at that commit: git -C ${handedMergeFolder(worktree)} switch --detach; (3) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (4) on the still-detached HEAD, ${versionStep("ask for a new commit approval")}(5) move your branch to that last commit with the advance-branch command your worktree's sandbox.excludedCommands lists, exactly as listed and alone in the call (node <installed plugin>/scripts/maestro-advance-branch.cjs --task ${num} --worktree ${worktree}); (6) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; (7) when it is green, ask for the merge approval for the new commit.`;
+    return `(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); (2) detach HEAD at that commit: git -C ${handedMergeFolder(worktree)} switch --detach; (3) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (4) on the still-detached HEAD, ${versionStep("ask for a new commit approval")}; (5) move your branch to that last commit with the advance-branch command your worktree's sandbox.excludedCommands lists, exactly as listed and alone in the call (node <installed plugin>/scripts/maestro-advance-branch.cjs --task ${num} --worktree ${worktree}); (6) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; (7) when it is green, ask for the merge approval for the new commit.`;
   }
-  return `(1) run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): node .claude/scripts/maestro-epic.cjs approval-check --task "${name}" --stop "commit" --commit <sha>; only when it fails, request the commit approval and wait for it; (2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (3) ${versionStep(`file node .claude/scripts/maestro-epic.cjs approval-request --task "${name}" --stop "commit" --commit <merge commit> --file <report>`)}(4) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; (5) when it is green, ask for the merge approval for the new commit.`;
+  const steps = [
+    `run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): node .claude/scripts/maestro-epic.cjs approval-check --task "${name}" --stop "commit" --commit <sha>; only when it fails, request the commit approval and wait for it`,
+    `merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new)`,
+    versionStep(
+      `file node .claude/scripts/maestro-epic.cjs approval-request --task "${name}" --stop "commit" --commit <merge commit> --file <report>`
+    ),
+    `run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}`,
+    "when it is green, ask for the merge approval for the new commit"
+  ];
+  if (install)
+    steps.splice(
+      2,
+      0,
+      `when the merge changed the lockfile (git -C ${handedMergeFolder(worktree)} diff --name-only HEAD~1 HEAD -- ${install.lockfile} prints its name), install from it into your container's own packages, before any other commit or test run: ${install.command}; when it prints nothing, skip this step`
+    );
+  return `${steps.map((step, i) => `(${i + 1}) ${step}`).join("; ")}.`;
 }
 function realOrNull(p) {
   try {
@@ -10197,6 +10268,7 @@ function stopCommand(name, full = false) {
   mergeOutcomeMessage,
   mergeOutcomeNotifiesWorker,
   mergeRuntimeOf,
+  mergeTurnInstall,
   mergeTurnOf,
   mergeTurnSteps,
   movedOutsideBookkeeping,

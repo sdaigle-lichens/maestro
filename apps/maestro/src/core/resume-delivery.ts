@@ -44,12 +44,16 @@ import {
   retire,
   roundNameMatches,
   unretire,
+  writeStamp,
   type ChannelEntry,
 } from "./handoff-channels.js";
 import { payloadRoutes, type PayloadRoute } from "./handoff-payload.js";
 import type { GlobalHandoffInput } from "./handoff-resolution.js";
+import { reportVerdict } from "./handoff-check.js";
 import { resolvedEdgeLabel, type RouteRef } from "./handoff-route.js";
 import { handoffRoutes, routesFrom, testHintRoutes } from "./handoff-routes.js";
+import { withLateHandbacks } from "./late-handback.js";
+import { meetingLeftovers, ownerRunLeftovers } from "./meeting-mode.js";
 import { channelRound, planOf } from "./plan.js";
 import { SESSION_END_LOG_KIND } from "./session-paths.js";
 import { bareAgentName, resolveSearchList } from "./success-path.js";
@@ -93,14 +97,15 @@ export function lastResumableEndAt(lines: unknown[]): number | null {
 
 /**
  * When `receiver` (bare type) last finished a run this session: the newest `kind:"handoff"` entry
- * for it that carries a `HANDOFF:` label (meeting turns skipped), in ms. A run cut off by a restart
+ * for it that carries a `HANDOFF:` label (meeting turns skipped), in ms; a late hand-back counts at
+ * its stop (`457`, {@link withLateHandbacks}). A run cut off by a restart
  * ends with no `HANDOFF:` line, so a stop the hook logged for it does not count as finished. Null
  * when it never finished one or no timestamp parses.
  */
 export function lastFinishedRunAt(lines: unknown[], receiver: string): number | null {
   const bare = bareAgentName(receiver);
   return latestAt(
-    lines,
+    withLateHandbacks(lines),
     (e) =>
       e.kind === "handoff" &&
       e.meeting !== true &&
@@ -363,19 +368,55 @@ export interface LatestHandoff {
   agentType: string;
   agentId: string;
   label: string;
+  /** `457`: the verdict of the logged report, so its label resolves as it did at the hand-back. */
+  verdict?: "SUCCESS" | "FAIL" | null;
+  /** `457`: it landed after its stop, and that agent was not dispatched again since. */
+  late?: true;
 }
 
-/** The latest workflow handoff in this session's log (meeting turns and owner runs skipped), or null. */
+/**
+ * The latest workflow handoff in this session's log (meeting turns and owner runs skipped), or null. A
+ * late hand-back counts at its stop (`457`, {@link withLateHandbacks}).
+ */
 export function latestWorkflowHandoff(lines: unknown[]): LatestHandoff | null {
   let latest: LatestHandoff | null = null;
-  for (const line of lines ?? []) {
+  for (const line of withLateHandbacks(lines)) {
     if (!line || typeof line !== "object") continue;
     const e = line as Record<string, unknown>;
+    if (e.kind === "dispatch" && latest?.late && e.agent_id === latest.agentId) delete latest.late;
     if (e.kind !== "handoff" || e.meeting === true || e.owner_run === true) continue;
     if (typeof e.origin !== "string" || !e.origin || typeof e.label !== "string" || !e.label) continue;
-    latest = { agentType: e.origin, agentId: typeof e.agent_id === "string" ? e.agent_id : "", label: e.label };
+    latest = {
+      agentType: e.origin,
+      agentId: typeof e.agent_id === "string" ? e.agent_id : "",
+      label: e.label,
+      verdict: e.late_handback === true ? (e.verdict as LatestHandoff["verdict"]) : reportVerdict(e.output),
+      ...(e.late_handback === true ? { late: true as const } : {}),
+    };
   }
   return latest;
+}
+
+/**
+ * `457`: stamp the channel files of a late hand-back's run. Its stop was interim and stamped none (`160`),
+ * so the payload it wrote would read as missing where the same report on time delivers it. Nothing is
+ * stamped for an on-time hand-back, an agent dispatched again since, or a payload already reported missing.
+ */
+export function stampLateHandback(
+  projectDir: string,
+  scope: string,
+  runId: string | null | undefined,
+  latest: LatestHandoff | null,
+  state: MaestroSession
+): void {
+  if (!runId || !latest?.late) return;
+  const reported = (state.handoff_issues ?? []).some(
+    (i) => i.kind === "missing_payload" && i.agent_id === latest.agentId
+  );
+  if (reported) return;
+  writeStamp(projectDir, scope, bareAgentName(latest.agentType), runId, {
+    skip: [...meetingLeftovers(state), ...ownerRunLeftovers(state)],
+  });
 }
 
 /**
@@ -391,8 +432,12 @@ export function expectedLoopbackPayloads(
 ): PayloadRoute[] {
   if (!latest) return [];
   // `198`: a label that fits exactly one edge is judged as that edge's label; `allRoutes` are the
-  // sender's routes in the active workflow (not only the payload ones).
-  const want = ((allRoutes && resolvedEdgeLabel(latest.label, allRoutes)) || latest.label).toLowerCase();
+  // sender's routes in the active workflow (not only the payload ones). `457`: with the report's verdict,
+  // as the stop judgement and the plan read it.
+  const want = (
+    (allRoutes && resolvedEdgeLabel(latest.label, allRoutes, latest.verdict)) ||
+    latest.label
+  ).toLowerCase();
   const receiver = bareAgentName(target);
   return senderRoutes.filter((r) => r.label.toLowerCase() === want && r.receiver === receiver);
 }

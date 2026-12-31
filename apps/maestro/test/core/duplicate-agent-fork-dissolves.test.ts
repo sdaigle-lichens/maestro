@@ -89,8 +89,10 @@ describe("#1 route loss — handoff-routes.ts dedups on `sender + label`", () =>
 
   it("AFTER the fork: both routes are distinct and both survive", () => {
     const routes = handoffRoutes(after.workflows, after.workflow_instances);
-    expect(routes).toContainEqual({ sender: "backend", receiver: "test", label: "success" });
-    expect(routes).toContainEqual({ sender: "backend-worker", receiver: "reviewer", label: "success" });
+    // `receiverShared` (`457`): each has a second success receiver in the other workflow, `scribe`.
+    const shared = { label: "success", receiverShared: true };
+    expect(routes).toContainEqual({ sender: "backend", receiver: "test", ...shared });
+    expect(routes).toContainEqual({ sender: "backend-worker", receiver: "reviewer", ...shared });
   });
 });
 

@@ -40,6 +40,13 @@ export interface HandoffIssue {
   edge?: string;
   /** `unrouted` only, when the label fit two or more edges (`198`): those edges' labels. */
   candidates?: string[];
+  /** `457`: `missing_payload` only: reported, while the route goes on (`checkBrokenTestsRefresh`). */
+  non_blocking?: true;
+}
+
+/** Does this issue (a judged or a recorded one) hold the route back? A near-miss and a `non_blocking` one do not. */
+export function isBlockingIssue(issue: { kind: string; non_blocking?: boolean }): boolean {
+  return issue.kind !== "near_miss" && issue.non_blocking !== true;
 }
 
 /** The slice of a `PayloadRoute` (handoff-payload.ts) this judgement needs. */
@@ -123,6 +130,20 @@ export function checkRoute(msg: unknown, routes: RouteRef[], workflow: string): 
         "agent_id). Do not route to a fix loop and do not dispatch another agent.",
     };
   }
+  if (res.kind === "near" && res.route.label.toLowerCase() === "success") {
+    return {
+      kind: "near_miss",
+      verdict,
+      label,
+      edge: res.route.label,
+      message:
+        "The subagent ended HANDOFF: " +
+        label +
+        ' with verdict SUCCESS: the name of the agent its success edge leads to in workflow "' +
+        workflow +
+        '", not a label. Routed as success: go on as if it had ended HANDOFF: success, and tell the user which label was written and that it was read as success.',
+    };
+  }
   if (res.kind === "near") {
     return {
       kind: "near_miss",
@@ -204,7 +225,8 @@ export function checkPayload<R extends PayloadRouteRef>(
   const label = lastHandoffLabel(msg);
   if (label === null) return null;
   // `198`: judge against the RESOLVED edge's label when the caller passes every route of the sender.
-  const want = ((allRoutes && routedEdgeLabel(msg, allRoutes)) || label).toLowerCase();
+  const edge = (allRoutes && routedEdgeLabel(msg, allRoutes)) || label;
+  const want = edge.toLowerCase();
   const unwritten = routes.filter((r) => r.label.toLowerCase() === want && !written(r));
   if (unwritten.length === 0) return null;
   const receivers = unwritten.map((r) => r.receiver);
@@ -215,6 +237,8 @@ export function checkPayload<R extends PayloadRouteRef>(
     label,
     receivers,
     files,
+    // `457`: a near-miss label keeps the edge it was routed by, so a reader still sees where it went.
+    ...(want === label.toLowerCase() ? {} : { edge }),
     message:
       "The subagent ended HANDOFF: " +
       label +
@@ -223,5 +247,36 @@ export function checkPayload<R extends PayloadRouteRef>(
       " during this run. Do not dispatch " +
       receivers.join(", ") +
       " without it, and do not skip it: resume this agent (SendMessage to its agent_id) and ask it to write that file, then route.",
+  };
+}
+
+/**
+ * `457`: the test payload a builder must write again when it hands a cold review fix back
+ * (`brokenTestsRefreshRoutes`), and did not write in this run. A `missing_payload` marked `non_blocking`:
+ * the route stays the cold re-review, and the builder is resumed for the file before that step starts: resumed
+ * later, its second hand-back would route to one more cold round. `nearMiss` is
+ * the near-miss the same label was routed by, so the one issue reported still says where it went.
+ */
+export function checkBrokenTestsRefresh<R extends PayloadRouteRef>(
+  msg: unknown,
+  routes: R[],
+  written: (route: R) => boolean,
+  allRoutes?: RouteRef[],
+  nearMiss?: HandoffIssue | null
+): HandoffIssue | null {
+  const issue = checkPayload(msg, routes, written, allRoutes);
+  if (!issue) return null;
+  const files = (issue.files ?? []).join(", ");
+  return {
+    ...issue,
+    ...(nearMiss?.edge ? { edge: nearMiss.edge } : {}),
+    non_blocking: true,
+    message:
+      `${nearMiss ? `${nearMiss.message} Also: the` : "The"} subagent handed a cold review fix back but did not write its test payload again ` +
+      `(${files}) during this run, so the broken-tests list in it may be old. This does not block the route: it stays the cold re-review. ` +
+      `Before that step starts, resume this agent (SendMessage to its agent_id) to write that file, with its current brokenTests ` +
+      `and test run, and its cold review payload again, and to end with the same HANDOFF line; then remake the .broken-tests.md ` +
+      `file and start the cold re-review. If the cold re-review has already started, do not resume this agent for the file (its ` +
+      `hand-back would lead to one more cold round): tell ${(issue.receivers ?? []).join(", ")} in its prompt that the list may be old.`,
   };
 }

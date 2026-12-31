@@ -16,7 +16,7 @@ import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const ID = "test/reviewer";
-const PRE_389 = PRIOR_SEEDS[ID][0];
+const PRE_389 = PRIOR_SEEDS[ID][1]; // [0] is the pre-`457` body
 
 /** `defaultish` with @reviewer between test and the human review, so the sync wires test -> reviewer. */
 function withReviewer(): MaestroConfigV3 {
@@ -56,7 +56,7 @@ describe("389: the test -> reviewer template", () => {
     expect(SEED_HANDOFFS[ID]).not.toMatch(/\bFAIL\b|\bverdict\b|\bPASS\b/);
   });
 
-  it("keeps the pre-389 body, with its bare 'untested', as the newest prior seed", () => {
+  it("keeps the pre-389 body, with its bare 'untested', as a prior seed", () => {
     expect(PRE_389).toContain("<test covering each branch, or 'untested'>");
     expect(PRE_389).not.toContain('"builder_behaviors"');
     expect(PRIOR_SEEDS[ID]).not.toContain(SEED_HANDOFFS[ID]);

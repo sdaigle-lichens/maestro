@@ -9,7 +9,7 @@
     "from_hints": ["<test name>"],
     "independent": ["<test name> - <source: acceptance criterion | file:line code path | failure mode not in hints>"]
   },
-  "acceptance_coverage": ["<acceptance criterion> => <test names, or 'untested: <reason>'>"],
+  "acceptance_coverage": ["<acceptance criterion> => <test names, or 'untested: <what makes a test impossible here, e.g. it needs a live host>'; 'not done yet', 'out of time' and 'covered by the builder' are no reasons: do that work first. A test that passes because its target is missing or not installed counts as no test>"],
   "hints_skipped": ["<implementer hint> - <reason>, or 'none'"],
   "results": ["<pass/fail summary>"],
   "commands_run": ["<exact command> => <exit code, N passed / N failed>; include the project's own format, lint and type checks and the tests you report, every one run AFTER your last edit — re-run them if you edited anything since, never report an earlier run; unless the orchestrator asked for the full suite, add the line 'full suite: left to the landing'>"],

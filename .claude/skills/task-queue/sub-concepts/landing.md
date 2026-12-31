@@ -94,7 +94,9 @@ Code: `merge-trust.ts`, `epics.ts`, `maestro-task-status.cjs` (`merge`, `tested`
   order (`mergeTurnSteps`): commit approval for the branch's current commit (`410`: a Docker worker checks first and requests
   it only on a failure, since `approve --merge-turn` records it when its conditions hold; see `workers-and-landing`); merge of
   exactly that SHA (`git -C <worktree> merge <sha>`, never a rebase; a conflict is resolved in the worktree and finished with
-  `git commit` under the same record); `tested <task> --base <sha>`; merge approval for the new commit.
+  `git commit` under the same record); for a Docker worker, when the merge changed the lockfile, the frozen install the turn
+  prints (`457`: `mergeTurnInstall`, the launcher's own `installCommandFor`; no step for an unknown package manager);
+  `tested <task> --base <sha>`; merge approval for the new commit.
 - **`tested`** runs the full verification in the container and writes `{commit, base, result}` into `state.json`, or (`385`), when
   that view is stale, `.tested/<task>.json`. The host reads that file only for a Docker task, preferring the record on the branch tip.
 - **The gate (`297`).** `judgeHandedMerge` makes that one merge a commit stop; every other merge stays a merge stop. A worker launched

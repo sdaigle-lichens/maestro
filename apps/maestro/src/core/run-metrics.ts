@@ -27,10 +27,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readJsonSafe } from "./config.js";
+import { resolvedEdgeLabel } from "./handoff-route.js";
+import { handoffRoutes, routesFrom, type HandoffRoute } from "./handoff-routes.js";
+import { withLateHandbacks } from "./late-handback.js";
 import { bareAgentName } from "./success-path.js";
 import { mainCheckoutRoot } from "./worktree.js";
 import { sleepSync, writeAtomic } from "./runtime-helpers.js";
 import { sessionPathsFor } from "./session-paths.js";
+import type { MaestroConfigV3 } from "./types.js";
 
 export const METRICS_DIR_NAME = "maestro-metrics";
 export const METRICS_FILE_NAME = "metrics.json";
@@ -243,6 +247,26 @@ interface LogEntry {
   meeting?: boolean;
   ctx_pct?: number;
   log?: string;
+  handoff_issue?: { kind?: string; edge?: string } | null;
+  /** `457`: set on a folded late hand-back only (`withLateHandbacks`). */
+  late_handback?: true;
+  verdict?: "SUCCESS" | "FAIL" | null;
+}
+
+/**
+ * Did this hand-back go along the success edge? `457`: as its judgement routed it, so a near miss of
+ * `success` (the bare receiver name) did, and a FAIL report ending `HANDOFF: success` did not. A late
+ * hand-back the session ended before judging is resolved here, by its verdict and the workflow's `routes`.
+ */
+function wentOn(h: LogEntry, routes: HandoffRoute[]): boolean {
+  if (h.handoff_issue?.kind === "contradiction") return false;
+  if (h.status === "success") return h.verdict !== "FAIL";
+  const edge =
+    h.handoff_issue?.edge ??
+    (h.late_handback && !h.handoff_issue && h.label
+      ? resolvedEdgeLabel(h.label, routesFrom(routes, h.origin ?? ""), h.verdict)
+      : null);
+  return edge?.toLowerCase() === "success";
 }
 
 interface CfgLike {
@@ -294,11 +318,17 @@ function successOrder(cfg: CfgLike | null, workflow: string | null) {
  */
 export function buildRunRecord(
   entries: unknown[],
-  session: { workflow?: string | null; run_id?: string | null; active_task?: string | null } | null,
+  session:
+    | (Parameters<typeof withLateHandbacks>[1] & {
+        workflow?: string | null;
+        run_id?: string | null;
+        active_task?: string | null;
+      })
+    | null,
   cfg: CfgLike | null,
   sessionId: string
 ): RunRecord | null {
-  const log = (entries ?? []).filter((e): e is LogEntry => !!e && typeof e === "object");
+  const log = withLateHandbacks(entries, session).filter((e): e is LogEntry => !!e && typeof e === "object");
   const teamMeeting = log.some((e) => e.meeting === true);
   const dispatches = log.filter((e) => e.kind === "dispatch" && e.meeting !== true);
   const handoffs = log.filter((e) => e.kind === "handoff" && e.meeting !== true);
@@ -307,6 +337,10 @@ export function buildRunRecord(
 
   const workflow = session?.workflow || "(none)";
   const { order, reviewAfter, skillIds } = successOrder(cfg, session?.workflow ?? null);
+  const routes = handoffRoutes(
+    (cfg?.workflows ?? []).filter((w) => w.name === workflow) as MaestroConfigV3["workflows"],
+    (cfg?.workflow_instances ?? []) as MaestroConfigV3["workflow_instances"]
+  );
   const stamps = log.map((e) => e.ts).filter((t): t is string => typeof t === "string" && !Number.isNaN(Date.parse(t)));
   stamps.sort();
   const started_at = stamps[0] ?? new Date().toISOString();
@@ -353,7 +387,7 @@ export function buildRunRecord(
     const name = bareAgentName(h.origin ?? "");
     if (!name) continue;
     const a = agentOfRun(name);
-    const ok = h.status === "success";
+    const ok = wentOn(h, routes);
     if (ok) a.success += 1;
     else a.failure += 1;
     if (typeof h.ctx_pct === "number") a.ctx_pct = Math.max(a.ctx_pct ?? 0, h.ctx_pct);
@@ -361,7 +395,7 @@ export function buildRunRecord(
     if (d?.ts && h.ts) a.duration_ms += Math.max(0, Date.parse(h.ts) - Date.parse(d.ts)) || 0;
     const label = h.label || (ok ? "success" : "(none)");
     handoffList.push({ agent: name, label });
-    if (h.status === "condition" && h.label) {
+    if (!ok && h.status === "condition" && h.label) {
       a.loop_backs += 1;
       const key = `${name}\u0000${h.label}`;
       const lb = loopMap.get(key) ?? { from: name, label: h.label, count: 0 };
@@ -406,7 +440,7 @@ export function buildRunRecord(
     human_reviews: reviews,
     ctx_pct: ctxs.length ? Math.max(...ctxs) : null,
     team_meeting: teamMeeting,
-    outcome: last && last.status === "success" ? "success" : "failure",
+    outcome: last && wentOn(last, routes) ? "success" : "failure",
   };
 }
 

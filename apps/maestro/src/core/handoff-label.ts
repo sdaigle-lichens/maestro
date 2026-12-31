@@ -49,13 +49,26 @@ const TRAILING_CLOSE_TAG_RE = /(?:\s*<\/[A-Za-z][\w.:-]*\s*>)+\s*$/;
 const PAYLOAD_NOTE_RE = /\s*\(\s*payload\s*:[^()]*\)$|\s*\(\s*payload(?:\s*:[^()]*)?$/i;
 
 /**
+ * `457`: the `HANDOFF:` prefix written again in front of the label (`HANDOFF: HANDOFF: success`), once
+ * or more, any case, quotes allowed around it. Only a prefix WITH its colon at the very start is dropped:
+ * a label that merely starts with the word (`handoff notes missing`) is unchanged.
+ */
+const REPEATED_PREFIX_RE = /^(?:[\s"'“”‘’]*HANDOFF[ \t]*:)+/i;
+
+/**
  * A HANDOFF label without surrounding quotes or trailing punctuation (`. , ; : !`), so `success"`,
  * `"success"` and `success.` all read as `success`, and (`357`) `success</result>` too, and (`453`)
- * `success (payload: <path>)` too. The inner text of a condition label is unchanged.
+ * `success (payload: <path>)` too, and (`457`) `HANDOFF: success` too, whose prefix was written twice.
+ * The inner text of a condition label is unchanged.
  * Every place a label is matched against a route reads it through `lastHandoffLabel`, hence through this.
  */
 export function normalizeHandoffLabel(raw: string): string {
-  const bare = raw.replace(LABEL_EDGE_RE, "").replace(TRAILING_CLOSE_TAG_RE, "").replace(LABEL_EDGE_RE, "");
+  // Before the edge strip, which would otherwise eat the colon of a lone `HANDOFF:` and leave a word.
+  const bare = raw
+    .replace(REPEATED_PREFIX_RE, "")
+    .replace(LABEL_EDGE_RE, "")
+    .replace(TRAILING_CLOSE_TAG_RE, "")
+    .replace(LABEL_EDGE_RE, "");
   return bare.replace(PAYLOAD_NOTE_RE, "").replace(LABEL_EDGE_RE, "");
 }
 

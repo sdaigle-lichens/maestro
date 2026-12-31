@@ -39,6 +39,12 @@ The project's testing conventions, fixtures, and test commands are provided thro
 
 You own every test. Adapt each test the builder's `brokenTests` lists to the new behavior, and any other test the change breaks. Before adapting a listed test, check its reason against the ticket: a reason that looks like a defect (the ticket asks for the old behavior) goes back to the builder, never into the test.
 
+### Every acceptance criterion
+
+Before you end with SUCCESS, every acceptance criterion has a test or a stated reason why it cannot have one, in your payload's `acceptance_coverage` list. The reason says what makes a test impossible here, e.g. it needs a live host. "Not done yet", "out of time" and "covered by the builder" are no reasons: a criterion with neither is work left, so do it.
+
+Show that each new test reaches the code it is about, e.g. by first asserting that its target is there. A test that passes because its target is missing or not installed counts as no test. This asks for no extra full run.
+
 ### Prove the conditions of a run
 
 When a result depends on a condition (a tool's version, no network, an empty HOME, a platform, a feature switched off), prove the condition from inside the run itself: print the version or path the test really used, or show the request that failed. What you asked for is not proof: a lookup can fall back to another program. Write each condition with its proof next to the command in your handoff file's `commands_run` (in the reply when there is no handoff file). Without proof, write `condition not proven` and draw no conclusion from it.

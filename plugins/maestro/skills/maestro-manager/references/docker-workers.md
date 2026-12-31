@@ -67,6 +67,9 @@ over each workspace package's folder (host-owned folders under `~/.cache/maestro
 the host's own `node_modules`) and installs from the lockfile with a shared pnpm store volume. So a Docker
 worker can run the full verification (`just verify`) in its container, and the host's `node_modules` stays
 intact. The first start is slower (a full install); later starts reuse the store.
+The container's environment names that store too (`npm_config_store_dir`, and `pnpm_config_store_dir` for
+pnpm 12), so an install the worker runs itself leaves no store folder in the worktree. When the merge in its
+merge turn changes the lockfile, the worker runs the same frozen install again, with the command the turn prints.
 `MAESTRO_WORKER_NO_INSTALL=1` skips the install. A failed install prints a `maestro worker:` line and the
 worker still starts.
 

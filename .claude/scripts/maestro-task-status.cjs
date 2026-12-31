@@ -342,6 +342,7 @@ const {
   withLinkAdvice,
   WorktreeLinkRefusal,
   settleInterimStops,
+  appendHandoffIssue,
   interimSettleEntry,
   appendSessionLog,
   landedHandback,
@@ -4625,6 +4626,17 @@ function planStepCommand(label, status) {
   // so the UserPromptSubmit hook prints nothing after it. Print the next action here, so a `RUN:` line
   // (the cold-review check after the manager review, `346`) reaches the orchestrator. A loop-back
   // (`pending`) is routed by the report that asked for it: nothing printed.
+  // `457`: a hand-back that landed after its stop is judged and logged first, so its action and its issue are
+  // those of the same report on time. Any other interim stop is left as it is.
+  if (status !== "pending") {
+    const unsettled = stateCopy(state);
+    const late = settleInterims(state, false, true);
+    if (late.settled.settled.length) {
+      if (late.recorded.length) state.handoff_issues = late.recorded;
+      writeSessionState(file, unsettled, state);
+      late.logSettlements();
+    }
+  }
   const next = status === "pending" ? null : printNextAction(file, state).line;
   process.stdout.write(`Maestro plan: "${label}" -> ${status}.\n${renderPlan(res.plan)}\n${next ? `${next}\n` : ""}`);
 }
@@ -4715,22 +4727,25 @@ function nextCommand() {
       const agentType = e.kind === "handoff" ? e.origin : e.agent;
       if (typeof e.agent_id !== "string" || !e.agent_id || typeof agentType !== "string") continue;
       const runStart = runStartAt(lines, e.agent_id, at);
+      // `457`: a line that keeps no report text is rebuilt with its verdict, which can decide the route.
+      const verdict = e.verdict || (e.handoff_issue && e.handoff_issue.verdict);
       const message =
         e.kind === "handoff" && typeof e.output === "string" && e.output
           ? e.output
           : e.label
-            ? `HANDOFF: ${e.label}`
+            ? `${verdict ? `verdict: ${verdict}\n` : ""}HANDOFF: ${e.label}`
             : "";
       let issue = e.handoff_issue && typeof e.handoff_issue === "object" ? e.handoff_issue : null;
       // An issue `handoff-issues` already showed and cleared was handled by the orchestrator: not raised
-      // again. With no label left to route, the run is only marked settled.
+      // again. With no label left to route, or a FAIL that ended "success" (`457`), the run is only marked settled.
       if (
         issue &&
         issue.kind !== "near_miss" &&
         !(state.handoff_issues || []).some((x) => x.kind === issue.kind && x.agent_id === e.agent_id)
       ) {
+        const unroutable = !e.label || issue.kind === "contradiction";
         issue = null;
-        if (!e.label) {
+        if (unroutable) {
           const key = runKey(e.agent_id, runStart);
           if (!(state.settled_runs && state.settled_runs[key]))
             state.settled_runs = { ...(state.settled_runs || {}), [key]: nowIso };
@@ -4799,8 +4814,9 @@ function readJsonFile(file) {
 
 // Read-and-clear the handoff problems the SubagentStop hook recorded since the orchestrator last asked.
 // `160`/`169`: settle this session's pending interim stops (moved on from, or late hand-backs) into
-// `state` (its `pending_interim` is updated in place). Shared by `handoff-issues` and `next` (`348`).
-function settleInterims(state, final) {
+// `state` (its `pending_interim` is updated in place). Shared by `handoff-issues`, `next` (`348`) and, for landed
+// hand-backs only, `plan-step` (`457`).
+function settleInterims(state, final, landedOnly = false) {
   const settledAt = new Date().toISOString();
   const settled = settleInterimStops(
     state.pending_interim,
@@ -4818,7 +4834,8 @@ function settleInterims(state, final) {
         return null;
       }
     },
-    final
+    final,
+    landedOnly
   );
   // `169`: session state drops a settled marker (and the printed issue below), so the session log
   // gets one durable `interim_settled` line per settlement, appended once the state write that
@@ -4838,12 +4855,10 @@ function settleInterims(state, final) {
     if (stillPending.length) state.pending_interim = settled.pending;
     else delete state.pending_interim;
   }
-  const recorded = [
-    ...(Array.isArray(state.handoff_issues) ? state.handoff_issues : []),
-    ...settled.issues.filter(
-      (s) => !(state.handoff_issues || []).some((i) => i.kind === "missing" && i.agent_id === s.agent_id)
-    ),
-  ];
+  // `457`: one issue is listed once, as at a stop: a resume's check may have recorded this missing payload already.
+  const recorded = settled.issues
+    .filter((s) => !(state.handoff_issues || []).some((i) => i.kind === "missing" && i.agent_id === s.agent_id))
+    .reduce(appendHandoffIssue, Array.isArray(state.handoff_issues) ? state.handoff_issues : []);
   return { settled, stillPending, hadPending, recorded, logSettlements };
 }
 
@@ -4909,7 +4924,7 @@ function handoffIssuesCommand(final = false) {
     i.kind === "missing"
       ? "NO HANDOFF line"
       : i.kind === "missing_payload"
-        ? `NO PAYLOAD written for HANDOFF: ${i.label}${i.agent_id ? ` (agent_id ${i.agent_id})` : ""}`
+        ? `${i.edge ? `routed ${i.label} -> ${i.edge}; ` : ""}${i.non_blocking ? "TEST PAYLOAD not written again (does not block the route)" : "NO PAYLOAD written"} for HANDOFF: ${i.label}${i.agent_id ? ` (agent_id ${i.agent_id})` : ""}`
         : i.kind === "unrouted"
           ? `NO ROUTE for HANDOFF: ${i.label}${Array.isArray(i.candidates) && i.candidates.length ? ` (could be: ${i.candidates.join("; ")})` : ""}`
           : i.kind === "near_miss"

@@ -30,6 +30,12 @@ The skills the host injects for this invocation carry the project's testing conv
 
 You own every test. Adapt each test the builder's `brokenTests` lists to the new behavior, and any other test the change breaks; a failure that looks like a code defect goes back to the builder, not into the test. Before adapting a listed test, check its reason against the ticket: a reason that looks like a defect (the ticket asks for the old behavior) goes back to the builder, never into the test.
 
+### Every acceptance criterion
+
+Before you end with SUCCESS, every acceptance criterion has a test or a stated reason why it cannot have one, in your payload's `acceptance_coverage` list. The reason says what makes a test impossible here, e.g. it needs a live host. "Not done yet", "out of time" and "covered by the builder" are no reasons: a criterion with neither is work left, so do it.
+
+Show that each new test reaches the code it is about, e.g. by first asserting that its target is there. A test that passes because its target is missing or not installed counts as no test. This asks for no extra full run.
+
 ### Before handing off (both)
 
 When the ticket asks for a failing test first, show that your new tests fail on the old code (the base commit, in a scratch checkout), and give that run in `commands_run`.

@@ -16,6 +16,7 @@
 // its `searchList` (the active workflow, or the union-and-warn fallback), the sync passes every
 // workflow in the config.
 
+import { isStepInstance, stepPayloadOf } from "./step-names.js";
 import { bareAgentName, nodeAgent, nodeById } from "./success-path.js";
 import type { MaestroInstanceV3, MaestroNodeV3, MaestroWorkflowV3 } from "./types.js";
 
@@ -31,6 +32,13 @@ export interface HandoffRoute {
   receiver: string | null;
   /** `"success"`, or the condition edge's own label. */
   label: string;
+  /**
+   * `457`: set (true) on a `success` route when the receiver's bare name does not stand for this route
+   * alone, for a reason this list does not show: the sender's success edges lead to more than one
+   * agent, or a condition edge that has no route of its own here (no label, a repeated label, one behind
+   * a review step) leads to that receiver too. `resolveHandoffRoute` then never reads the name as success.
+   */
+  receiverShared?: true;
 }
 
 /**
@@ -53,6 +61,12 @@ export function handoffRoutes(
 ): HandoffRoute[] {
   const out: HandoffRoute[] = [];
   const seen = new Set<string>();
+  // `457`: every success receiver and every condition target per sender, kept or not, for `receiverShared`.
+  const onward = new Map<string, Set<string | null>>();
+  const conditional = new Map<string, Set<string | null>>();
+  const note = (map: Map<string, Set<string | null>>, sender: string, to: string | null): void => {
+    map.set(sender, (map.get(sender) ?? new Set()).add(to));
+  };
 
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
@@ -80,6 +94,12 @@ export function handoffRoutes(
 
       for (const edge of edges) {
         if (edge.from !== node.id) continue;
+        note(
+          edge.kind === "success" ? onward : conditional,
+          sender,
+          // Through a review step, unlike the route itself: the name must mean one thing only.
+          agentOfNode(nodeById(wf, edge.to), true)
+        );
         const label = edge.kind === "success" ? "success" : edge.label;
         if (!label) continue;
         const key = `${sender} ${label}`;
@@ -90,6 +110,12 @@ export function handoffRoutes(
     }
   }
 
+  for (const r of out) {
+    if (r.label !== "success" || !r.receiver) continue;
+    const shown = out.some((o) => o !== r && o.sender === r.sender && o.receiver === r.receiver);
+    const several = (onward.get(r.sender)?.size ?? 0) > 1;
+    if (several || (!shown && conditional.get(r.sender)?.has(r.receiver))) r.receiverShared = true;
+  }
   return out;
 }
 
@@ -160,6 +186,48 @@ export function testHintRoutes(
     }
   }
 
+  return out;
+}
+
+/**
+ * `457`: the test payload a builder writes again when a cold review fix is done. One
+ * `{ sender, receiver, label }` per implementer (`TEST_HINT_SENDERS`, by role) with a condition edge
+ * straight to a named step that gets "paths only" (`stepPayloadOf`: the cold reviewer), and per
+ * `@test`-role agent that sender already writes a payload for (its own success route, or its test-hint
+ * route). `label` is that condition edge's label.
+ *
+ * Like `testHintRoutes`, never a route the orchestrator takes, so never merged into `handoffRoutes()`:
+ * the paths-only step must not see this payload. The fix can change which tests are broken; the
+ * orchestrator remakes the step's `.broken-tests.md` from the newest payload, and `@test` reads the
+ * newest one when its step comes. A payload not written again is reported and never blocks the route.
+ */
+export function brokenTestsRefreshRoutes(
+  workflows: MaestroWorkflowV3[] | null | undefined,
+  instances: MaestroInstanceV3[] | null | undefined,
+  roleOf: (agent: string) => string = (agent) => agent
+): HandoffRoute[] {
+  const lanes = [
+    ...handoffRoutes(workflows, instances).filter((r) => r.label === "success"),
+    ...testHintRoutes(workflows, instances, roleOf),
+  ].filter((r) => r.receiver && roleOf(r.receiver) === TEST_HINT_RECEIVER);
+  const out: HandoffRoute[] = [];
+  const seen = new Set<string>();
+  for (const wf of workflows ?? []) {
+    for (const edge of wf.edges ?? []) {
+      if (edge.kind !== "condition" || !edge.label) continue;
+      const sender = nodeAgent(nodeById(wf, edge.from), instances);
+      if (!sender || !TEST_HINT_SENDERS.includes(roleOf(sender))) continue;
+      const target = nodeById(wf, edge.to);
+      const step = target?.type === "agent" ? (instances ?? []).find((x) => x.name === target.instance) : undefined;
+      if (!isStepInstance(step) || stepPayloadOf(step) !== "paths only") continue;
+      for (const lane of lanes) {
+        const key = `${sender} ${edge.label} ${lane.receiver}`;
+        if (lane.sender !== sender || seen.has(key)) continue;
+        seen.add(key);
+        out.push({ sender, receiver: lane.receiver, label: edge.label });
+      }
+    }
+  }
   return out;
 }
 

@@ -62,6 +62,8 @@ const {
   restoreInterruptedDeliveries,
   recordResumeDeliveries,
   latestWorkflowHandoff,
+  withLateHandbacks,
+  stampLateHandback,
   expectedLoopbackPayloads,
   missingLoopbackPayload,
   fallbackDeliveries,
@@ -94,7 +96,9 @@ try {
     const sess = resolveSessionPaths(claudeDir);
     if (cfg && cfg.version === 3 && sess) {
       const session = readSession(sess.state);
-      const lines = readLogLines(sess.log);
+      // `457`: a late hand-back counts like the same report on time, also before anything settled it.
+      const logged = readLogLines(sess.log);
+      const lines = typeof withLateHandbacks === "function" ? withLateHandbacks(logged, session) : logged;
       const id = resumeTarget(lines, cfg, session, agentType);
       const out = [];
       if (id) out.push(id);
@@ -114,6 +118,8 @@ try {
         // `159`: a payload delivered to a run a restart cut off goes back into the lane first, so it
         // is delivered again below and never reported missing.
         restoreInterruptedDeliveries(projectDir, scope, agentType, runId, lines);
+        const latest = latestWorkflowHandoff(lines);
+        if (typeof stampLateHandback === "function") stampLateHandback(projectDir, scope, runId, latest, state);
         const deliveries = pendingResumeDeliveries(projectDir, scope, agentType, runId);
         // A `missing_payload` the sender has since fixed would send the orchestrator after a file
         // that is already there: drop it before checking again.
@@ -154,7 +160,6 @@ try {
           state = recordResumeDeliveries(state, id, deliveries);
           changed = true;
         }
-        const latest = latestWorkflowHandoff(lines);
         if (latest) {
           const { searchList } = resolveSearchList(cfg, state);
           const allRoutes = routesFrom(handoffRoutes(searchList, cfg.workflow_instances || []), latest.agentType);

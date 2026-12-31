@@ -96,3 +96,15 @@ export const DEFAULT_CONTEXT_WINDOW = 200_000;
 export function contextWindowFor(model: string): number {
   return CONTEXT_WINDOW_TOKENS[model] ?? DEFAULT_CONTEXT_WINDOW;
 }
+
+/**
+ * The `status` a late hand-back is logged and shown with, as the stop hook gives it on time (`457`): `success`
+ * for the word itself and for a label its judged `issue` says was routed as success (the receiver's name).
+ * A FAIL report ending `success` keeps that status on time too: its `contradiction` issue is what holds it back.
+ */
+export function handoffStatus(label: string | null | undefined, issue?: unknown): "success" | "condition" | "unknown" {
+  if (!label) return "unknown";
+  const edge = issue && typeof issue === "object" ? (issue as { edge?: unknown }).edge : null;
+  const taken = typeof edge === "string" ? edge : label;
+  return taken.toLowerCase() === "success" ? "success" : "condition";
+}

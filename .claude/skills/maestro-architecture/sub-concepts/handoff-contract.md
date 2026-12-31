@@ -34,10 +34,12 @@ The protocol is the JSON shape the sender must **write to its channel file** (`0
 
 **Near-miss labels (`198`).** Only when no edge matches exactly, `resolveHandoffRoute(label, routes, verdict?)` (`core/handoff-route.ts`) looks for ONE edge the label names, e.g. `FAIL: backend code` for `FAIL: backend code (a test exposes a defect)`.
 
-- **Verdict class.** A label starting `FAIL` sees only FAIL edges, any other only non-FAIL edges. With no verdict prefix, the report's verdict is the tiebreak. `success` is never a target.
+- **Verdict class.** A label starting `FAIL` sees only FAIL edges, any other only non-FAIL edges. With no verdict prefix, the report's verdict is the tiebreak. `success` is a target in one case only, below.
+- **A repeated prefix (`457`)**, `HANDOFF: HANDOFF: <label>`, is read as one, for every label (`normalizeHandoffLabel`).
+- **The success receiver's bare name (`457`)**, `HANDOFF: reviewer`, is a near miss of `success`: only with a SUCCESS verdict, when the whole label is that name, the step has one success receiver and no condition edge leads to it. Otherwise it stays unrouted. `edge` is then `success`, and the plan moves along the success edge.
 - **A fit**: the written text (verdict prefix and edge punctuation stripped) is a word-boundary prefix of the edge's text, or names that edge's receiver as a whole word.
 - **One fit** → `near`: a non-blocking `near_miss` issue; `handoff-issues` prints `routed <written> -> <edge>` and the orchestrator follows that edge. **Two or more** → `unrouted` with `candidates`. **None** → `unrouted`. It stops and asks whom `stop handoff-issues` names (the manager first in an epic) on both. A later non-blocking settle of the same agent id (a clean label or a near miss) clears that agent's `unrouted` issues; its other kinds and other agents' issues stay (`settleHandback`, `453`).
-- **The payload follows the resolved edge** (`checkPayload`, `expectedLoopbackPayloads`, `maestro-resume-target.cjs`). A `near_miss` never hides a `missing_payload`.
+- **The payload follows the resolved edge** (`checkPayload`, `expectedLoopbackPayloads`, `maestro-resume-target.cjs`). A `near_miss` never hides a `missing_payload`, and that issue keeps the `edge` it was routed by (`457`).
 - **Limits.** No fuzzy scoring: a typo, a reordered label or a bare `FAIL` is not guessed. Only the sender's edges in the ACTIVE workflow count; with no recorded workflow nothing is judged.
 - **`blocked` differs by path.** The stop check tests the exact `blocked` label first. The resume-target path (`resolvedEdgeLabel`) does not, so `blocked` can resolve there as a near miss of an edge such as `blocked: needs credentials`. No test covers it.
 
@@ -76,6 +78,8 @@ The scribe picks its label by the files that must still change: only test files 
 
 **Listed broken tests before the test step (`453`).** A cold or human review that runs before the workflow's test step may go on when every failing test is one the builder listed with a reason; the review file shows them as expected failures, never green, and the run is reported not green. The orchestrator copies only that list and the builder's test run (command, result, tree) to `.claude/maestro-tasks/<task>.broken-tests.md` and gives the cold reviewer that path (`broken_tests` in the paths-only overlay, `PATHS_ONLY_PAYLOAD`); an older four-path overlay counts as the generator's own (`PREVIOUS_PATHS_ONLY_PAYLOADS`). After the test step every failing test blocks; @test checks each reason against the ticket, the final reviewer the changed assertions.
 
+**After a cold review fix (`457`).** The fix can break more tests, so a builder that hands it back (a condition edge from a builder to a paths-only step, `brokenTestsRefreshRoutes`) writes its whole test payload again in that run, `brokenTests` and its test run included, even when nothing changed. The orchestrator remakes `<task>.broken-tests.md` from it, and @test finds the newest list in its lane. A payload not written again is a `missing_payload` issue with `non_blocking: true` (`checkBrokenTestsRefresh`): `handoff-issues` names the file (`TEST PAYLOAD not written again`), and the route stays the cold re-review. The orchestrator resumes the builder before that step starts, for both payloads: a hand-back without the cold review payload in the same run is a blocking issue, and one made after the cold re-review routes to another cold round. Every reader asks `isBlockingIssue`, never the kind.
+
 ## Reading the hand-back from the transcript
 
 **The line may arrive in a tool call (`078`, `087`).** Current Claude Code ends every subagent with `SubagentHandback({message})`, and then the `SubagentStop` payload has no `last_assistant_message`. `handbackHandoff` (`core/handoff-label.ts`) recovers the label from the transcript, matching every tool in `HANDBACK_TOOLS` (`SubagentHandback`, `SendMessage`).
@@ -101,7 +105,7 @@ A workflow agent can stop to wait on background work and be resumed, so one run 
 
 Any other `SendMessage`, including prose that mentions the handoff, is a progress note. An unreadable or absent transcript means "cannot tell": judged at once, no marker.
 
-**The log marker.** The `kind:"handoff"` entry gets `interim: true` (absent otherwise, never `false`) and `settles_in_log: true` (`169`), no `handoff_issue`, and `status`/`label` stay `unknown`/null. No `systemMessage`, and no channel stamp: a stamp refreshes mtimes, which would let a stale file pass the payload check later.
+**The log marker.** The `kind:"handoff"` entry gets `interim: true` (absent otherwise, never `false`) and `settles_in_log: true` (`169`), no `handoff_issue`, and `status`/`label` stay `unknown`/null. No `systemMessage`, and no channel stamp at the stop: a stamp refreshes mtimes, which would let a stale file pass the payload check later. Once a late hand-back lands, `maestro-resume-target.cjs` stamps that run's files (`stampLateHandback`, `resume-delivery.ts`), unless its missing payload was already reported or the agent was dispatched again since (`457`).
 
 **Orchestrator response.** An interim stop is not a route: resume the same agent with the remaining work, never start the next step, and say so in one line.
 
@@ -110,12 +114,14 @@ Any other `SendMessage`, including prose that mentions the handoff, is a progres
 - **Resumed:** its next `SubagentStart` clears its marker, and every other marker gets `moved_on: true`. A helper such as Explore, a meeting or an owner run never counts as moving on; a workflow agent started inside another agent's run does (limit).
 - **A repeat interim stop** without a resume refreshes the marker but keeps `moved_on` and `seen`.
 - **A judged stop** clears the marker and judges itself.
-- **`handoff-issues`** first RE-READS each marker's transcript (`landedHandback`, from `run_since`). A hand-back flushed after the wait settles it through the same judgement as an on-time one (`judgeLandedHandback`: line, verdict, route, payload). Otherwise a marker with `moved_on` or `seen` becomes a `missing` issue; the rest print "not flagged yet" and get `seen: true`.
+- **`handoff-issues`** first RE-READS each marker's transcript (`landedHandback`, from `run_since`). A hand-back flushed after the wait settles it through the same judgement as an on-time one (`judgeLandedHandback`: line, verdict, route, payload). Otherwise a marker with `moved_on` or `seen` becomes a `missing` issue; the rest print "not flagged yet" and get `seen: true`. `next` settles the same way (`457`). `plan-step` settles only the landed ones (`settleInterims(state, false, true)`, `landedOnly`); every other marker stays as it is.
 - **`handoff-issues --final` (`203`)**, after the path's last agent step, settles every marker as `missing` at once. `done` refuses (exit 1, nothing marked) while any marker is pending, naming the agent and the command.
 
 Limit: an agent resumed only after the orchestrator dispatched another one is flagged in the meantime, and that flag is stale.
 
-**The settle record (`169`).** Each settlement appends one `kind: "interim_settled"` line to the log (`logSettlements`, `interimSettleEntry`) with `agent`, `agent_id`, `stop_ts`, `settled_as` (`missing`, or `late_handback` for a hand-back that landed later, valid or not), `label` and, when the judgement found one, `handoff_issue`.
+**The settle record (`169`).** Each settlement appends one `kind: "interim_settled"` line to the log (`logSettlements`, `interimSettleEntry`) with `agent`, `agent_id`, `stop_ts`, `settled_as` (`missing`, or `late_handback` for a hand-back that landed later, valid or not), `label`, a late hand-back's `verdict` (`457`: `next` rebuilds the report from this line, and a label can route by its verdict) and, when the judgement found one, `handoff_issue`.
+
+**One reading of a late hand-back (`457`).** `withLateHandbacks` (`late-handback.ts`) folds a late hand-back into its interim stop, as the `handoff` entry the report would have left on time, at the stop's place in the log. The resume check (`latestWorkflowHandoff`), the restart restore (`lastFinishedRunAt`), the still-running check (`stillRunning`) and the run metrics (`buildRunRecord`) read the log through it. Given the session state, it also folds a pending stop whose transcript holds the hand-back though nothing settled it yet (the resume check, the restore and the metrics); `plan-step` settles such a stop first, as `next` does, and leaves every other marker as it is. A new reader of a logged label uses it too. Two readers keep the interim stop and its settle record apart, and take the label from the record and the status from `handoffStatus` (`text.ts`: the label and the `edge` its judged issue kept): the post-mortem digest and the desktop log view's run card (`buildInstances`). Until something settles the stop, both show it as it was logged.
 
 **How the post-mortem digest reads an interim last stop**, in this order:
 

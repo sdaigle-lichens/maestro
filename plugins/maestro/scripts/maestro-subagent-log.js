@@ -44,6 +44,8 @@ const {
   awaitHandback,
   meetingFor,
   judgeReport,
+  recordedWorkflow,
+  handbackRoute,
   isRunSettled,
   runKey,
   runStartedAt,
@@ -340,6 +342,13 @@ function parseHandoff(msg) {
             readGlobal: readGlobalHandoff,
             agentId,
           });
+          // `457`: a label that is the success receiver's name routes as success, so the log says success
+          // too (the label stays as written): the run metrics count it neither a failure nor a loop-back.
+          if (status === "condition" && cfg && cfg.version === 3 && typeof handbackRoute === "function") {
+            const wf = recordedWorkflow(cfg, readSession(sess.state));
+            const route = wf ? handbackRoute(handoffMsg, agentType, wf, cfg) : null;
+            if (route && route.kind === "success") status = "success";
+          }
         }
         // `088`: a RESUMED run was handed its current-run channel files by path, in the
         // orchestrator's SendMessage (`maestro-resume-target.cjs` recorded them), because a resume
@@ -476,6 +485,7 @@ function parseHandoff(msg) {
                     ...(issue.files ? { files: issue.files } : {}),
                     ...(issue.edge ? { edge: issue.edge } : {}),
                     ...(issue.candidates ? { candidates: issue.candidates } : {}),
+                    ...(issue.non_blocking ? { non_blocking: true } : {}),
                   },
                 }
               : {}),
@@ -538,6 +548,7 @@ function parseHandoff(msg) {
               ...(issue.files ? { files: issue.files } : {}),
               ...(issue.edge ? { edge: issue.edge } : {}),
               ...(issue.candidates ? { candidates: issue.candidates } : {}),
+              ...(issue.non_blocking ? { non_blocking: true } : {}),
             };
             // The stop hook can fire twice for one resumed run: appendHandoffIssue lists an issue once.
             updateSessionState(sess.state, (session) => ({
