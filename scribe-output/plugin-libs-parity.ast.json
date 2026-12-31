@@ -8,8 +8,8 @@
       "type": "function",
       "name": "hasHandbackCall",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 126,
-      "end_line": 132,
+      "start_line": 136,
+      "end_line": 142,
       "signature": "function hasHandbackCall(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
       "contentHash": "c7c2b4ba3862795bf3261ca314ef44859c074ca66e437df16e9965ef0f2ea246",
       "status": "live",
@@ -44,8 +44,8 @@
       "type": "function",
       "name": "refusedCallIds",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 252,
-      "end_line": 271,
+      "start_line": 262,
+      "end_line": 281,
       "signature": "function refusedCallIds(transcript: string): Set<string>",
       "contentHash": "0bbcea81fbfc3fb41abf9358656dc8db424e6182d8bbaa1c838070dc6050bb5d",
       "status": "live",
@@ -152,8 +152,8 @@
       "type": "function",
       "name": "messageText",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 60,
-      "end_line": 68,
+      "start_line": 70,
+      "end_line": 78,
       "signature": "function messageText(input: unknown): string",
       "contentHash": "b8c13ebc24af7b82d4d943173bcbc575a51b52d4e2a8d82d5b08f74b05ea781b",
       "status": "live",
@@ -188,8 +188,8 @@
       "type": "function",
       "name": "isHandbackCall",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 232,
-      "end_line": 236,
+      "start_line": 242,
+      "end_line": 246,
       "signature": "function isHandbackCall(toolName: unknown, input: unknown): boolean",
       "contentHash": "0cc9219c6b45faa6664257632d15be764b3e4b2ee3a571caef45c05fd090dc24",
       "status": "live",
@@ -242,8 +242,8 @@
       "type": "function",
       "name": "scanRun",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 279,
-      "end_line": 349,
+      "start_line": 289,
+      "end_line": 359,
       "signature": "function scanRun(transcript: string, sinceMs: number | null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; resumed: boolean; wroteFiles: boolean; }",
       "contentHash": "c50f2d821e3780c39f80c4643269ac88a27702337c3195fc87d86dae5665407f",
       "status": "live",
@@ -278,10 +278,10 @@
       "type": "function",
       "name": "normalizeHandoffLabel",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 48,
-      "end_line": 50,
+      "start_line": 57,
+      "end_line": 60,
       "signature": "function normalizeHandoffLabel(raw: string): string",
-      "contentHash": "4f199b7aaf1f7807e70341610f42ee51055220a1a82370709655c3772ea0bedc",
+      "contentHash": "07737edb860bc95037cd64b3010c4cb5fb78f2818b917f03f6d746a26d853f56",
       "status": "live",
       "ast": {},
       "agent": {
@@ -386,8 +386,8 @@
       "type": "function",
       "name": "handbackHandoff",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 114,
-      "end_line": 120,
+      "start_line": 124,
+      "end_line": 130,
       "signature": "function handbackHandoff(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): string | null",
       "contentHash": "e8cece7e6c7f1c1b4fe9f65094fea9c6d762e616229a8c19d97c8c5db93c2b74",
       "status": "live",
@@ -908,8 +908,8 @@
       "type": "function",
       "name": "awaitHandback",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 367,
-      "end_line": 384,
+      "start_line": 377,
+      "end_line": 394,
       "signature": "function awaitHandback(read: () => string | null, sleep: (ms: number) => Promise<void>, waitMs: number = HANDBACK_WAIT_MS, pollMs: number = HANDBACK_POLL_MS, sinceMs: number | null = null, refusedIds: Iterable<string> = []): Promise<string | null>",
       "contentHash": "c31c6fca15445d01159ab1922a9a31bac17156d934d571149c24f49b9c1ff2fa",
       "status": "live",
@@ -926,8 +926,8 @@
       "type": "function",
       "name": "resultText",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 239,
-      "end_line": 245,
+      "start_line": 249,
+      "end_line": 255,
       "signature": "function resultText(content: unknown): string",
       "contentHash": "f7110001763e8a6f91cbbeec034e494fa7ac0324b19b550e7901ab5ba9981ade",
       "status": "live",
@@ -980,8 +980,8 @@
       "type": "function",
       "name": "runProfile",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 197,
-      "end_line": 204,
+      "start_line": 207,
+      "end_line": 214,
       "signature": "function runProfile(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { resumed: boolean; wroteFiles: boolean; }",
       "contentHash": "e62cffcf73436776b45d654274e22bbf87a0b2337665b972ca8904aad5be3289",
       "status": "live",
@@ -998,8 +998,8 @@
       "type": "function",
       "name": "startsRun",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 159,
-      "end_line": 172,
+      "start_line": 169,
+      "end_line": 182,
       "signature": "function startsRun(e: Entry, state: { prompt: string | null }, sawCall: boolean): boolean",
       "contentHash": "52ab37ac89a8b7755f6e608c17f17a837b25d4f45d6cf0f009b2707ed945da9c",
       "status": "live",
@@ -1358,8 +1358,8 @@
       "type": "function",
       "name": "isInterimStop",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 217,
-      "end_line": 223,
+      "start_line": 227,
+      "end_line": 233,
       "signature": "function isInterimStop(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
       "contentHash": "27dd197fe2109be1df6de23c1b92a278d6610e77de4f403cc87bf7a1064af7f0",
       "status": "live",
@@ -1466,8 +1466,8 @@
       "type": "function",
       "name": "carriesMalformedHandoff",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 88,
-      "end_line": 94,
+      "start_line": 98,
+      "end_line": 104,
       "signature": "function carriesMalformedHandoff(input: unknown): boolean",
       "contentHash": "901f204a65a81e750633a757727e2ff38808e579de448f44e2c14be1bb6f8988",
       "status": "live",
@@ -1664,8 +1664,8 @@
       "type": "function",
       "name": "landedHandback",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 100,
-      "end_line": 107,
+      "start_line": 110,
+      "end_line": 117,
       "signature": "function landedHandback(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { message: string | null; } | null",
       "contentHash": "aa21f99570b44c9dc975a531f1e214fb2ca0653075885e5a1c47941491a9ca5b",
       "status": "live",
@@ -1700,8 +1700,8 @@
       "type": "type-def",
       "name": "Entry",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 134,
-      "end_line": 142,
+      "start_line": 144,
+      "end_line": 152,
       "signature": "type Entry = {",
       "contentHash": "f24ac557106fe2da0f765ce8a11fe1499eb65d0def8d948c3345deec73944145",
       "status": "live",
@@ -1826,8 +1826,8 @@
       "type": "function",
       "name": "scanHandbacks",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 180,
-      "end_line": 187,
+      "start_line": 190,
+      "end_line": 197,
       "signature": "function scanHandbacks(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): { text: string | null; sawCall: boolean; }",
       "contentHash": "4c3048e0532587c0fb07eb1e9c4199917b99a351636cf328f40a9ab79b04af7f",
       "status": "live",
@@ -1844,8 +1844,8 @@
       "type": "function",
       "name": "lastHandoffLabel",
       "filepath": "apps/maestro/src/core/handoff-label.ts",
-      "start_line": 53,
-      "end_line": 58,
+      "start_line": 63,
+      "end_line": 68,
       "signature": "function lastHandoffLabel(msg: unknown): string | null",
       "contentHash": "f60321db353ff2f091d8058da4a96237af0921b3d0300b761403935d8cae8051",
       "status": "live",
@@ -1985,6 +1985,19 @@
       }
     },
     {
+      "_key": "12506b6691b6ef5f55ad902bf7f64f85",
+      "_from": "vertices/c4b290a379d75cdc6ae8f8c353e9e7ed",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 115,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "15227299b33c1c5c828c4de61a070849",
       "_from": "vertices/67c694b912dc3d65eef6b5cdae5db415",
       "_to": "vertices/3ba86c797cfa744bd5e923ae2b2ffd4a",
@@ -2011,26 +2024,26 @@
       }
     },
     {
-      "_key": "15df244b73166dba0e58069dff5f1386",
-      "_from": "vertices/641a48dab89f0110c76407ef4180c2c6",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
+      "_key": "17a0c685f6e565d7233811abf72dd16c",
+      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
+      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
+      "type": "has-type",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 202,
+      "line": 269,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "16b8d2235d3c12095cc4b4dda35cc823",
-      "_from": "vertices/ebaccec57076902b65e5bc77004d7a84",
-      "_to": "vertices/1fe41aacbc2026f64e5108fe1ed06d0b",
+      "_key": "191a386c1ee83b08f778eecb4748ee61",
+      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
+      "_to": "vertices/5ccc501796719dd9202396f25595507b",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 57,
+      "line": 277,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2063,6 +2076,19 @@
       }
     },
     {
+      "_key": "1df9afe502a5d5a552c4cd87dce5412e",
+      "_from": "vertices/011c9d9511983b68497d579a2a7abcf1",
+      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 141,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1e191103d5aaa057b7d875ed3d51b141",
       "_from": "vertices/67c694b912dc3d65eef6b5cdae5db415",
       "_to": "vertices/18a45ea6daf7c9343deb4298b5ca07bb",
@@ -2070,19 +2096,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 333,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1e78a5c10386c0c261232b5825af077b",
-      "_from": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
-      "_to": "vertices/a131dd421044c70768c485ee012aabe8",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 235,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2193,13 +2206,13 @@
       }
     },
     {
-      "_key": "29421432509dc2ee12c51e1e5e56f042",
+      "_key": "25e78fd23e163aae394b4d981814d7f5",
       "_from": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
-      "_to": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
+      "_to": "vertices/a131dd421044c70768c485ee012aabe8",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 235,
+      "line": 245,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2310,13 +2323,13 @@
       }
     },
     {
-      "_key": "318f45e2262f0d3550633b112fc30126",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
-      "type": "has-type",
+      "_key": "2f520a96b9551d1f7f8daab16f71d457",
+      "_from": "vertices/ebaccec57076902b65e5bc77004d7a84",
+      "_to": "vertices/1fe41aacbc2026f64e5108fe1ed06d0b",
+      "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 306,
+      "line": 67,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2492,19 +2505,6 @@
       }
     },
     {
-      "_key": "3cceef111def1a94ea0c53a1ff6224d1",
-      "_from": "vertices/c4b290a379d75cdc6ae8f8c353e9e7ed",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 105,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "3e2dadf02b1bcb5239517d3138a1a3c0",
       "_from": "vertices/3f569698ad78cb7ac4f1e7a5d7f98702",
       "_to": "vertices/5f4011c18019f6923da442751b619000",
@@ -2551,6 +2551,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 458,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3fd7ef527282e3276eb5d863daa3a2fb",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/64721adacdab992ef11df588642d0732",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 318,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2999,19 +3012,6 @@
       }
     },
     {
-      "_key": "660b2c030012e72515146a1e450d6190",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/0771292ba5e20258d0f75f317bafbabd",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 294,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "69240abc3afa88a60c15e484f2e2b1e6",
       "_from": "vertices/dc42a24576a8ee631312720d83abbb9c",
       "_to": "vertices/bea8da6ccb5cf476c5be1bc72ecca6ef",
@@ -3064,26 +3064,39 @@
       }
     },
     {
-      "_key": "6d1784916673c93376678f7427e0d472",
-      "_from": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
-      "_to": "vertices/ebaccec57076902b65e5bc77004d7a84",
+      "_key": "6d457e4f63a1a78f8cbd6446c9e63477",
+      "_from": "vertices/641a48dab89f0110c76407ef4180c2c6",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
       "type": "calls",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 65,
+      "line": 212,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "6ef8f58023668ff61851ab5402975c2b",
-      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
+      "_key": "6da3fde00a5fed8e0f9ea9cb1f9f36ee",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/0771292ba5e20258d0f75f317bafbabd",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 304,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6e7d424eb125de5bc6558c062535fb90",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
       "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
       "type": "has-type",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 257,
+      "line": 316,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3116,6 +3129,19 @@
       }
     },
     {
+      "_key": "714435a9e5e04bb2624dfcac43a5c4ed",
+      "_from": "vertices/8f0c9cb0b9b75388707a7ae93647d936",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 232,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "73f9dfb6166560fa694c908b98eed756",
       "_from": "vertices/e66ff03726157440fa1b8a7b9627fdff",
       "_to": "vertices/5f7f5f0aef9fdbec9eeb8877cc13b3e2",
@@ -3129,6 +3155,32 @@
       }
     },
     {
+      "_key": "74c2991eb5c22af73a56183e3f2ee3b1",
+      "_from": "vertices/64721adacdab992ef11df588642d0732",
+      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
+      "type": "has-type",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 169,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "75b702d06fbd364728c279af3a97f84e",
+      "_from": "vertices/5a9878676defe7702a428384a3a72787",
+      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 389,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7785c91cc42f3a152a4438d261d5903e",
       "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
       "_to": "vertices/0e7e31fa975292e0628486b7a4a209e3",
@@ -3136,19 +3188,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 92,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "77b97209df62c78e04b4d3024b6bbc02",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 342,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3175,19 +3214,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 80,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7b3252699e828d3afc16b4a6611b4970",
-      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
-      "_to": "vertices/5ccc501796719dd9202396f25595507b",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 267,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3292,6 +3318,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 533,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8346b611df29de2b4133980ffcb445a7",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 344,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3506,19 +3545,6 @@
       }
     },
     {
-      "_key": "8ef6941e32e7ffa5ee9d2daeed67f2c4",
-      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
-      "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
-      "type": "has-type",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 259,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8f06c55104c1ca303d73e96a6fdb6632",
       "_from": "vertices/6969cd415548e8aabab79f3756b3a35a",
       "_to": "vertices/4afc927964eb096d124f7da553a3bd21",
@@ -3526,19 +3552,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 220,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8fd58954092539f869e9f291011efdb4",
-      "_from": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 185,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3792,6 +3805,19 @@
       }
     },
     {
+      "_key": "a898557b6a4f0f500670312105d05d22",
+      "_from": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
+      "_to": "vertices/ebaccec57076902b65e5bc77004d7a84",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 75,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a971a4347b9b6462f69f7d1f0d08ce2e",
       "_from": "vertices/a0ffedb087403921369b0cabd064b5dd",
       "_to": "vertices/37b1de21e728fe0e31a57c670a9482ca",
@@ -3799,19 +3825,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 398,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a9e9f6ff034d2854737cdbb354c55bf1",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 334,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4000,19 +4013,6 @@
       }
     },
     {
-      "_key": "bc1661caf9643d7b93b2705557c843c6",
-      "_from": "vertices/25d34773fac17adb7a1527ee03f0827c",
-      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 119,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "beea6a0c6bc30ca32e940ae7649e4261",
       "_from": "vertices/289cd5ad3512147542be0d62be7034cd",
       "_to": "vertices/2f9832bcf1794646654c4be48f4e4dd9",
@@ -4078,6 +4078,19 @@
       }
     },
     {
+      "_key": "c428adbb82d23764839adff05035523a",
+      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "_to": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 352,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c4b9731d2f967ba8e50e9a860fb8dbbe",
       "_from": "vertices/68ccd6dc0cc6135029f3ab9dbf95452d",
       "_to": "vertices/ef3091072989aa9875bc374c82a42575",
@@ -4130,6 +4143,19 @@
       }
     },
     {
+      "_key": "c8efff357209e230642508b6ed2e5249",
+      "_from": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 195,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c934fe798ed4ae3bd9ab13f4c600077d",
       "_from": "vertices/9102c6b77ab2fbdcea1f1959d7972ad6",
       "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
@@ -4150,6 +4176,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 325,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c9be586b031fd0d0b75c6fefb6eb7c5a",
+      "_from": "vertices/130ac3ca352eee79bf20a56fa8bd095a",
+      "_to": "vertices/100ab2d995a1fd56afcbcd6d6f2ac0cd",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 245,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4208,26 +4247,13 @@
       }
     },
     {
-      "_key": "d2deb2154fc27a56615b1739df2961a4",
-      "_from": "vertices/8f0c9cb0b9b75388707a7ae93647d936",
-      "_to": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 222,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d4354ba58a006b4b6cb1be5bdaf05b1b",
-      "_from": "vertices/64721adacdab992ef11df588642d0732",
+      "_key": "d2fa33cd8fb98caac9f1baf6362f5191",
+      "_from": "vertices/0771292ba5e20258d0f75f317bafbabd",
       "_to": "vertices/d68463d0d7a42eca3004578a7a8788f5",
       "type": "has-type",
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
-      "line": 159,
+      "line": 267,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4254,6 +4280,19 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 341,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "db0dcee68e47f0574846f6acdbbe6b36",
+      "_from": "vertices/25d34773fac17adb7a1527ee03f0827c",
+      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 129,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4351,19 +4390,6 @@
       }
     },
     {
-      "_key": "ebe9166e71221572b39dcbd745626e70",
-      "_from": "vertices/011c9d9511983b68497d579a2a7abcf1",
-      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 131,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "ec8f8f7be196e2f1793a68b1f931140b",
       "_from": "vertices/6969cd415548e8aabab79f3756b3a35a",
       "_to": "vertices/7ce91a5b2ed8edf3efb4cf6d798be701",
@@ -4423,19 +4449,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 398,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f362df6760f2e83d44fbec3abcfbc33e",
-      "_from": "vertices/1b72f88293207e33fbfa4b8927cbf37f",
-      "_to": "vertices/64721adacdab992ef11df588642d0732",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 308,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4611,19 +4624,6 @@
       }
     },
     {
-      "_key": "fe9d0447ddf1448897fdeaf2a9e7d19a",
-      "_from": "vertices/5a9878676defe7702a428384a3a72787",
-      "_to": "vertices/eb13199d6d91056c34b402dac9fa2ef3",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 379,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "ff838368f2a2a9bfc1f92759fb2a92b0",
       "_from": "vertices/a71fe6c5a14e81c91f6cfde0b958c2cc",
       "_to": "vertices/84f372ce52fc631454e09252567acb29",
@@ -4639,18 +4639,18 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/plugin-libs-parity/SKILL.md",
-    "body": "---\nname: plugin-libs-parity\ndescription: \"How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist.\"\nmetadata:\n  type: concept-skill\n  version: \"3.110\"\n  last-update: eb3115c676cb764037ff5f7a45ca29de98dd0130\n  cleaned-size: 14224\n  cleaned-sub-size: 38319\n---\n\n# Core ↔ plugin parity\n\nThe app and the plugin's standalone scripts share logic, but the scripts run under bare `node` with no\n`node_modules`, sometimes from a copy in a project's `.claude/scripts/`, and nothing builds where they\nrun. So `plugins/maestro/scripts/lib/*.cjs` are **generated and committed** bundles of\n`apps/maestro/src/core`:\n\n```\nsrc/core/*.ts  →  src/core/plugin-entries/<name>.ts  →  esbuild  →  plugins/maestro/scripts/lib/<name>.cjs\n```\n\nRegenerate with `pnpm --filter maestro build:plugin-libs` (`just plugin-libs`).\n\n## A stale bundle fails quietly\n\nIf the build is not re-run, or produces wrong output, the committed `.cjs` files keep working with the\nold behaviour. `parity.test.ts` rebuilds into a scratch dir and diffs every committed lib, but only when\nthe suite runs, and it can't see a fault the fresh and committed output share (a lost `\"use strict\"`, a\ndropped entry).\n\nAfter changing anything in `plugin-entries/` or in a `src/core` module one of them pulls in, re-run the\nbuild and **read `git diff plugins/maestro/scripts/lib/`**; don't trust green tests.\n\n**Which bundles carry a module:** esbuild stamps `// src/core/<module>.ts` above each one, so\n`grep -l \"^// src/core/<module>.ts\" plugins/maestro/scripts/lib/*.cjs`. Transitive imports count, so an\nedit often moves bundles whose entry never names the module:\n\n- **`contracts.ts` needs the build too**, though no entry imports it directly: other modules import its\n  value exports (`EDITABLE_AGENT_SOURCES` and friends).\n- `config.ts` (`mergeSlice`) and `hook-arbitration.ts`, `worker-runtime.ts`, `protected-plugin.ts`,\n  `landing-guards.ts`, `worktree.ts` each ride several bundles.\n- The leaf modules `shell-names.ts`, `docker-worker.ts`, `git-spawn-wrappers.ts` and `write-tools.ts`\n  import nothing and ride every bundle that carries a reader.\n\nWhat staleness has cost:\n\n- `053`: `maestro-seed` and six siblings kept the pre-`052` seed, so the terminal install seeded the old\n  graph while the app seeded the new one. Every test was green.\n- `066`: a new constant (`CLAIM_IDLE_CAP_MS`) was `undefined` in the committed bundle, so\n  `now - mtime <= undefined` was `false` for every claim: the shipped feature was silently off.\n\n## Before saying a subcommand or option does not exist\n\nSubcommands, flags and usage text mostly live in the **hand-written** scripts\n(`plugins/maestro/scripts/*.cjs` and `*.js`, such as `maestro-epic.cjs`, `maestro-task-status.cjs`),\nwhich have no source under `src/core`. Before concluding that a subcommand, option or function does not\nexist, or writing its name in a skill, template or message, search all three places:\n`apps/maestro/src/core/` (with `plugin-entries/`), `plugins/maestro/scripts/` and the built\n`plugins/maestro/scripts/lib/`. In `221` a search of the entries alone shipped a wrong name in the\nmanager skill.\n\n## The export surface only grows\n\nEach bundle's exports must stay a **superset** of what the scripts `require()`. Adding is safe; renaming\nor removing breaks a script running from the marketplace cache or a copy in someone's project.\n`parity.test.ts` asserts the original names are still there, not that the lists match.\n\n- **An export with no callers is probably kept for this rule** (`SESSION_LOG_FILE`, an alias of\n  `SESSION_LOG_NAME`). Check before deleting.\n- **The rule does not catch a changed arity.** `064` moved `sessionLogPath` from `(claudeDir)` to\n  `(claudeDir, sessionId)`: an old caller gets `null`, not a `TypeError`. `144` added a `scope` argument\n  to every lane function. Before changing a signature, grep the name in `plugins/maestro/scripts/`.\n- **Nor a changed answer** behind the same name and arity (`defaultBranch`, `lastHandoffLabel`,\n  `checkChannelWrite`…). Only a rebuild carries it.\n\nWhat a stale bundle does depends on how the script calls the export: with no guard it throws a\n`TypeError`; inside a try/catch or behind `typeof … === \"function\"` it **silently** keeps the old\nbehaviour. The per-bundle files below record which.\n\n**Launcher rule (`216`).** `maestro-worker-runtime.cjs` calls helpers as `rt.<name>`. Export a helper from\n`plugin-entries/maestro-worker-runtime.ts` before the launcher uses it, or it fails only when a Docker\nworker starts. `test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated\nlib; it does not check calls through the epic bundle or `skillLib.<name>`.\n\n## The twenty-one generated entries\n\nEach entry is a thin re-export naming what the scripts need, mapped 1:1 to a `.cjs`. The list is\nhard-coded in `PLUGIN_LIB_ENTRIES` in `build-plugin-libs.mjs`: a new entry means editing that array as\nwell as creating the file. Everything an entry pulls in must run under bare `node`: built-ins stay\nexternal, anything else is inlined. Reaching a module that touches Electron, the Agent SDK or a\nthird-party dependency makes the entry unbuildable, or worse, makes it fail at hook time.\n\n| Bundle | Copied into projects | `node:sqlite` | Backs |\n| --- | --- | --- | --- |\n| `maestro-session` | yes | **never** | every hook, unconditionally |\n| `maestro-epic` | yes | no | `maestro-epic.cjs`, the approval and question gates |\n| `maestro-worker-runtime` | yes | no | the Docker worker launcher |\n| `maestro-skill-availability` | yes | no | stale-reference check, sandbox-excluded commands, install, uninstall, the secret scan's git hook (`432`) |\n| `maestro-agent-sync` | yes | **never** | `maestro-agent-forks.cjs`, `maestro-step0.js` |\n| `maestro-skill-regions` | yes | no | installers, render script |\n| `maestro-seed` | yes | no | install, `maestro-workflow-drift.cjs` |\n| `maestro-skill-lists` | yes | no | Step 1 and end-skills scripts |\n| `maestro-workflow-spec` | yes | no (incidental) | `maestro-workflow-spec.cjs` |\n| `maestro-stop-instructions` | yes | no | `maestro-task-status.cjs stop` and `runtime` (text: `stop-instructions.ts`, `runtime-instructions.ts`) |\n| `maestro-generated-agents` | yes | no | `maestro-agent-step-guard.js`, render script |\n| `maestro-report-defaults` | yes | yes | report seeds |\n| `maestro-report-reconcile` | yes | yes | `maestro-report-reconcile.cjs` |\n| `maestro-handoff-defaults` | yes | yes | the global handoff tier |\n| `maestro-skill-tags`, `maestro-project-tags`, `maestro-agent-project-tags`, `maestro-agent-types` | no | yes | install |\n| `maestro-agent-fork` | no | yes | `maestro-agent-fork.cjs` |\n| `maestro-rule-move` | no | no | `maestro-rules.cjs` |\n| `maestro-team-meeting` | no | no | `maestro-team-meeting.cjs` |\n\n**Copied** means listed in `install.ts`'s `STATIC_ASSETS` (and `maestro-install.js`'s twin list), so the\nbundle also runs from `<project>/.claude/scripts/lib/`. Renaming an export there breaks two populations:\nthe cache re-pulls on a `plugin.json` version bump, the project copies move only on a re-install. See\n`installing-maestro`'s manifest sub-concept for what must be on the list and why a missing lib fails\nsilently. A script run only as `${CLAUDE_PLUGIN_ROOT}/scripts/…` (`maestro-write-tasks.cjs`,\n`maestro-epic-channel.cjs`) is deliberately not on it and has no mirror.\n\n**`maestro-tasks.cjs` is not generated.** It is hand-maintained beside `src/core/tasks.ts`, so that a\nclose from the UI and one from the orchestrator agree on which tasks are ready. Editing `tasks.ts` alone\nis not enough.\n\nPer bundle: what each module exports, who calls it, and what a stale copy does. Read the one you are\nchanging:\n\n- [`maestro-session`](sub-concepts/session-bundle.md)\n- [`maestro-epic`](sub-concepts/epic-bundle.md), with the approval guard's own rules\n- [`maestro-worker-runtime`](sub-concepts/worker-runtime-bundle.md)\n- [`maestro-skill-availability` and the smaller bundles](sub-concepts/other-bundles.md)\n\n**`secret-scan-hook.ts` (`432`)** rides `maestro-skill-availability`. `maestro-install.js`,\n`maestro-uninstall.js` and `maestro-secret-scan-hook.cjs` call it with no guard, so a stale bundle throws;\n`maestro-check-runtime.cjs` calls `secretScanNotice` in a try/catch, so there it only drops the notice.\n\n## Keep `node:sqlite` out\n\nNothing fails when a bundle marked \"never\" or \"no\" gains it; the scripts just start throwing on a `node`\nolder than 22.5. After any addition:\n\n```bash\ngrep -c \"node:sqlite\" plugins/maestro/scripts/lib/<name>.cjs   # → 0\n```\n\n- **`maestro-session`**: every hook requires it unconditionally. \"It's `fs`/`path` only and every hook\n  already loads it\" is why each new surface lands here, and also how a sqlite import would slip in. The\n  global handoff tier is therefore the **separate** `maestro-handoff-defaults`, which `readGlobalHandoff`\n  (`global-handoff.ts`) requires inside a try/catch, so the seed still answers on an old `node`.\n  **Trap:** `handoff-seeds.ts` imports **nothing**; one store import there puts every protocol body\n  behind a `node` version check without failing a test.\n- **`maestro-agent-sync`**: `agent-sync.ts` imports `agent-fork-record.ts`, never `agent-fork.ts`, which\n  reaches three sqlite stores through `copyAgentAttributeRows` (why `031` split the file).\n- **`maestro-agent-fork` does contain it**: its script requires it lazily and turns a failed load into a\n  refusal. `maestro-session` and `maestro-agent-sync` must never import it.\n\n## Keep `node:child_process` off the app's preview path\n\n`claims.ts` and everything it imports sit in `claude-preview.ts`'s import graph.\n`test/isolation.test.ts` (a reviewed allow-list of `src/core`/`src/main` files importing `child_process`)\nand `test/core/claude.test.ts`'s \"spawns nothing\" walk fail when one of them spawns. When a hook needs a\nprocess, spawn in the script under `plugins/maestro/scripts/` and keep a pure parser in core\n(`parsePsLine`), or inject the runner as a port, as every git helper in the bundles does (and\n`secret-scan-hook.ts`, through `ScanRunner`).\n\nAllow-listed modules that bundles carry: `epic-boundary.ts` (read-only `git`), `approval-guard.ts`\n(`spawnSync` of a real shell to expand a script word's glob or brace: argv only, no rc files, minimal env,\n2 s timeout, at most 64 words) and `worker-delivery.ts` (`herdr pane run`) in `maestro-epic`;\n`worktree-list.ts` (read-only `git worktree list`) in `maestro-skill-availability`; `rules.ts`\n(`vibe-rules load`) in `maestro-rule-move`. Another spawn means a\nreviewed allow-list edit.\n\n## After rebuilding: refresh the mirrors, run the parity test\n\nThis repo is a Maestro project too, so its `.claude/scripts/**` are **tracked copies** of the plugin\nfiles. `build:plugin-libs` does not write them, so a rebuild leaves them stale.\n\n1. **`pnpm --dir <worktree> refresh:runtime`** (`scripts/refresh-runtime.mjs`), for your own worktree, once the plugin\n   change is complete and before the review (again only if a later fix changes plugin files or the merge turn\n   conflicts in generated plugin files): idempotent. It rebuilds the libs, runs\n   `maestro-install.js .` (every `runtimeAssets()` mirror, the STEPS/PRINCIPLES regions of\n   `.claude/skills/maestro/SKILL.md`, the `.claude/settings.json` hooks, and `.claude/handoffs/` and\n   `.claude/reports/` with `--checkout-seeds`: from this checkout's seeds, never the shared `~/.claude`\n   stores), then re-renders HANDOFFS. A sandboxed agent cannot write those paths: ask for exactly\n   `! pnpm --dir <worktree> refresh:runtime`, not `cp` lines. Who to ask: a worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. In a sandboxed session the rebuild itself can\n   fail with `operation not permitted` on `plugins/maestro/scripts/lib/`; that same line covers it.\n2. `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, before handing off. It covers every\n   `.claude/scripts/` asset (hook scripts with their `.js` → `.cjs` rename included) and the STEPS region.\n\n**`maestro-render-orchestrator.cjs` alone does NOT refresh STEPS.** It rewrites only the HANDOFFS table;\nSTEPS comes from the template via `maestro-install.js`.\n\n**Decision (`082`): the mirrors stay tracked**, or a fresh clone has no working runtime for the repo's own\nhooks. The cost is a merge conflict whenever two branches rebuild a lib. `maestro-task-status.cjs merge`\ndetects it and prints the resolution: resolve `src/core` first, rebuild, copy over the mirrors, run the\nparity test, commit, merge again. Never hand-merge bundle text.\n\n## Why the build is so specific\n\n- **`absWorkingDir` is pinned to the app root.** The `// <path>` comments are relative to the working\n  directory, so without the pin the same build launched from the repo root gives a spurious diff.\n- **`@repo/claude-fs` is aliased to this checkout's `packages/` source.** A worktree's\n  `node_modules/@repo/*` links into the main checkout, which stamped `// ../../../maestro/packages/...`\n  and failed the freshness check. A new workspace import in a bundled module needs an alias too.\n- **`tsconfig` is pinned to `tsconfig.node.json`.** esbuild otherwise walks up for one, and `strict` there\n  is what emits `\"use strict\";`. A past move changed the file it found and the bundles silently came out\n  non-strict.\n- **Built-ins stay `external`.** Keeping `require(\"node:sqlite\")` in the output lets a script's own\n  try/catch degrade on an older `node`; an inlined shim would throw at a harder-to-catch point.\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `apps/maestro/scripts/build-plugin-libs.mjs` | The generator and the entry list. |\n| `apps/maestro/src/core/plugin-entries/*.ts` | The entry points: the exact export list of each bundle. |\n| `plugins/maestro/scripts/lib/*.cjs` | Committed output, banner-marked `DO NOT EDIT` (except `maestro-tasks.cjs`). |\n| `apps/maestro/test/core/parity.test.ts` | Differential test vs legacy CJS, bundle freshness, mirrors. See [parity tests](sub-concepts/parity-tests.md): the snapshot baseline, and the user-visible strings it freezes byte for byte. |\n| `apps/maestro/test/helpers/mirror-parity.ts` | `staleMirrors` / `describeStale`, behind the mirror checks. |\n| `apps/maestro/src/core/runtime-helpers.ts` | The one home for small shared helpers (`isProcessAlive`, `sleepSync`, `writeAtomic`, `realPathOrResolved`, `gitdirOf`, `taskStem`, `shellQuoteAlways`…). `fs`/`path` only, so every bundle can carry it; no module keeps its own copy. |\n\n## Relationships\n\n- [`agent-fork-sync`](../agent-fork-sync/SKILL.md) and [`agents-view`](../agents-view/SKILL.md): what\n  `maestro-agent-sync` computes, and the app surface sharing its verdict.\n- [`global-stores`](../global-stores/SKILL.md): the sqlite stores behind the bundles marked \"yes\", and the\n  splits (`agent-fork-record.ts`, `handoff-seeds.ts`) that keep the others free of them.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md): what `maestro-session` and\n  `maestro-skill-regions` read and rewrite.\n- `maestro-architecture` and `updating-maestro` (repo root `.claude/skills`): the hooks that consume the\n  bundles, and the _other_ staleness problem (delivery, not generation).\n- `installing-maestro`'s **hook arbitration** sub-concept: `projectOwnsHook` ships in `maestro-session`,\n  so an unbuilt `hook-arbitration.ts` edit leaves the hooks arbitrating with the old rule.\n",
-    "contentHash": "sha256:7692adb312fbe2e241d8dfa83373d02cfe5e1855241e7f05473c9bd04a00ac39"
+    "body": "---\nname: plugin-libs-parity\ndescription: \"How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist.\"\nmetadata:\n  type: concept-skill\n  version: \"3.111\"\n  last-update: 2e2862de73fd8a014de2aaedee370dd836c6e4ad\n  cleaned-size: 14224\n  cleaned-sub-size: 38319\n---\n\n# Core ↔ plugin parity\n\nThe app and the plugin's standalone scripts share logic, but the scripts run under bare `node` with no\n`node_modules`, sometimes from a copy in a project's `.claude/scripts/`, and nothing builds where they\nrun. So `plugins/maestro/scripts/lib/*.cjs` are **generated and committed** bundles of\n`apps/maestro/src/core`:\n\n```\nsrc/core/*.ts  →  src/core/plugin-entries/<name>.ts  →  esbuild  →  plugins/maestro/scripts/lib/<name>.cjs\n```\n\nRegenerate with `pnpm --filter maestro build:plugin-libs` (`just plugin-libs`).\n\n## A stale bundle fails quietly\n\nIf the build is not re-run, or produces wrong output, the committed `.cjs` files keep working with the\nold behaviour. `parity.test.ts` rebuilds into a scratch dir and diffs every committed lib, but only when\nthe suite runs, and it can't see a fault the fresh and committed output share (a lost `\"use strict\"`, a\ndropped entry).\n\nAfter changing anything in `plugin-entries/` or in a `src/core` module one of them pulls in, re-run the\nbuild and **read `git diff plugins/maestro/scripts/lib/`**; don't trust green tests.\n\n**Which bundles carry a module:** esbuild stamps `// src/core/<module>.ts` above each one, so\n`grep -l \"^// src/core/<module>.ts\" plugins/maestro/scripts/lib/*.cjs`. Transitive imports count, so an\nedit often moves bundles whose entry never names the module:\n\n- **`contracts.ts` needs the build too**, though no entry imports it directly: other modules import its\n  value exports (`EDITABLE_AGENT_SOURCES` and friends).\n- `config.ts` (`mergeSlice`) and `hook-arbitration.ts`, `worker-runtime.ts`, `protected-plugin.ts`,\n  `landing-guards.ts`, `worktree.ts` each ride several bundles.\n- The leaf modules `shell-names.ts`, `docker-worker.ts`, `git-spawn-wrappers.ts` and `write-tools.ts`\n  import nothing and ride every bundle that carries a reader.\n\nWhat staleness has cost:\n\n- `053`: `maestro-seed` and six siblings kept the pre-`052` seed, so the terminal install seeded the old\n  graph while the app seeded the new one. Every test was green.\n- `066`: a new constant (`CLAIM_IDLE_CAP_MS`) was `undefined` in the committed bundle, so\n  `now - mtime <= undefined` was `false` for every claim: the shipped feature was silently off.\n\n## Before saying a subcommand or option does not exist\n\nSubcommands, flags and usage text mostly live in the **hand-written** scripts\n(`plugins/maestro/scripts/*.cjs` and `*.js`, such as `maestro-epic.cjs`, `maestro-task-status.cjs`),\nwhich have no source under `src/core`. Before concluding that a subcommand, option or function does not\nexist, or writing its name in a skill, template or message, search all three places:\n`apps/maestro/src/core/` (with `plugin-entries/`), `plugins/maestro/scripts/` and the built\n`plugins/maestro/scripts/lib/`. In `221` a search of the entries alone shipped a wrong name in the\nmanager skill.\n\n## The export surface only grows\n\nEach bundle's exports must stay a **superset** of what the scripts `require()`. Adding is safe; renaming\nor removing breaks a script running from the marketplace cache or a copy in someone's project.\n`parity.test.ts` asserts the original names are still there, not that the lists match.\n\n- **An export with no callers is probably kept for this rule** (`SESSION_LOG_FILE`, an alias of\n  `SESSION_LOG_NAME`). Check before deleting.\n- **The rule does not catch a changed arity.** `064` moved `sessionLogPath` from `(claudeDir)` to\n  `(claudeDir, sessionId)`: an old caller gets `null`, not a `TypeError`. `144` added a `scope` argument\n  to every lane function. Before changing a signature, grep the name in `plugins/maestro/scripts/`.\n- **Nor a changed answer** behind the same name and arity (`defaultBranch`, `lastHandoffLabel`,\n  `checkChannelWrite`…). Only a rebuild carries it.\n\nWhat a stale bundle does depends on how the script calls the export: with no guard it throws a\n`TypeError`; inside a try/catch or behind `typeof … === \"function\"` it **silently** keeps the old\nbehaviour. The per-bundle files below record which.\n\n**Launcher rule (`216`).** `maestro-worker-runtime.cjs` calls helpers as `rt.<name>`. Export a helper from\n`plugin-entries/maestro-worker-runtime.ts` before the launcher uses it, or it fails only when a Docker\nworker starts. `test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated\nlib; it does not check calls through the epic bundle or `skillLib.<name>`.\n\n## The twenty-one generated entries\n\nEach entry is a thin re-export naming what the scripts need, mapped 1:1 to a `.cjs`. The list is\nhard-coded in `PLUGIN_LIB_ENTRIES` in `build-plugin-libs.mjs`: a new entry means editing that array as\nwell as creating the file. Everything an entry pulls in must run under bare `node`: built-ins stay\nexternal, anything else is inlined. Reaching a module that touches Electron, the Agent SDK or a\nthird-party dependency makes the entry unbuildable, or worse, makes it fail at hook time.\n\n| Bundle | Copied into projects | `node:sqlite` | Backs |\n| --- | --- | --- | --- |\n| `maestro-session` | yes | **never** | every hook, unconditionally |\n| `maestro-epic` | yes | no | `maestro-epic.cjs`, the approval and question gates |\n| `maestro-worker-runtime` | yes | no | the Docker worker launcher |\n| `maestro-skill-availability` | yes | no | stale-reference check, sandbox-excluded commands, install, uninstall, the secret scan's git hook (`432`) |\n| `maestro-agent-sync` | yes | **never** | `maestro-agent-forks.cjs`, `maestro-step0.js` |\n| `maestro-skill-regions` | yes | no | installers, render script |\n| `maestro-seed` | yes | no | install, `maestro-workflow-drift.cjs` |\n| `maestro-skill-lists` | yes | no | Step 1 and end-skills scripts |\n| `maestro-workflow-spec` | yes | no (incidental) | `maestro-workflow-spec.cjs` |\n| `maestro-stop-instructions` | yes | no | `maestro-task-status.cjs stop` and `runtime` (text: `stop-instructions.ts`, `runtime-instructions.ts`) |\n| `maestro-generated-agents` | yes | no | `maestro-agent-step-guard.js`, render script |\n| `maestro-report-defaults` | yes | yes | report seeds |\n| `maestro-report-reconcile` | yes | yes | `maestro-report-reconcile.cjs` |\n| `maestro-handoff-defaults` | yes | yes | the global handoff tier |\n| `maestro-skill-tags`, `maestro-project-tags`, `maestro-agent-project-tags`, `maestro-agent-types` | no | yes | install |\n| `maestro-agent-fork` | no | yes | `maestro-agent-fork.cjs` |\n| `maestro-rule-move` | no | no | `maestro-rules.cjs` |\n| `maestro-team-meeting` | no | no | `maestro-team-meeting.cjs` |\n\n**Copied** means listed in `install.ts`'s `STATIC_ASSETS` (and `maestro-install.js`'s twin list), so the\nbundle also runs from `<project>/.claude/scripts/lib/`. Renaming an export there breaks two populations:\nthe cache re-pulls on a `plugin.json` version bump, the project copies move only on a re-install. See\n`installing-maestro`'s manifest sub-concept for what must be on the list and why a missing lib fails\nsilently. A script run only as `${CLAUDE_PLUGIN_ROOT}/scripts/…` (`maestro-write-tasks.cjs`,\n`maestro-epic-channel.cjs`) is deliberately not on it and has no mirror.\n\n**`maestro-tasks.cjs` is not generated.** It is hand-maintained beside `src/core/tasks.ts`, so that a\nclose from the UI and one from the orchestrator agree on which tasks are ready. Editing `tasks.ts` alone\nis not enough.\n\nPer bundle: what each module exports, who calls it, and what a stale copy does. Read the one you are\nchanging:\n\n- [`maestro-session`](sub-concepts/session-bundle.md)\n- [`maestro-epic`](sub-concepts/epic-bundle.md), with the approval guard's own rules\n- [`maestro-worker-runtime`](sub-concepts/worker-runtime-bundle.md)\n- [`maestro-skill-availability` and the smaller bundles](sub-concepts/other-bundles.md)\n\n**`secret-scan-hook.ts` (`432`)** rides `maestro-skill-availability`. `maestro-install.js`,\n`maestro-uninstall.js` and `maestro-secret-scan-hook.cjs` call it with no guard, so a stale bundle throws;\n`maestro-check-runtime.cjs` calls `secretScanNotice` in a try/catch, so there it only drops the notice.\n\n## Keep `node:sqlite` out\n\nNothing fails when a bundle marked \"never\" or \"no\" gains it; the scripts just start throwing on a `node`\nolder than 22.5. After any addition:\n\n```bash\ngrep -c \"node:sqlite\" plugins/maestro/scripts/lib/<name>.cjs   # → 0\n```\n\n- **`maestro-session`**: every hook requires it unconditionally. \"It's `fs`/`path` only and every hook\n  already loads it\" is why each new surface lands here, and also how a sqlite import would slip in. The\n  global handoff tier is therefore the **separate** `maestro-handoff-defaults`, which `readGlobalHandoff`\n  (`global-handoff.ts`) requires inside a try/catch, so the seed still answers on an old `node`.\n  **Trap:** `handoff-seeds.ts` imports **nothing**; one store import there puts every protocol body\n  behind a `node` version check without failing a test.\n- **`maestro-agent-sync`**: `agent-sync.ts` imports `agent-fork-record.ts`, never `agent-fork.ts`, which\n  reaches three sqlite stores through `copyAgentAttributeRows` (why `031` split the file).\n- **`maestro-agent-fork` does contain it**: its script requires it lazily and turns a failed load into a\n  refusal. `maestro-session` and `maestro-agent-sync` must never import it.\n\n## Keep `node:child_process` off the app's preview path\n\n`claims.ts` and everything it imports sit in `claude-preview.ts`'s import graph.\n`test/isolation.test.ts` (a reviewed allow-list of `src/core`/`src/main` files importing `child_process`)\nand `test/core/claude.test.ts`'s \"spawns nothing\" walk fail when one of them spawns. When a hook needs a\nprocess, spawn in the script under `plugins/maestro/scripts/` and keep a pure parser in core\n(`parsePsLine`), or inject the runner as a port, as every git helper in the bundles does (and\n`secret-scan-hook.ts`, through `ScanRunner`).\n\nAllow-listed modules that bundles carry: `epic-boundary.ts` (read-only `git`), `approval-guard.ts`\n(`spawnSync` of a real shell to expand a script word's glob or brace: argv only, no rc files, minimal env,\n2 s timeout, at most 64 words) and `worker-delivery.ts` (`herdr pane run`) in `maestro-epic`;\n`worktree-list.ts` (read-only `git worktree list`) in `maestro-skill-availability`; `rules.ts`\n(`vibe-rules load`) in `maestro-rule-move`. Another spawn means a\nreviewed allow-list edit.\n\n## After rebuilding: refresh the mirrors, run the parity test\n\nThis repo is a Maestro project too, so its `.claude/scripts/**` are **tracked copies** of the plugin\nfiles. `build:plugin-libs` does not write them, so a rebuild leaves them stale.\n\n1. **`pnpm --dir <worktree> refresh:runtime`** (`scripts/refresh-runtime.mjs`), for your own worktree, once the plugin\n   change is complete and before the review (again only if a later fix changes plugin files or the merge turn\n   conflicts in generated plugin files): idempotent. It rebuilds the libs, runs\n   `maestro-install.js .` (every `runtimeAssets()` mirror, the STEPS/PRINCIPLES regions of\n   `.claude/skills/maestro/SKILL.md`, the `.claude/settings.json` hooks, and `.claude/handoffs/` and\n   `.claude/reports/` with `--checkout-seeds`: from this checkout's seeds, never the shared `~/.claude`\n   stores), then re-renders HANDOFFS. A sandboxed agent cannot write those paths: ask for exactly\n   `! pnpm --dir <worktree> refresh:runtime`, not `cp` lines. Who to ask: a worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. In a sandboxed session the rebuild itself can\n   fail with `operation not permitted` on `plugins/maestro/scripts/lib/`; that same line covers it.\n2. `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, before handing off. It covers every\n   `.claude/scripts/` asset (hook scripts with their `.js` → `.cjs` rename included) and the STEPS region.\n\n**`maestro-render-orchestrator.cjs` alone does NOT refresh STEPS.** It rewrites only the HANDOFFS table;\nSTEPS comes from the template via `maestro-install.js`.\n\n**Decision (`082`): the mirrors stay tracked**, or a fresh clone has no working runtime for the repo's own\nhooks. The cost is a merge conflict whenever two branches rebuild a lib. `maestro-task-status.cjs merge`\ndetects it and prints the resolution: resolve `src/core` first, rebuild, copy over the mirrors, run the\nparity test, commit, merge again. Never hand-merge bundle text.\n\n## Why the build is so specific\n\n- **`absWorkingDir` is pinned to the app root.** The `// <path>` comments are relative to the working\n  directory, so without the pin the same build launched from the repo root gives a spurious diff.\n- **`@repo/claude-fs` is aliased to this checkout's `packages/` source.** A worktree's\n  `node_modules/@repo/*` links into the main checkout, which stamped `// ../../../maestro/packages/...`\n  and failed the freshness check. A new workspace import in a bundled module needs an alias too.\n- **`tsconfig` is pinned to `tsconfig.node.json`.** esbuild otherwise walks up for one, and `strict` there\n  is what emits `\"use strict\";`. A past move changed the file it found and the bundles silently came out\n  non-strict.\n- **Built-ins stay `external`.** Keeping `require(\"node:sqlite\")` in the output lets a script's own\n  try/catch degrade on an older `node`; an inlined shim would throw at a harder-to-catch point.\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `apps/maestro/scripts/build-plugin-libs.mjs` | The generator and the entry list. |\n| `apps/maestro/src/core/plugin-entries/*.ts` | The entry points: the exact export list of each bundle. |\n| `plugins/maestro/scripts/lib/*.cjs` | Committed output, banner-marked `DO NOT EDIT` (except `maestro-tasks.cjs`). |\n| `apps/maestro/test/core/parity.test.ts` | Differential test vs legacy CJS, bundle freshness, mirrors. See [parity tests](sub-concepts/parity-tests.md): the snapshot baseline, and the user-visible strings it freezes byte for byte. |\n| `apps/maestro/test/helpers/mirror-parity.ts` | `staleMirrors` / `describeStale`, behind the mirror checks. |\n| `apps/maestro/src/core/runtime-helpers.ts` | The one home for small shared helpers (`isProcessAlive`, `sleepSync`, `writeAtomic`, `realPathOrResolved`, `gitdirOf`, `taskStem`, `shellQuoteAlways`…). `fs`/`path` only, so every bundle can carry it; no module keeps its own copy. |\n\n## Relationships\n\n- [`agent-fork-sync`](../agent-fork-sync/SKILL.md) and [`agents-view`](../agents-view/SKILL.md): what\n  `maestro-agent-sync` computes, and the app surface sharing its verdict.\n- [`global-stores`](../global-stores/SKILL.md): the sqlite stores behind the bundles marked \"yes\", and the\n  splits (`agent-fork-record.ts`, `handoff-seeds.ts`) that keep the others free of them.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md): what `maestro-session` and\n  `maestro-skill-regions` read and rewrite.\n- `maestro-architecture` and `updating-maestro` (repo root `.claude/skills`): the hooks that consume the\n  bundles, and the _other_ staleness problem (delivery, not generation).\n- `installing-maestro`'s **hook arbitration** sub-concept: `projectOwnsHook` ships in `maestro-session`,\n  so an unbuilt `hook-arbitration.ts` edit leaves the hooks arbitrating with the old rule.\n",
+    "contentHash": "sha256:14e6dc1a60336ea240a7166d59c85eefc445088324af43d2dc1d215ac9b83645"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.82",
-    "extracted_at": "2026-12-31T02:01:38.972Z",
+    "extractor_version": "code-graph@0.3.83",
+    "extracted_at": "2026-12-31T17:07:07.198Z",
     "files": {
       "apps/maestro/src/core/agent-runs.ts": "sha256:3d88951ed3d496e0224e3426f717f00fc3b0ccfb894ec37a1ee4faa3ad4712c5",
       "apps/maestro/src/core/config-usable.ts": "sha256:5c737f4eabdc2bdb4d4caf95cb3016b09ffe2b66c0e1d4654b1314866bee929a",
       "apps/maestro/src/core/config-validate.ts": "sha256:a4f6118d6f094a52585aff01b72ad8cac18dad117ab03924c402142bc9928a9e",
       "apps/maestro/src/core/diff.ts": "sha256:7f5850c7edae7ea22c8784e40347eb76183e1d4c955ba62adf88ad1edccdc263",
-      "apps/maestro/src/core/handoff-label.ts": "sha256:73d56558883794841a82b7b5d75b8a64e57d24671c0b6308c9ba8303f32de367",
+      "apps/maestro/src/core/handoff-label.ts": "sha256:be24fdf2ae180dc931de9e732aced1440580f81e1bbbe112368d915914864ddb",
       "apps/maestro/src/core/handoff-routes.ts": "sha256:5a3eeff7925004c7a3c6bab6e425e3184085396f3c3ef467a6f1c2153cb83867",
       "apps/maestro/src/core/plugin-entries/maestro-agent-fork.ts": "sha256:330c614d51dbc669ae534f554a324f2353e8a3d75ed6d81c2378a887d03cf08a",
       "apps/maestro/src/core/plugin-entries/maestro-agent-project-tags.ts": "sha256:e57208a9681b649257af543dd018e4cac4c53f5af015ffe7febf9de0a18e1795",

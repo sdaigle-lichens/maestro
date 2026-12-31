@@ -339,6 +339,19 @@
       "hash_seen": "3d73dda7832c459c58761b7d469b4db10b6fd858784bef8c631b5fdafe53ad55"
     },
     {
+      "_key": "24de8fef8eb02a6cec2e05ce5c0d24d8",
+      "purpose": "On the install page, clears the last outcome and tag offer and re-reads install status whenever the viewed project changes.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-ui"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
+    },
+    {
       "_key": "267a66d9ba09eaed54c665b20c57867f",
       "purpose": "Manager channels card: toggles manager_channels through useSettingsSlice, saving at once, and renders only main's returned view (notices, marketplace and blocked-channel warnings, manual start command), never the draft.",
       "inputs": [
@@ -1178,19 +1191,6 @@
       ],
       "sig_seen": "useEffect(() => {",
       "hash_seen": "d46a7cbcce8748fc7b9661d45cd53fcb8d1bf653df0f9cd16e41bed3a3a58228"
-    },
-    {
-      "_key": "77e0f4a976dddfd1fc168d80631cfcd5",
-      "purpose": "On the install page, clears the last outcome and tag offer and re-reads install status whenever the viewed project changes.",
-      "inputs": [],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "install-ui"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
     },
     {
       "_key": "7a0e5b4e9dbd5fb7ecbffb1c884b01e4",
