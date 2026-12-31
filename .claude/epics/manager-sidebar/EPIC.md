@@ -76,7 +76,7 @@ in its own commit, checked again against the handed commit in its merge turn (ru
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 20 | 455 picked answer leaves the chat at once, no double send | main | After 453 merged (user, 2026-12-31). Renderer only, no version bump expected |
+| 1 | 459 | main | No sibling open in this epic. `ipc.ts`, preload and shared `ipc.ts` may overlap 456 and 458 (other sessions): parallel OK, whoever lands second rebases. No plugin version bump expected; if one is needed, 459 bumps in its own commit. Docker key-press host check: 459 asks for it through its manager; no recorded pass = text only, no buttons for Docker workers. Changes guarded code and skills: its stops go to the user |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
@@ -229,6 +229,3 @@ Second possible weakness, unconfirmed: the page reads the screen once per push a
 Wrong chat in the app: the user's herdr restart relinked w1:p1F to aca736ab. Likely cause, in the code-graph repo: the unattended skills update starts its runner and `claude -p` with the whole environment (code-graph.cjs `DO`, `zO`), HERDR_* included. Not read: herdr's own hook (sandbox and auto mode refused). Fix not planned yet: waits for the user.
 Fix ticket for the wrong chat: code-graph task 115 (its own repo and queue, not this epic), written 2026-12-31, not started. App safeguard: not planned.
 
-455 added by the user 2026-12-31; user: start it once 453 is merged and commit its task file (local, no push). 453 merged, task file committed 2026-12-31.
-455 review m025 on-track 2026-12-31: the "Sending…" row hides on a matching user row timed at or after the click (renderer clock); same-clock assumption accepted, local herdr only. Reopen if managers on other machines are ever shown.
-User decision 2026-12-31, to do as a small fix right after 455 merges (same files: manager.$key.tsx, manager-page.ts): the page header drops the state completely (text and hover title), only "Epic manager <slug> <project>" stays; the disabled reply box's hint (`replyHint`) says "herdr isn't running" when `page.herdr === "unavailable"`. No state line under the input (rejected: takes height). Update the tests (268, 445) and the managers-rail skill text (the user approved the change; ask if the skill needs more than that).

@@ -246,6 +246,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-31T14:14:36.393Z"
+    },
+    {
+      "name": "manager-sidebar-459",
+      "task": ".claude/maestro-tasks/459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "pane": "w1:p2X",
+      "added_at": "2026-12-31T15:27:56.091Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [

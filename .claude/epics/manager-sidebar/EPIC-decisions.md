@@ -66,6 +66,7 @@ question is open, and return once it is answered.
 | 18 | 452 one instruction path for refresh, reviews, version bump, Docker merges (guarded: cold review) | main | Blocked by 447 (no epic). 451: see its row. 448, 449, 450: workers-and-landing skill, generated files, version; parallel OK, later one merges main. Edits the manager skill: stops go to the user |
 | 18 | 454 replies to other sessions and worker tabs (guarded: cold review) | main | 452: workers-and-landing skill; 453: none listed. Parallel OK, the later one merges main. No plugin bump expected. Skill edits: commit and merge stops go to the user |
 | 19 | 453 finished-reply labels, no wasted steps (guarded: cold review) | main | Blocked by 451 and 452. Edits agents, skills, maestro.json: stops go to the user |
+| 20 | 455 picked answer leaves the chat at once, no double send | main | After 453 merged (user, 2026-12-31). Renderer only, no version bump expected |
 
 - 452 (3e70e29a, r081): one instruction path for refresh, reviews, version bump and Docker merges; text only, no gate changed; suite green at d6116ce1 (13,528 passed, 22 skipped).
 - 452 limits: land-the-task SKILL.md is at 11,998 of 12,000 characters; no test covers the three-case refresh wording, DOCKER_RUNTIME_LINE, the launch-failed row, the size caps and the acknowledgement wording.
@@ -74,3 +75,8 @@ question is open, and return once it is answered.
 - 453 q010 answered 2026-12-31 (user's choice, after a plan review): keep the general `advanceOffPlan` change in plan.ts (off-plan success edge to an off-plan agent is followed, every workflow); Refactor only: success edge from each builder to the cold review, and the two "re-review" edges to @reviewer removed (replaces their acceptance in m024). Known limits, follow-up not written: repeated off-plan rounds reuse the same handoff file; the two-cold-round limit is not enforced in code.
 - 453 q011: host install and refresh done, script copies compared equal.
 - 453 merged 2026-12-31 as 00f4a7af (local, not pushed; plugin 0.16.193), cleaned up; suite green at 23af50e1 (13,718 passed, 22 skipped).
+- 455 added by the user 2026-12-31; user: start it once 453 is merged and commit its task file (local, no push). 453 merged, task file committed 2026-12-31.
+- 455 review m025 on-track 2026-12-31: the "Sending…" row hides on a matching user row timed at or after the click (renderer clock); same-clock assumption accepted, local herdr only. Reopen if managers on other machines are ever shown.
+- 455 merged 2026-12-31 as 2451ac20 (local, not pushed), cleaned up; suite recorded green at 27c002f9 (counts not seen by the manager: the log was gone).
+- Small fix a8756226 (user's choice, local, not pushed): page header drops the state, `replyHint` and `pickHint` say "herdr isn't running." when herdr is down; `managerStateLabel` and `APPROVAL_STATE_LABEL` removed. No state line under the input (rejected: takes height). managers-rail SKILL.md corrected to match (user's yes, 2026-12-31).
+- Header without the state (a8756226): checked by the user in the restarted app, 2026-12-31.

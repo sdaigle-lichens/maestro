@@ -3756,11 +3756,23 @@
     }
   },
   "456-the-maestro-settings-page-has-a-left-sidebar-a-one-line-runtime-status-and-clickable-skill-diagrams.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "unmerged": true
   },
   "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "458-switching-project-during-a-tag-accept-an-install-or-an-uninstall-never-touches-or-shows-the-wrong-project.md": {
+    "status": "ready",
+    "blockedBy": [
+      "456-the-maestro-settings-page-has-a-left-sidebar-a-one-line-runtime-status-and-clickable-skill-diagrams.md"
+    ]
+  },
+  "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
   }
 }
