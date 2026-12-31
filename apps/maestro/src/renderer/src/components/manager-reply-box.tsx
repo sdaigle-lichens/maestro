@@ -11,11 +11,18 @@
 // Shift+Enter adds a line. The unsent draft is kept per manager key while the app is open (`reply-box.ts`), cleared
 // on send.
 //
+// `454`: the box itself is `ChatReplyBox`, shared with a worker's tab and an other session's page (`worker-chat.tsx`,
+// `routes/session.$id.tsx`), which send through `sessions.reply`. Each chat keeps its own draft key. A sent text gets
+// a waiting row only when `pendingFor` gives one (a built-in `/` command such as `/clear` gets none): the route
+// decides that from the text main typed.
+//
 // `440`: Up or Down in an empty box, with its `/` and `@` list closed and answer options shown, moves focus to the
 // options (`replyBoxArrowTarget`); with any text or the list open, the arrows behave as before. The route moves focus
 // back here through `handle` (Escape in the options).
 
 import {
+  type ReactNode,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -29,7 +36,7 @@ import { PaperPlaneRightIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import { Textarea } from "@repo/ui/field";
 import { callMain } from "../utils/call-main";
-import { canSendReply, replyBoxLabel, replyHint, replyOutcome, type SentText } from "../utils/manager-page";
+import { replyBoxLabel, replyHint, replyOutcome, type SentText } from "../utils/manager-page";
 import { replyBoxArrowTarget, type OptionEntry } from "../utils/manager-page-view";
 import { clearDraft, completionOptions, readDraft, saveDraft, type CompletionOption } from "../utils/reply-box";
 import { activeTrigger, applyCompletion, dropToken, insertToken } from "../utils/reply-tokens";
@@ -51,6 +58,11 @@ const OPTION_KIND_LABEL: Record<CompletionOption["kind"], string> = {
   file: "file",
 };
 
+/** `454`: what a box's send hands back: typed (`sentText`: the text as herdr typed it), or refused with main's sentence. */
+export type ReplySendOutcome =
+  { sent: true; state: "waiting" | "working"; sentAt: string; sentText: string } | { sent: false; message: string };
+
+/** The manager's reply box: `ChatReplyBox` over `managers.reply(key, text)`, with the manager's hints. */
 export default function ManagerReplyBox({
   page,
   completions,
@@ -73,8 +85,72 @@ export default function ManagerReplyBox({
   /** `440`: lets the route move focus back to the box (Escape in the options). */
   handle?: Ref<ReplyBoxHandle>;
 }) {
-  const [text, setTextState] = useState(() => readDraft(page.key));
-  const [cursor, setCursor] = useState(() => readDraft(page.key).length);
+  const key = page.key;
+  const send = useCallback(
+    async (text: string): Promise<ReplySendOutcome> => {
+      const res = await callMain(() => window.maestro.managers.reply(key, text));
+      const outcome = replyOutcome(res.ok ? res.value : res);
+      return outcome.sent ? { ...outcome, sentText: text } : outcome;
+    },
+    [key]
+  );
+  return (
+    <ChatReplyBox
+      draftKey={key}
+      label={replyBoxLabel(page)}
+      canReply={page.canReply}
+      hint={menuShown && page.state === "blocked" ? MENU_BLOCKED_REASON : replyHint(page)}
+      placeholder="Reply to the manager: / for skills, @ for agents and files (Enter sends, Shift+Enter adds a line)"
+      disabledPlaceholder="The manager can't take a reply right now"
+      completions={completions}
+      send={send}
+      onSent={onSent}
+      optionsShown={optionsShown}
+      onArrowToOptions={onArrowToOptions}
+      handle={handle}
+    />
+  );
+}
+
+/**
+ * `454`: the reply box of any chat: the manager's, a worker's tab, an other session's page. `send` types the text
+ * through main; a refusal keeps the draft (per `draftKey`) and shows main's reason. `hint`: the line shown while the
+ * box is idle (why it is disabled, or null); `notes`: extra lines under the box for the current draft.
+ */
+export function ChatReplyBox({
+  draftKey,
+  label,
+  canReply,
+  hint,
+  placeholder,
+  disabledPlaceholder,
+  completions,
+  send: sendText,
+  onSent,
+  notes,
+  testId = "manager-reply",
+  optionsShown = false,
+  onArrowToOptions,
+  handle,
+}: {
+  draftKey: string;
+  label: string;
+  canReply: boolean;
+  hint: string | null;
+  placeholder: string;
+  disabledPlaceholder: string;
+  completions: ReplyCompletions | null;
+  send: (text: string) => Promise<ReplySendOutcome>;
+  /** After a send: the text main typed, or null after a refusal (reload only). */
+  onSent: (sent: SentText | null) => void;
+  notes?: (text: string) => ReactNode;
+  testId?: string;
+  optionsShown?: boolean;
+  onArrowToOptions?: (entry: OptionEntry) => void;
+  handle?: Ref<ReplyBoxHandle>;
+}) {
+  const [text, setTextState] = useState(() => readDraft(draftKey));
+  const [cursor, setCursor] = useState(() => readDraft(draftKey).length);
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [active, setActive] = useState(0);
@@ -88,7 +164,7 @@ export default function ManagerReplyBox({
 
   const setText = (next: string): void => {
     setTextState(next);
-    saveDraft(page.key, next);
+    saveDraft(draftKey, next);
     if (refusal) setRefusal(null);
   };
 
@@ -126,19 +202,19 @@ export default function ManagerReplyBox({
     applyEdit(applyCompletion(text, cursor, trigger, option.token));
   };
 
+  const canSend = canReply && !sending && text.trim() !== "";
+
   const send = async (): Promise<void> => {
-    if (!canSendReply(page, text, sending)) return;
+    if (!canSend) return;
     setSending(true);
     setRefusal(null);
-    const sentText = text;
-    const res = await callMain(() => window.maestro.managers.reply(page.key, sentText));
-    const outcome = replyOutcome(res.ok ? res.value : res);
+    const outcome = await sendText(text);
     setSending(false);
     if (outcome.sent) {
-      clearDraft(page.key);
+      clearDraft(draftKey);
       setTextState("");
       setCursor(0);
-      onSent({ text: sentText, state: outcome.state, sentAt: outcome.sentAt });
+      onSent({ text: outcome.sentText, state: outcome.state, sentAt: outcome.sentAt });
     } else {
       // The draft stays; the reload shows the state main judged at send time (e.g. blocked since the page loaded).
       setRefusal(outcome.message);
@@ -198,14 +274,14 @@ export default function ManagerReplyBox({
     if (edit.text !== text) applyEdit(edit);
   };
 
-  const blockedReason = menuShown && page.state === "blocked" ? MENU_BLOCKED_REASON : replyHint(page);
-  const reason = refusal ?? blockedReason;
-  const listId = "manager-reply-completions";
+  const reason = refusal ?? hint;
+  const listId = `${testId}-completions`;
+  const extra = notes ? notes(text) : null;
   const truncatedFiles = trigger?.kind === "@" && completions?.completions.filesTruncated;
 
   return (
     <form
-      data-testid="manager-reply"
+      data-testid={testId}
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
@@ -215,8 +291,8 @@ export default function ManagerReplyBox({
       <div className="relative">
         <Textarea
           ref={textarea}
-          data-testid="manager-reply-text"
-          aria-label={replyBoxLabel(page)}
+          data-testid={`${testId}-text`}
+          aria-label={label}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={listOpen}
@@ -238,18 +314,14 @@ export default function ManagerReplyBox({
             if (e.dataTransfer.types.includes("Files")) e.preventDefault();
           }}
           onDrop={onDrop}
-          disabled={!page.canReply || sending}
-          placeholder={
-            page.canReply
-              ? "Reply to the manager: / for skills, @ for agents and files (Enter sends, Shift+Enter adds a line)"
-              : "The manager can't take a reply right now"
-          }
+          disabled={!canReply || sending}
+          placeholder={canReply ? placeholder : disabledPlaceholder}
         />
         {listOpen ? (
           <ul
             id={listId}
             role="listbox"
-            data-testid="manager-reply-completions"
+            data-testid={listId}
             aria-label={trigger?.kind === "/" ? "Skills and commands" : "Agents and files"}
             className="absolute bottom-full left-0 right-0 z-10 m-0 mb-1 max-h-64 list-none overflow-y-auto rounded-lg border border-maestro bg-maestro-elevated p-1 shadow-lg"
           >
@@ -288,9 +360,10 @@ export default function ManagerReplyBox({
           </ul>
         ) : null}
       </div>
+      {extra}
       <div className="flex items-center justify-between gap-3">
         <p
-          data-testid="manager-reply-reason"
+          data-testid={`${testId}-reason`}
           role={reason ? "status" : undefined}
           className="m-0 min-h-[1em] text-xs text-maestro-muted"
         >
@@ -301,7 +374,7 @@ export default function ManagerReplyBox({
           variant="primary"
           icon={<PaperPlaneRightIcon size={14} aria-hidden />}
           loading={sending}
-          disabled={!canSendReply(page, text, sending)}
+          disabled={!canSend}
         >
           Send
         </Button>

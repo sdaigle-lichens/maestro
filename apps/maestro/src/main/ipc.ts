@@ -252,6 +252,8 @@ import {
   openSessionLog,
   otherSessionConversation,
   otherSessions,
+  replyToSessionPane,
+  sessionCompletions,
 } from "./session-logs.js";
 
 /**
@@ -1251,6 +1253,11 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.sessionsOtherConversation, (_e, id: unknown) =>
     otherSessionConversation(allowedProjectRoots(), id)
   );
+  // `454`: a worker tab's or other session's reply and its completions, by typed ref; core re-resolves the pane.
+  ipcMain.handle(IPC.sessionsReply, (_e, ref: unknown, text: unknown) =>
+    replyToSessionPane(allowedProjectRoots(), ref, text)
+  );
+  ipcMain.handle(IPC.sessionsCompletions, (_e, ref: unknown) => sessionCompletions(allowedProjectRoots(), ref));
 
   // Live tail of the task queue — same subscribe/unsubscribe shape as the session log's
   // `log:subscribe`/`log:unsubscribe` above. No separate snapshot channel: subscribing emits the
@@ -1292,7 +1299,7 @@ export function registerIpc(): void {
     answerManagerMenuPane(key, button, seenScreen)
   );
   ipcMain.handle(IPC.managersOpenReview, (_e, key: unknown) => openManagerReviewFile(key));
-  // `442`: the worker tabs, read only. The key and worker name are checked in core against the recorded state.
+  // `442`: the worker tabs (`454`: their reply is `sessions:reply`). The key and worker name are checked in core against the recorded state.
   ipcMain.handle(IPC.managersWorkers, (_e, key: unknown) => managerWorkers(key));
   ipcMain.handle(IPC.managersWorkerConversation, (_e, key: unknown, worker: unknown) =>
     workerConversation(key, worker)

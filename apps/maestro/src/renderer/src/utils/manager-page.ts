@@ -5,7 +5,6 @@ import type {
   ManagerMenu,
   ManagerMenuButton,
   ManagerOpenReviewResult,
-  ManagerConversationEntry,
   ManagerPage,
   ManagerPageResult,
   ManagerPickResult,
@@ -14,6 +13,7 @@ import type {
   ManagerReplyResult,
   ManagerToolCall,
 } from "../../../shared/ipc";
+import { pendingMatchFor, rowMatchesPending, type PendingMatch } from "../../../core/reply-pending.js";
 import { managerTaskLines, managerTitle } from "./managers";
 
 /** The heading a collapsed tool-activity row shows: the count, then the distinct tool names in first-use order. */
@@ -130,6 +130,11 @@ export interface PendingReply {
   sentAt: string;
   /** The manager's state at send time: `working` means Claude Code holds the message until it reads it. */
   state: "waiting" | "working";
+  /**
+   * `454`: what the transcript row that replaces it must hold (`pendingFor`): a custom command's recorded form, or the
+   * text itself. Absent: the text itself.
+   */
+  match?: PendingMatch;
 }
 
 /**
@@ -219,17 +224,30 @@ export function pinnedOptions(page: Pick<ManagerPage, "pinnedQuestion">): Manage
  * match replaces its waiting row. Two identical sends need two rows, so each shows until its own row comes. A
  * message still queued when the turn ends is recorded as an ordinary prompt instead and main shows no absorbed row
  * for it, so its one row replaces the waiting row. Rows are display only: this match never answers a question.
+ * `454`: a reply's `match` (`pendingFor`) decides the row: a custom command waits for its recorded form in any
+ * user-side row; plain text waits for a row of `textKinds` (the manager's `user` rows; a worker's or other session's
+ * mid-turn rows too, `SESSION_TEXT_ROW_KINDS`). Every other rule above is unchanged.
  */
-export function unmatchedPendingReplies(entries: ManagerConversationEntry[], pending: PendingReply[]): PendingReply[] {
+export function unmatchedPendingReplies(
+  entries: readonly PendingRowSource[],
+  pending: PendingReply[],
+  textKinds: readonly string[] = MANAGER_TEXT_ROW_KINDS
+): PendingReply[] {
   const used = new Set<number>();
   const order = [...pending].sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
   const matched = new Set<string>();
   for (const p of order) {
     const sent = Date.parse(p.sentAt);
-    const want = p.text.trim();
+    const match: PendingMatch = p.match ?? { kind: "text", text: p.text.trim() };
+    const kinds = match.kind === "text" ? textKinds : COMMAND_ROW_KINDS;
     const at = entries.findIndex(
       (e, i) =>
-        !used.has(i) && e.kind === "user" && e.at !== undefined && Date.parse(e.at) >= sent && e.text.trim() === want
+        !used.has(i) &&
+        kinds.includes(e.kind) &&
+        typeof e.text === "string" &&
+        e.at !== undefined &&
+        Date.parse(e.at) >= sent &&
+        rowMatchesPending(e.text, match)
     );
     if (at >= 0) {
       used.add(at);
@@ -239,8 +257,45 @@ export function unmatchedPendingReplies(entries: ManagerConversationEntry[], pen
   return pending.filter((p) => !matched.has(p.id));
 }
 
+/** `454`: a conversation row as the waiting-row match reads it (a manager's or a worker's or other session's entry). */
+export interface PendingRowSource {
+  kind: string;
+  text?: string;
+  at?: string;
+}
+
+/** `414`: the manager's rows a plain sent text can turn into: the person's own (`user`). */
+export const MANAGER_TEXT_ROW_KINDS: readonly string[] = ["user"];
+
+/**
+ * `454`: a worker's tab and an other session's page: a plain sent text also turns into a mid-turn row whose author is
+ * not proven (`input`, `unattributed`), since the app cannot prove who typed it either.
+ */
+export const SESSION_TEXT_ROW_KINDS: readonly string[] = ["user", "input", "unattributed"];
+
+/** `454`: the rows a custom command's recorded form can be (a harness-tagged turn is never a `user` row's text). */
+const COMMAND_ROW_KINDS: readonly string[] = ["user", "input", "unattributed"];
+
 /** `414`: what a reply box or pick list hands the route after main typed it: the route adds the waiting row. */
-export type SentText = Omit<PendingReply, "id">;
+export type SentText = Omit<PendingReply, "id" | "match">;
+
+/**
+ * `454`: the waiting row of a sent text, or null when it gets none. `customNames`: the custom commands' and skills'
+ * names the box's `/` list offers. A slash text naming one waits for its recorded command (same name and arguments);
+ * any other slash text (a built-in such as `/clear`) gets no row once main typed it; other text waits for itself.
+ */
+export function pendingFor(
+  sent: SentText,
+  customNames: readonly string[]
+): (SentText & { match: PendingMatch }) | null {
+  const match = pendingMatchFor(sent.text, customNames);
+  return match ? { ...sent, match } : null;
+}
+
+/** `454`: the custom names a reply box's completions offer after `/` (none while they load or failed). */
+export function customSlashNames(completions: { slash: readonly { name: string }[] } | null | undefined): string[] {
+  return completions ? completions.slash.map((e) => e.name) : [];
+}
 
 /**
  * `414`: the label under a waiting row: only what is known. `440`: one short label whatever the state at send time:

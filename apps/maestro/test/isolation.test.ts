@@ -116,12 +116,20 @@ describe("src/core boundary", () => {
   // from it drags it into the renderer's BUNDLE. Quietly — types still resolve and tsc still
   // passes whenever @types/node is in scope — so nothing but an assertion catches it.
   //
-  // Exactly five modules are renderer-safe, and all are self-contained by construction:
-  // `contracts.ts` is interfaces only, `text.ts`, `canvas-layout.ts`, `manager-review-label.ts` and
-  // `hook-registrations.ts` (the dev-stub install report reads it) have no imports at all.
+  // Exactly six modules are renderer-safe, and all are self-contained by construction:
+  // `contracts.ts` is interfaces only, `text.ts`, `canvas-layout.ts`, `manager-review-label.ts`,
+  // `hook-registrations.ts` (the dev-stub install report reads it) and `reply-pending.ts` (`454`: the reply boxes'
+  // waiting-row rule) have no imports at all.
   // Adding a fifth means proving it imports nothing that reaches the filesystem, so the list is deliberately short and
   // deliberately here rather than derived.
-  const RENDERER_SAFE = ["canvas-layout", "contracts", "hook-registrations", "manager-review-label", "text"];
+  const RENDERER_SAFE = [
+    "canvas-layout",
+    "contracts",
+    "hook-registrations",
+    "manager-review-label",
+    "reply-pending",
+    "text",
+  ];
 
   const outsideMain = [...sourcesUnder("src/shared"), ...sourcesUnder("src/preload"), ...sourcesUnder("src/renderer")];
   const coreDir = path.join(appRoot, "src", "core");

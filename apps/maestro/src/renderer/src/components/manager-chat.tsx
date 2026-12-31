@@ -1,5 +1,6 @@
 // `442`: the chat display shared by the manager page's tabs (routes/manager.$key.tsx): the manager's own chat and each
-// worker's read-only chat render through these same pieces, never a copy. The scroll rules are `440`'s
+// worker's chat (`454`: with its own reply box) render through these same pieces, never a copy; so does an other
+// session's page (`443`). The scroll rules are `440`'s
 // (`utils/manager-page-view.ts`). Text renders exactly as on the manager's chat: agent text through ManagerMarkdown
 // (no raw HTML, safe links), everything else as plain React text.
 
@@ -7,7 +8,7 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject, type R
 import { ArrowDownIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import ManagerMarkdown from "./manager-markdown";
-import { toolActivitySummary } from "../utils/manager-page";
+import { pendingReplyLabel, toolActivitySummary, type PendingReply } from "../utils/manager-page";
 import {
   WORKING_ROW_TEXT,
   isAtBottom,
@@ -311,6 +312,23 @@ export function WorkingRow({ testId = "manager-working" }: { testId?: string }) 
         <span className="size-1.5 rounded-full bg-current motion-safe:animate-bounce motion-safe:[animation-delay:300ms]" />
       </span>
       <span>{WORKING_ROW_TEXT}</span>
+    </div>
+  );
+}
+
+/**
+ * `414`: a message a reply box sent, shown at once until the transcript holds it (`unmatchedPendingReplies`). `454`:
+ * shared by the manager's chat, a worker's tab and an other session's page; `testId` is that chat's row id.
+ */
+export function PendingRow({ reply, testId = "manager-entry" }: { reply: PendingReply; testId?: string }) {
+  return (
+    <div data-testid={testId} data-kind="pending" data-state={reply.state} className="flex flex-col items-end gap-0.5">
+      <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-maestro">
+        {reply.text}
+      </p>
+      <span data-testid="manager-pending-label" className="text-[11px] text-maestro-muted">
+        {pendingReplyLabel(reply)}
+      </span>
     </div>
   );
 }

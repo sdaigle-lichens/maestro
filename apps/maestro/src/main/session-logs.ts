@@ -2,17 +2,21 @@
 //
 // One log tail per window: `sessionLog:open` replaces the window's tail, `sessionLog:close` and a destroyed window
 // stop it. Each open gets a token the events carry, so a renderer drops events of a tail it already replaced. The
-// folder comes from src/core/live-sessions.ts, from the recorded state: no channel takes a path.
+// folder comes from src/core/live-sessions.ts, from the recorded state: no channel takes a path. `454`: the reply and
+// completions of a worker's tab and an other session's page (`sessions:reply`, `sessions:completions`), by typed ref.
 
 import type { WebContents } from "electron";
 
 import type {
+  ManagerCompletionsResult,
   OtherSession,
   OtherSessionConversationResult,
   OtherSessionsSnapshot,
   SessionLogOpenResult,
   SessionLogRef,
+  SessionReplyResult,
 } from "../core/contracts.js";
+import type { HerdrPane } from "../core/herdr-client.js";
 import {
   checkSessionLogRef,
   listOtherSessions,
@@ -21,10 +25,13 @@ import {
   locateSessionLog,
 } from "../core/live-sessions.js";
 import { readStoredMessages } from "../core/index.js";
+import { loadSessionCompletions } from "../core/manager-completions.js";
+import { replyToSession } from "../core/session-reply.js";
 import { tailSessionLogFile } from "../core/session-log.js";
 import { linkedWorktrees } from "../core/worktree-list.js";
 import { IPC_EVENTS } from "../shared/ipc.js";
-import { cachedPanes, latestPanes, managersSnapshot } from "./managers-rail.js";
+import { bundledAgentsDir } from "./bundled-assets.js";
+import { cachedPanes, latestPanes, managersSnapshot, railHerdr, unclearChainReader } from "./managers-rail.js";
 
 /** How long one main checkout's linked-worktree list (a `git worktree list` call) is reused. */
 const WORKTREES_TTL_MS = 30_000;
@@ -43,16 +50,19 @@ function worktreesOf(mainRoot: string): string[] {
   return paths;
 }
 
-/** The other live sessions now, from fresh panes and the rail's avatars. */
+/** The other live sessions from `panes` and the rail's avatars. */
+async function otherSessionsFrom(roots: string[], panes: HerdrPane[] | null): Promise<OtherSession[]> {
+  const snapshot = await managersSnapshot().catch(() => null);
+  const avatars = (snapshot?.avatars ?? []).map((a) => ({ key: a.key, paneId: a.paneId }));
+  return listOtherSessions({ roots, panes, avatars, worktreesOf });
+}
+
+/** The other live sessions now, from the rail's shared pane list (`latestPanes`, read at most every 3 s). */
 async function computeOtherSessions(
   roots: string[]
 ): Promise<{ herdr: "ok" | "unavailable"; sessions: OtherSession[] }> {
-  const [panes, snapshot] = await Promise.all([latestPanes(), managersSnapshot().catch(() => null)]);
-  const avatars = (snapshot?.avatars ?? []).map((a) => ({ key: a.key, paneId: a.paneId }));
-  return {
-    herdr: panes ? "ok" : "unavailable",
-    sessions: listOtherSessions({ roots, panes, avatars, worktreesOf }),
-  };
+  const panes = await latestPanes();
+  return { herdr: panes ? "ok" : "unavailable", sessions: await otherSessionsFrom(roots, panes) };
 }
 
 /** `443` `sessions:other`. */
@@ -67,7 +77,31 @@ export async function otherSessions(roots: string[]): Promise<OtherSessionsSnaps
 /** `443` `sessions:otherConversation`: `id` must be in the list computed now. */
 export async function otherSessionConversation(roots: string[], id: unknown): Promise<OtherSessionConversationResult> {
   const { sessions } = await otherSessions(roots);
-  return loadOtherConversation(id, sessions, await latestPanes(), readStoredMessages);
+  return loadOtherConversation(id, sessions, await latestPanes(), {
+    readMessages: readStoredMessages,
+    readChain: unclearChainReader(),
+  });
+}
+
+/**
+ * `454` `sessions:reply`: a message from a worker's tab or an other session's page, typed into that session's herdr
+ * pane after core's checked send. Every lookup there reads herdr's pane list afresh (never `latestPanes`'s cache),
+ * and an other session's id is checked against the list computed from that same pane list.
+ */
+export function replyToSessionPane(roots: string[], ref: unknown, text: unknown): Promise<SessionReplyResult> {
+  return replyToSession(ref, text, {
+    herdr: railHerdr(),
+    otherSessions: (panes) => otherSessionsFrom(roots, panes),
+  });
+}
+
+/** `454` `sessions:completions`: the reply box's lists for that session's own checkout (a linked worktree included). */
+export function sessionCompletions(roots: string[], ref: unknown): Promise<ManagerCompletionsResult> {
+  return loadSessionCompletions(ref, {
+    bundledAgentsDir: bundledAgentsDir(),
+    herdr: railHerdr(),
+    otherSessions: (panes) => otherSessionsFrom(roots, panes),
+  });
 }
 
 let nextToken = 1;

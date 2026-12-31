@@ -21,6 +21,8 @@
 // after the conversation. The rows live in this view's state, so they are kept for this manager only while its page
 // is open. Each turns into the transcript's own `user` row once one matches it (`unmatchedPendingReplies`), so it
 // is never shown twice. `441`: a message the manager absorbed mid-turn gets that row too, once main reads it.
+// `454`: a custom command or skill waits for its recorded command (`pendingFor`); a built-in such as `/clear` gets
+// no waiting row once main typed it.
 //
 // `436`: the pinned question is main's session memory's (shared with the rail badge), so it can be one the latest
 // read left out (shown above the box, `pinnedQuestionTextAboveBox`). The options show only for that question
@@ -36,7 +38,8 @@
 //
 // `442`: the header gains a tab list when the manager has unfinished workers: the manager first, then one tab per
 // worker (`managers.workers`, re-read on every rail push and `managers:workerActivity` for this key). Only the open
-// tab's conversation is read: a worker's tab (`WorkerChat`, read only, "Open in herdr" only) reads its own, and the
+// tab's conversation is read: a worker's tab (`WorkerChat`: its own reply box, `454`, and "Open in herdr"; no pick,
+// menu or approval) reads its own, and the
 // manager's `managers.page` read waits while a worker's tab is open. The chat display is shared
 // (`components/manager-chat.tsx`). When the open worker finishes, the page returns to the manager's tab with one line.
 //
@@ -70,7 +73,8 @@ import {
   plainQuestionsHint,
   type ManagerPageLoad,
   menuCard,
-  pendingReplyLabel,
+  customSlashNames,
+  pendingFor,
   unmatchedPendingReplies,
   type PendingReply,
   type SentText,
@@ -89,6 +93,7 @@ import {
   InputRow,
   OmittedNote,
   PAGE_COLUMN,
+  PendingRow,
   ToolsRow,
   UserRow,
   WorkingRow,
@@ -286,10 +291,12 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
 
   const onSent = useCallback(
     (sent: SentText | null): void => {
-      if (sent) setPending((prev) => [...prev, { ...sent, id: `pending-${++pendingSeq.current}` }]);
+      // `454`: a built-in slash command (`/clear`) gets no waiting row: it is never recorded as a message.
+      const row = sent ? pendingFor(sent, customSlashNames(completions?.completions)) : null;
+      if (row) setPending((prev) => [...prev, { ...row, id: `pending-${++pendingSeq.current}` }]);
       void refresh();
     },
-    [refresh]
+    [refresh, completions]
   );
 
   // Before the first load: the rail's avatar for this key names it, else the key's own parts.
@@ -727,27 +734,6 @@ function ManagerPageBody({
         </div>
       </div>
     </>
-  );
-}
-
-/** `440`: the manager works: a row on its side after the conversation. Not a conversation entry, and it names no
- * tool. The dots only decorate (still under reduced motion); the word carries the meaning. Hidden from assistive
- * technology, which hears the live region instead, once per working period. */
-function PendingRow({ reply }: { reply: PendingReply }) {
-  return (
-    <div
-      data-testid="manager-entry"
-      data-kind="pending"
-      data-state={reply.state}
-      className="flex flex-col items-end gap-0.5"
-    >
-      <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-maestro">
-        {reply.text}
-      </p>
-      <span data-testid="manager-pending-label" className="text-[11px] text-maestro-muted">
-        {pendingReplyLabel(reply)}
-      </span>
-    </div>
   );
 }
 

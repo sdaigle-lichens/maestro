@@ -3107,7 +3107,7 @@ export type WorkerConversationEntry =
   | { kind: "tools"; id: string; calls: ManagerToolCall[]; at?: string };
 
 /**
- * `442`: a worker tab's content. Read only: there is no reply, pick, menu or approval for a worker. `readable`
+ * `442`: a worker tab's content. There is no pick, menu or approval for a worker; `454`: its reply box (`canReply`). `readable`
  * false: `unreadableReason` is the sentence to show ("no readable conversation", and why) and `entries` is empty.
  * `canFocus`: "Open in herdr" may be pressed; else `focusBlockedReason` says why. `truncated`: the transcript was
  * over the size cap and only its newest part was read. `omittedEntries`: older rows cut as on the manager's page.
@@ -3119,6 +3119,15 @@ export interface WorkerConversation {
   unreadableReason: string | null;
   canFocus: boolean;
   focusBlockedReason: string | null;
+  /**
+   * `454`: whether the reply box is on, from this read's pane list: an ongoing worker whose pane passes its tab's pane
+   * checks and whose herdr status is idle, done or working. Display only: a send is judged again in full
+   * (`sessions:reply`). `replyBlockedReason` is the sentence the disabled box shows.
+   */
+  canReply: boolean;
+  replyBlockedReason: string | null;
+  /** `454`: a Docker worker's reply is folded to one line (`herdr pane run` types one line). */
+  replyFolds: boolean;
   entries: WorkerConversationEntry[];
   omittedEntries: number;
   truncated: boolean;
@@ -3206,14 +3215,50 @@ export interface OtherSessionsSnapshot {
   sessions: OtherSession[];
 }
 
-/** `443`: one other session's chat, read only (no reply box, no menu). */
+/**
+ * `443`: one other session's chat (no menu, no picks). `454`: it has a reply box: `canReply` while its live pane
+ * carries its session and herdr's status is idle, done or working; `replyBlockedReason` otherwise. Display only: a
+ * send is judged again in full (`sessions:reply`). Its rows include the messages it read mid-turn (`441`).
+ */
 export interface OtherSessionConversation {
   session: OtherSession;
   readable: boolean;
   unreadableReason: string | null;
+  canReply: boolean;
+  replyBlockedReason: string | null;
   entries: WorkerConversationEntry[];
   omittedEntries: number;
 }
+
+/** `454`: the chats a `sessions:reply` reaches: a worker's tab and an other session's page (the manager's is `managers:reply`). */
+export type SessionReplyRef = Exclude<SessionLogRef, { kind: "manager" }>;
+
+/**
+ * `454`: `sessions:reply`. `ok`: herdr typed `sentText` (the text as sent: a Docker worker's folded to one line);
+ * `state` and `sentAt` as for a manager reply. Refused, nothing typed: `unknown` (no such worker or session now),
+ * `finished` (the worker finished), `empty`, `manager-message` (the text opens with `[manager message]`),
+ * `not-live` (no pane that passes the checks, or a Docker worker's container check failed), `blocked`,
+ * `status-unknown` (herdr's status is missing or not idle, done or working), `menu` (the screen does not clearly show
+ * no menu, or cannot be read), `changed` (the pane or its session moved between the two lookups). `failed`: herdr
+ * refused.
+ */
+export type SessionReplyResult =
+  | { ok: true; state: "waiting" | "working"; sentAt: string; sentText: string }
+  | {
+      ok: false;
+      reason:
+        | "unknown"
+        | "finished"
+        | "empty"
+        | "manager-message"
+        | "not-live"
+        | "blocked"
+        | "status-unknown"
+        | "menu"
+        | "changed"
+        | "failed";
+      message: string;
+    };
 
 export type OtherSessionConversationResult =
   { ok: true; conversation: OtherSessionConversation } | { ok: false; reason: "unknown"; message: string };

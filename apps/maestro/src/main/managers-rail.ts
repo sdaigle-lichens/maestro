@@ -23,7 +23,7 @@ import type {
   WorkerActivity,
   WorkerConversationResult,
 } from "../core/contracts.js";
-import { nodeHerdr, type HerdrPane } from "../core/herdr-client.js";
+import { nodeHerdr, type HerdrPane, type HerdrPort } from "../core/herdr-client.js";
 import { nodeHerdrEvents } from "../core/herdr-events.js";
 import {
   readMessagesFromEntries,
@@ -72,6 +72,11 @@ import { bundledAgentsDir } from "./bundled-assets.js";
 export const MANAGERS_POLL_MS = MANAGERS_FALLBACK_POLL_MS;
 
 const herdr = nodeHerdr();
+
+/** `454`: the app's one herdr port, for the other chats' checked send (session-logs.ts). Each call reads herdr afresh. */
+export function railHerdr(): HerdrPort {
+  return herdr;
+}
 
 /** `443`: herdr's pane list, shared by the session-log tails and the other-sessions list; read again after this long. */
 const PANES_TTL_MS = 3000;
@@ -122,6 +127,11 @@ const readChain = cachedChainReader(readTranscriptEntries, storedTranscriptStamp
 const absorbed = absorbedWatcher(readChain);
 /** `442`: a host worker's chain, with the queued prompts whose author is not proven (shown unattributed, never as the user's). */
 const readWorkerChain = cachedChainReader(readTranscriptEntries, storedTranscriptStamp, { unclear: true });
+
+/** `454`: the same unclear chain reader for an other session's chat (its messages read mid-turn). */
+export function unclearChainReader(): typeof readWorkerChain {
+  return readWorkerChain;
+}
 
 /**
  * After each refresh: the working managers whose newest absorbed message changed get a `managers:activity` push, so
@@ -278,7 +288,7 @@ export function unwatchManagerWorkers(key: unknown): void {
 }
 
 /**
- * `442` `managers:workerConversation`: one ongoing worker's conversation, read fresh and read only (core decides the
+ * `442` `managers:workerConversation`: one ongoing worker's conversation, read fresh (core decides the
  * worker from the key and name against the recorded state). Only the open tab calls this.
  */
 export function workerConversation(key: unknown, worker: unknown): Promise<WorkerConversationResult> {

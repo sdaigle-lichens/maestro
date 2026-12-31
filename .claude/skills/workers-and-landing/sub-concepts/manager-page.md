@@ -75,7 +75,7 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
 
 ## Worker tabs (`442`)
 
-One read-only tab per unfinished worker. Tab display, update delays and labels: `managers-rail`, "Worker tabs".
+One tab per unfinished worker, with a reply box (`454`: `session-reply.ts` through the shared `checked-send.ts`; rules in `managers-rail`, "Replies to workers and other sessions"). No pick, menu or approval reaches a worker. Tab display, update delays and labels: `managers-rail`, "Worker tabs".
 
 - A manager key plus a worker name resolves to a `WorkerTarget`, never a `ManagerTarget`: no reply, pick, menu or
   approval function may take one.
