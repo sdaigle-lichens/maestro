@@ -14,7 +14,8 @@ const SKILL_DIR = path.join(REPO, "plugins/maestro/skills/maestro-manager");
 const SKILL = path.join(SKILL_DIR, "SKILL.md");
 const SMALL = path.join(SKILL_DIR, "references/small-fixes.md");
 const POST_MORTEM = path.join(SKILL_DIR, "references/post-mortem-review.md");
-const CONTAINER = path.join(SKILL_DIR, "references/containerized-worker.md");
+// 452: the question section, with its implementation ban, moved to worker-question.md.
+const QUESTION_REF = path.join(SKILL_DIR, "references/worker-question.md");
 // 412: the procedures left the core; each section is read from the reference that now holds it.
 const REPORTS = path.join(SKILL_DIR, "references/reports.md");
 const MERGING = path.join(SKILL_DIR, "references/merging.md");
@@ -37,7 +38,7 @@ const skillRaw = fs.readFileSync(SKILL, "utf8");
 const skill = norm(skillRaw);
 const small = norm(fs.readFileSync(SMALL, "utf8"));
 const postMortem = norm(fs.readFileSync(POST_MORTEM, "utf8"));
-const container = norm(fs.readFileSync(CONTAINER, "utf8"));
+const container = norm(fs.readFileSync(QUESTION_REF, "utf8"));
 const smallSection = section(skillRaw, "## Small fixes");
 const reportsRaw = fs.readFileSync(REPORTS, "utf8");
 const reports = norm(reportsRaw);
@@ -228,7 +229,7 @@ describe("maestro-manager: small fixes (397) - the bans that stand", () => {
     expect(notDo).toMatch(/Edit a worker's branch or review its diff\./);
   });
 
-  it("the worker's implementation stays the worker's, in the containerized reference", () => {
+  it("the worker's implementation stays the worker's, in the worker-question reference", () => {
     expect(container).toMatch(/you never write the worker's implementation yourself/);
   });
 

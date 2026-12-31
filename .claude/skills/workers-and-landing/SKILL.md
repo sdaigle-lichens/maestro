@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.65"
-  last-update: 934603478b11b10b7712b6a846de336ba53eda5b
+  version: "3.66"
+  last-update: eb3115c676cb764037ff5f7a45ca29de98dd0130
   cleaned-size: 15982
   cleaned-sub-size: 48342
 ---
@@ -141,15 +141,17 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **Shared state is listed in round one (`388`).** A change that creates, reads or removes state shared between
   worktrees (a stash, a ref, a lock, a shared file) lists each way it can already exist, be missing or belong to
   another task, and what the code does in each.
-- **A Docker worker's done report is sent once (`428`)**: when an end skill commits, after the commit and naming it,
-  never on uncommitted work. A refused or impossible commit sends a blocked report instead. Text:
-  `DOCKER_REPORT_ONCE` (`runtime report`).
+- **A worker's done report is sent once (`428`, host too since `452`)**: when an end skill commits, after the commit and
+  naming it, never on uncommitted work. A refused or impossible commit sends a blocked report instead. Text:
+  `REPORT_ONCE` (`runtime report`, both runtimes).
 - **Docker-only manager and landing text is read per worker (`374`).** Its home is the plugin's `references/`
   files (the manager's `containerized-worker.md`; `land-the-task`'s `containerized-worker.md` and
   `host-merge-turn.md`), chosen by each worker's recorded runtime (`show` and `reports` print
   `worker runtime: docker|host|not recorded`), never the live `worker_runtime`. A move keeps every rule; a
   reference a runtime reads alone must stand on its own. The orchestrator's own Step 8 merge text is printed by
   `runtime merge` (`runtime-instructions.ts`, `DOCKER_MERGE`, `HOST_MERGE`, `MERGE_STEPS`), not read from these files.
+  `DOCKER_MERGE` (`452`) is the one Docker merge procedure: the worker's merge turn, then a `Merge request:` the
+  manager lands with the `docker-merge` step `merge-plan` prints; a Docker task outside an epic is linked to one first.
 
 ## Task scopes (`235`)
 

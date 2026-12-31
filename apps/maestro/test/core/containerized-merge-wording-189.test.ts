@@ -70,8 +70,10 @@ describe("the orchestrator template's containerized-worker wording (189)", () =>
       "**Containerized worker (`MAESTRO_WORKER_RUNTIME` is `docker`): the merge runs on the host.**"
     );
     expect(steps).toContain("`merge` and `switch-back` refuse here");
-    expect(steps).toContain("the epic manager or the user runs it on the host");
-    expect(steps).toContain("Outside an epic, give the user the command.");
+    // 452: one procedure: the merge turn first, then a Merge request the manager's docker-merge step runs.
+    expect(steps).toContain("do your merge turn first");
+    expect(steps).toContain("The manager runs the docker-merge step that `merge-plan` prints");
+    expect(steps).toContain("A task outside an epic: link it to an epic first, as the refusal prints");
   });
 });
 
@@ -84,9 +86,10 @@ describe("the manager skill names who merges a containerized worker's task (189)
     const section = text.slice(at, text.indexOf("\n## ", at + 5));
     expect(section).toContain("A containerized worker never merges");
     expect(section).toContain("view of the main checkout's git state can be stale");
-    expect(section).toContain("**on the host**, by you or the user:");
-    // 289: the host merge goes through the printed `excluded merge` line, never the project's own script copy.
-    expect(section).toContain("run the `excluded merge` command the report names (it only prints)");
+    // 452: one procedure on both sides: the worker's merge turn, then the docker-merge step merge-plan prints.
+    expect(section).toContain("**on the host**, by you: the `docker-merge` step `merge-plan` prints");
+    expect(section.replace(/\s+/g, " ")).toContain("in an epic the worker does its merge turn first");
+    expect(section).not.toContain("excluded merge");
   });
 
   it("the manager's pointer to that section from its approval rules is present", () => {
@@ -126,7 +129,9 @@ describe("the containerized refresh instruction is written in full only in land-
     expect(para).toContain("never plain `pnpm refresh:runtime`");
     expect(para).toContain("Wait for the reply that it ran");
     expect(para).toContain("re-run the parity test and the affected tests (not the full verification)");
-    expect(para).toContain("before the commit request");
+    // 452: the refresh comes before the review, and the text names who to ask in each case.
+    expect(para).toContain("before the review");
+    expect(para).toContain("with no epic or no reachable manager, ask the user");
   });
 
   it("the full paragraph is written once in the shipped plugin: no other file repeats it", () => {
@@ -154,7 +159,7 @@ describe("the manager describes one combined refresh request for workers waiting
   it("asks the user once, one '!' line joined with && in merge-plan order, never naming the main checkout", () => {
     const text = fs.readFileSync(MANAGER_MERGING, "utf8").replace(/\s+/g, " ");
     expect(text).toContain(
-      "Several workers' refresh requests (pre-commit or merge-turn) waiting at once: ask the user once"
+      "Several workers' refresh requests (pre-review or merge-turn) waiting at once: ask the user once"
     );
     expect(text).toContain(
       "one `!` line joining each worktree's own `pnpm --dir <worktree> refresh:runtime` with `&&` in merge-plan order, never naming the main checkout."

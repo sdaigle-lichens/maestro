@@ -12,8 +12,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(here, "../../../..");
 const SKILL = path.join(REPO, "plugins/maestro/skills/maestro-manager/SKILL.md");
 const TEMPLATE = path.join(REPO, "plugins/maestro/templates/maestro/SKILL.md");
-// 374: a covered Docker worker's question handling moved to the containerized-worker reference.
-const CONTAINER = path.join(REPO, "plugins/maestro/skills/maestro-manager/references/containerized-worker.md");
+// 374: a covered Docker worker's question handling moved to the containerized-worker reference; 452: then to its own.
+const QUESTION_REF = path.join(REPO, "plugins/maestro/skills/maestro-manager/references/worker-question.md");
 // 412: the loop and the blocked-report section moved to the reports reference.
 const REPORTS = path.join(REPO, "plugins/maestro/skills/maestro-manager/references/reports.md");
 const PLUGIN_JSON = path.join(REPO, "plugins/maestro/.claude-plugin/plugin.json");
@@ -35,14 +35,14 @@ const template = norm(withStops(fs.readFileSync(TEMPLATE, "utf8"))); // 373: the
 const reports = fs.readFileSync(REPORTS, "utf8");
 const blocked = section(reports, "## A worker's blocked report");
 const loop = section(reports, "## The loop");
-const question = section(fs.readFileSync(CONTAINER, "utf8"), "## A worker's question (`question`, `qNNN`)");
+const question = section(fs.readFileSync(QUESTION_REF, "utf8"), "# A worker's question (`question`, `qNNN`)");
 
 describe("manager skill: a worker's blocked report (304)", () => {
   it("has the section, which the core's event table names apart from the question's file", () => {
     expect(blocked).not.toBe("");
-    // 412: the blocked report is a report (reports.md); a question is the containerized reference's.
+    // 412: the blocked report is a report (reports.md); a question is worker-question.md's (452).
     expect(skill).toMatch(/\| A report \(done, blocked, `switch-back`\); settled decisions \| reports\.md \|/);
-    expect(skill).toMatch(/\| A worker's question \(`qNNN`\) \| containerized-worker\.md \|/);
+    expect(skill).toMatch(/\| A worker's question \(`qNNN`\) \| worker-question\.md \|/);
     expect(question).not.toBe("");
   });
 

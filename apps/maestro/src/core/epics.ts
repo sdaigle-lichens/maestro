@@ -2866,7 +2866,7 @@ function isDockerWorkerTask(state: EpicState, task: string): boolean {
 
 /** `374`: the line `show` and `reports` print under a task or entry of a worker recorded `docker`. */
 const DOCKER_RUNTIME_LINE =
-  "worker runtime: docker (recorded at launch): read the manager skill's references/containerized-worker.md before you reply, merge, resume, clean up or answer its question";
+  "worker runtime: docker (recorded at launch): read the manager skill's references/containerized-worker.md before you reply, merge, resume or clean up, and references/worker-question.md before you answer its question";
 
 /** What `inboxPointer` and the watcher key an entry by: stable across polls, distinct per entry. */
 function announceKey(e: EpicInboxEntry): string {

@@ -201,7 +201,8 @@ describe("merge conflict on a generated lib names the resolution (082)", () => {
     });
 
     expect(run.status).toBe(1);
-    expect(run.stdout).toContain("run `pnpm refresh:runtime`");
+    // 452: the resolution names the exact command for that worktree, and who to ask when it cannot run.
+    expect(run.stdout).toMatch(/run `pnpm --dir \S+ refresh:runtime` for that worktree/);
     expect(run.stdout).not.toContain("cp plugins/maestro/scripts/lib/");
   });
 

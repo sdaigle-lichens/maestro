@@ -38,7 +38,8 @@ scripted. Run `git -C <WT> status`, give the user the exact command to run with 
 it when it knows it) and wait.
 
 **Asking for an approval** (the commits of steps 2 and 5, the merge of step 9). No epic: ask the user
-in this session. In an epic, first run the approval check: on the host, the text
+in this session. In an epic (`manager_approval` outside the merge turn: request at once, the same
+reference), first run the approval check: on the host, the text
 `<STATUS> excluded approval-check` prints (the pinned copy the sandbox exclusion matches),
 alone in its call with no prefix; a printed `! ` line is the
 user's to run. In a containerized worker, `node .claude/scripts/maestro-epic.cjs approval-check`.
@@ -57,9 +58,8 @@ Append:
 | `NOT APPROVED (rejected)` | Stop; the recorded reason is a requested change |
 | Any other `NOT APPROVED` | Do what it says; with `approvals_in_manager`: [references/approval-request.md](references/approval-request.md) |
 
-Asking here, after the check, in user style with no background story: start with `Commit` or `Merge` (`Commit with this message?`,
-`Merge <BRANCH> into <DEFAULT>?`), options `Yes` and `No`. The gate, and wording a data question: the
-same reference.
+Asking here, after the check, in user style with no background story: start with `Commit` or `Merge`,
+options `Yes` and `No`. Examples, the gate, and wording a data question: the same reference.
 
 **The blocked-git line.** When the sandbox blocks git (a task in a separate worktree), write no
 script: give the user one `!` line chaining the steps:

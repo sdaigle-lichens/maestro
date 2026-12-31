@@ -177,7 +177,11 @@ seeded a config with no `gates` field, which read as "both gates off", and no te
 
 - **This repo's `.claude/scripts/` mirrors are a second place to go stale.** `pnpm refresh:runtime` does
   the whole refresh, in order: libs, mirrors, the orchestrator's STEPS, the settings merge, the hook strip
-  (`353`), HANDOFFS. It is idempotent. A sandboxed agent hands the user exactly `! pnpm refresh:runtime`.
+  (`353`), HANDOFFS. It is idempotent. Run it for your own worktree, `pnpm --dir <worktree> refresh:runtime`,
+  before the review, and again only if a later fix changes plugin files or the merge turn conflicts in
+  generated plugin files. A session that cannot run it asks for exactly that line, run on the host with `!`:
+  a worker whose questions go to its manager files it as a `question` to the manager; any other worker in
+  an epic with a manager reports it to the manager first; with no epic or no reachable manager, the user.
   `maestro-render-orchestrator.cjs` alone does NOT refresh STEPS.
 - It passes `--checkout-seeds` (`171`): `.claude/handoffs/` and `.claude/reports/` sync from this
   checkout's bundled seeds, never from the machine-wide `~/.claude/*.sqlite` stores that every checkout

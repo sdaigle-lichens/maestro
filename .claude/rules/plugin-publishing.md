@@ -17,8 +17,12 @@ paths:
 - `plugins/maestro/scripts/lib/*.cjs` (except `maestro-tasks.cjs`) are **generated** from
   `apps/maestro/src/core/plugin-entries/*.ts` and what they import. Edit the TypeScript, then run
   `just plugin-libs`, or the hooks silently run stale code.
-- After a plugin change, run `pnpm refresh:runtime` (libs, `.claude/scripts/` mirrors, orchestrator,
-  settings); a sandboxed agent hands the user exactly `! pnpm refresh:runtime`. Then run
+- After a plugin change is complete, before the review, run `pnpm --dir <worktree> refresh:runtime` for your
+  own worktree (libs, `.claude/scripts/` mirrors, orchestrator, settings), and again only if a later fix
+  changes plugin files or the merge turn conflicts in generated plugin files. A session that cannot run it
+  asks for exactly that line, run on the host with `!`. Who to ask: a worker whose questions go to its manager files it as a `question` to the manager;
+  any other worker in an epic with a manager reports it to the manager first;
+  with no epic or no reachable manager, ask the user. Then run
   `pnpm --filter maestro exec vitest run test/core/parity.test.ts`. Never hand-merge bundle text. Details:
   the `plugin-libs-parity` skill.
 - A `.js` hook script in `plugins/maestro/scripts/` is copied into projects as `.cjs`: never `require()` one

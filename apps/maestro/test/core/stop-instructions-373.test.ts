@@ -187,6 +187,15 @@ describe("373: the manager-review stop", () => {
     expect(out).toContain("**Containerized worker:** it only confirms the host's record");
   });
 
+  it("452: the containerized review follows the approval stop, which reaches the manager session when the launch recorded approvals_in_manager or manager_approval", () => {
+    const out = renderStop("manager-review", docker(), null);
+    expect(out).toContain("follow the approval stop (`node .claude/scripts/maestro-task-status.cjs stop approval`)");
+    expect(out).toContain(
+      "which sends it to the manager session when `approvals_in_manager` or `manager_approval` was recorded at your launch"
+    );
+    expect(out).not.toContain("still asks the user in this pane");
+  });
+
   it("host: the SendMessage line of the review request, and no containerized text", () => {
     const out = renderStop("manager-review", host(), null);
     expect(out).toContain("send the manager the ONE `SendMessage` line it prints");

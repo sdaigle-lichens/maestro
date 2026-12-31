@@ -2369,7 +2369,8 @@ const SANDBOX_DENIAL =
 // (.claude/scripts/lib/*.cjs) is never resolved by hand-merging the bundle text. Two tasks that both
 // rebuilt the same lib always collide there. The fix is mechanical: resolve the TypeScript source
 // conflicts first, then `pnpm refresh:runtime` rebuilds the plugin libs and copies each over its mirror.
-function generatedLibResolution(conflicts) {
+// `452`: the command names the task's own worktree, and who is asked has the same three cases as every refresh text.
+function generatedLibResolution(conflicts, worktree) {
   const generated = conflicts.every((f) => {
     const m = /^(plugins\/maestro|\.claude)\/scripts\/lib\/([^/]+\.cjs)$/.exec(f);
     return m && m[2] !== "maestro-tasks.cjs";
@@ -2379,7 +2380,7 @@ function generatedLibResolution(conflicts) {
   return (
     "Every conflicting file is a generated plugin lib or its tracked mirror, so do NOT edit the bundle text. Resolve like this in the worktree:\n" +
     "  1. resolve any conflict in apps/maestro/src/core/** first (none listed here means the sources merged cleanly);\n" +
-    "  2. run `pnpm refresh:runtime` (rebuilds the libs and copies each over its .claude/scripts/lib/ mirror; a sandboxed agent hands the user `! pnpm refresh:runtime`);\n" +
+    `  2. run \`pnpm --dir ${worktree || "<worktree>"} refresh:runtime\` for that worktree (rebuilds the libs and copies each over its .claude/scripts/lib/ mirror). A session that cannot run it (a sandboxed or containerized one) asks for exactly that command, run on the host with \`!\`: a worker whose questions go to its manager files it as a question to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user;\n` +
     "  3. `git add` those files, run `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, commit, then ask for the merge again.\n"
   );
 }
@@ -2816,7 +2817,7 @@ function mergeWorktreeTask(arg) {
                 ? `To resolve: in ${wtPath} run \`git merge ${base.out}\`, fix those files, commit, then ask for the merge again.`
                 : `To resolve: switch to ${branch}, run \`git rebase ${base.out}\` (or \`git merge ${base.out}\`), fix those files, commit, switch back, then ask for the merge again.`) +
               ` Do NOT resolve them for the user without asking.\n` +
-              (generatedLibResolution(conflicts) || "")) +
+              (generatedLibResolution(conflicts, wtPath) || "")) +
           stuck +
           left +
           leftover

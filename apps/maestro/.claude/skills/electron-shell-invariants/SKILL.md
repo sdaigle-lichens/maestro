@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.30"
-  last-update: 934603478b11b10b7712b6a846de336ba53eda5b
+  version: "2.31"
+  last-update: eb3115c676cb764037ff5f7a45ca29de98dd0130
 ---
 
 # Electron shell invariants
@@ -158,6 +158,16 @@ derived state by `projectRoot` so the re-run can't clobber an edit.
 Decide per piece of state which side it is on; routing it through a retargeted/reset channel by habit
 kills it on every switch.
 
+## Desktop notifications outlive the window (`448`)
+
+Main owns them (`src/main/notifications.ts`), fed by the managers snapshot: `registerIpc` subscribes,
+`disposeIpc` unsubscribes. What to show is `managers-rail`'s; the shell rules are:
+
+- **A click can arrive with no window open.** `index.ts` calls `setWindowFactory(createWindow)` before
+  `registerIpc()`, so the click opens one. That window's renderer has no listener yet, so it takes the
+  manager key once with `notifications:takePendingOpen`; a loaded window gets `notifications:openManager`.
+- **Keep a reference to each shown `Notification` until it closes**, or garbage collection loses its click.
+
 ## Dropped files: `webUtils.getPathForFile`
 
 `File.path` is gone since Electron 32. The preload's `shell.pathForFile(file)` wraps `webUtils.getPathForFile` and returns
@@ -228,6 +238,7 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
 | `apps/maestro/electron.vite.config.ts` | `externalizeDepsPlugin`, the hand-derived `EXTERNAL` list, `base: "./"`, `ELECTRON_EXEC_PATH`. |
 | `apps/maestro/scripts/branded-electron.ts` | `brandedElectron`: the renamed Electron.app copy macOS runs in `dev` and `start`. |
 | `apps/maestro/src/main/project-store.ts` | `getState()`, `currentRoot()`, the read-once pruning rule. |
+| `apps/maestro/src/main/notifications.ts` | Desktop notifications: showing them, holding their references, the click. |
 | `apps/maestro/src/renderer/src/utils/call-main.ts` | `callMain()` — the one place a fallible IPC call is supposed to go through. |
 | `apps/maestro/src/renderer/src/utils/session-context.tsx` | Single-owner subscribers each retargeted on project switch — a `log-view`/`claude-session-bridge` concern, cited here as an instance of the keying pattern. (`.../managers-context.tsx` is the opposite case: state that deliberately survives a switch.) |
 | `apps/maestro/src/core/config-watch.ts`, `.../renderer/src/utils/config-watch-context.tsx` | Main-owned `maestro.json` poller and the provider that invalidates the router on `configChanged`. |
@@ -245,7 +256,7 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
   tail-retargeting instance of the same pattern, for a poll-based live view
   instead of a loader.
 - [`managers-rail`](../managers-rail/SKILL.md) — the cross-project counter-instance: main-owned herdr
-  events, poll and push that a project switch does not reset.
+  events, poll and push that a project switch does not reset; also which notifications are shown.
 - [`docs-view`](../docs-view/SKILL.md) — the two markdown readers, and what the hash-history
   corollary above costs a route that wants to address a heading.
 - [`test-maestro`](../test-maestro/SKILL.md) — how to verify a packaged-build-only claim (code

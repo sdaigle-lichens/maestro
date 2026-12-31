@@ -47,35 +47,43 @@ the task and the commit; read **Merging its task** in
    Still the user's `!` lines: a host worker's merge, and `pnpm --dir <worktree> refresh:runtime` for a
    worker's worktree.
 
-   Several workers' refresh requests (pre-commit or merge-turn) waiting at once: ask the user once, one
+   Several workers' refresh requests (pre-review or merge-turn) waiting at once: ask the user once, one
    `!` line joining each worktree's own `pnpm --dir <worktree> refresh:runtime` with `&&` in merge-plan
    order, never naming the main checkout. Hold no worker for its siblings; each still gets its own reply
    and re-runs its parity tests.
 
-   A worker is never asked to bump a version in its container: the epic's merge plan says who bumps, and for a containerized
-   worker that is whoever merges, on the host. `rebase` first checks it can write every file it would
+   **Version bumps.** When the project requires a version bump, each worker makes it in its own commit;
+   never bump a worker's version yourself. In its merge turn, after merging the handed commit, a worker
+   whose version is not higher than the handed commit's adds one version-only commit before `tested`
+   (on a conflict it sets the version in the resolution instead, with no extra commit). That commit is not
+   covered by the turn's approval: the worker runs its affected tests on the merge commit and files a new
+   `approval-request --stop commit` for it naming that run; judge it as any commit request. A version is
+   never picked from a container's view of the default branch. `rebase` first checks it can write every file it would
    rewrite; if not, it changes nothing and prints the user's `!` command. Any other rebase
    failure is aborted and the worktree put back.
-4. **Report back.** Send the worker the `VERIFY` line (a `VERIFY SKIPPED` one included), or the refusal
-   or conflict list, as printed (a file and a pointer line when long). A refusal or conflict is fixed in
+4. **Report back.** Only to a host worker: send it the `VERIFY` line (a `VERIFY SKIPPED` one included), or
+   the refusal or conflict list, as printed (a file and a pointer line when long). For a Docker worker send
+   nothing unless the command prints that its line was not delivered: `merge` and the merge turn type their
+   own `[manager message]` line, and a host-caused refusal is deliberately not sent. A refusal or conflict is fixed in
    the worker's worktree and needs a new approval for the new commit. A refusal whose cause is on the
    host or in the main checkout (your own uncommitted change, a staged file, a lock, an ignored folder)
    does not message the worker at all: `merge` names the paths; resolve it and run the merge again. Never resolve it yourself. Then continue with **A merge** below.
 
 ### The merge turn (Docker workers `288`, host workers `315`)
 
-The turn starts when you acknowledge a done report that leaves the full verification to the landing,
-or, for a host worker, when `merge-plan` says its branch conflicts with the default branch. One worker
+Acknowledging a done report that leaves the full verification to the landing makes the task eligible
+for the merge turn (you give it, below); for a host worker the turn comes when `merge-plan` says its branch conflicts with the default branch. One worker
 lands at a time. Give it the turn with `maestro-epic.cjs merge-turn <task> --base <sha>`, where `<sha>`
 is the host's current default-branch commit (it refuses while another task holds the turn; `--release`
 ends it); a Docker worker's turn is given with the pinned `approve --merge-turn` form instead (`410`, **Its merge turn** in [containerized-worker.md](containerized-worker.md)). Send the worker the printed `[manager message]` as it is (a Docker worker gets it through its
 pane, a host worker by `SendMessage`, with the detach and advance-branch steps in it). It gives the one
 order:
 
-1. The worker runs the approval check for its branch's current commit and requests the commit approval only when the check fails. A Docker worker's turn usually records it; otherwise, under manager_approval, you judge its request. A host worker's approvals are always the user's, so escalate them (`approval-escalate ... --reason user-approval`) and never approve them yourself.
-2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`, covered by the same commit approval: ask for no new one. A host worker first detaches HEAD at its branch's tip (`git -C <its worktree> switch --detach`), merges there, then moves its branch to the merge commit with its advance-branch command (`218`), alone in its call. A conflict in generated plugin libs or their mirrors is resolved by the user's `!` line `pnpm --dir <its worktree> refresh:runtime`.
+1. The worker runs the approval check for its branch's current commit and requests the commit approval only when the check fails. A Docker worker's turn usually records it; otherwise, under manager_approval, you judge its request. A host worker's approvals are always the user's, so escalate them (run the line `node .claude/scripts/maestro-task-status.cjs excluded approval-escalate` prints, with `--task <task> --stop commit --commit <sha> --reason user-approval` appended, alone in its call) and never approve them yourself.
+2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`, covered by the same commit approval: ask for no new one. A host worker first detaches HEAD at its branch's tip (`git -C <its worktree> switch --detach`), merges there, adds any version-only commit on that detached HEAD (below), then moves its branch to the last commit with its advance-branch command (`218`), alone in its call: once HEAD is back on its branch, its sandbox cannot commit there. A conflict in generated plugin libs or their mirrors is resolved by the user's `!` line `pnpm --dir <its worktree> refresh:runtime`.
+   If the project requires a version bump and its version is not higher than the handed commit's, it adds one version-only commit after the merge, a host worker before advance-branch (**Version bumps**, step 3 above). That commit needs a new commit approval for the merge commit; judge or escalate it as in step 1.
 3. It runs `maestro-task-status.cjs tested <task> --base <sha>`.
-4. Only once that run is green, it asks for the merge approval for the new commit (`--suite green`) and sends its `Merge request:`. The merge approval stays single, and the new commit needs no commit approval of its own.
+4. Only once that run is green, it asks for the merge approval for the new commit (`--suite green`) and sends its `Merge request:`. The merge approval stays single, and the merge commit needs no commit approval of its own; only a version-only commit does (step 2).
 
 The landing gate accepts only that one merge under a commit approval, and only while the task holds the
 turn, so give the turn before you expect the merge. Never commit a small fix of your own while a worker

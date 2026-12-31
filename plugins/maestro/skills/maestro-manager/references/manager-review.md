@@ -9,7 +9,7 @@ ticket's redirect count. You review **direction only**: is the ticket heading wh
 it? You manage; you **never read code or diffs and never write or correct the implementation**. The one
 exception is a small fix outside the worker's own change (**Small fixes**); it never decides the verdict. The
 design and confidence decisions a worker sends as a question are yours, from its written proposal
-(**A worker's question**, containerized-worker.md); a review is not where you make them. Correctness, style, tests, lint and
+(**A worker's question**, worker-question.md); a review is not where you make them. Correctness, style, tests, lint and
 commits are the test and reviewer steps' job and acceptance is the user's.
 
 **Direction lives in the ticket.** A ticket written in line with the epic should already hint at the
@@ -56,7 +56,7 @@ direction added to the task file.
    `SendMessage` line: the printed verdict, then the note. **Never comment on
    code**: no fixes, style or correctness remarks, and no `for @reviewer:` notes.
 4. **Worker questions.** In a brief, answer direction questions from the ticket and the epic. A
-   choice among design options goes through **A worker's question** (containerized-worker.md) (decided from the written
+   choice among design options goes through **A worker's question** (worker-question.md) (decided from the written
    proposal, the user-only list always winning); whether code is correct goes to the reviewer. You
    never read code to answer either.
 

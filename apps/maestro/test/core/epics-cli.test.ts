@@ -1568,7 +1568,7 @@ describe("containerized notes and reports reach the watcher (176)", () => {
 // (the active one, else the latest), never the live maestro.json worker_runtime, so a manager with a
 // Docker and a host worker sees each one's reference from the same epic.
 const DOCKER_LINE =
-  "worker runtime: docker (recorded at launch): read the manager skill's references/containerized-worker.md before you reply, merge, resume, clean up or answer its question";
+  "worker runtime: docker (recorded at launch): read the manager skill's references/containerized-worker.md before you reply, merge, resume or clean up, and references/worker-question.md before you answer its question";
 const HOST_LINE = "worker runtime: host (recorded at launch)";
 const UNRECORDED_LINE = "worker runtime: not recorded (launched before 181): ask the user which runtime it ran in";
 

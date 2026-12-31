@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.109"
-  last-update: 934603478b11b10b7712b6a846de336ba53eda5b
+  version: "3.110"
+  last-update: eb3115c676cb764037ff5f7a45ca29de98dd0130
   cleaned-size: 14224
   cleaned-sub-size: 38319
 ---
@@ -176,13 +176,15 @@ reviewed allow-list edit.
 This repo is a Maestro project too, so its `.claude/scripts/**` are **tracked copies** of the plugin
 files. `build:plugin-libs` does not write them, so a rebuild leaves them stale.
 
-1. **`pnpm refresh:runtime`** (`scripts/refresh-runtime.mjs`): idempotent. It rebuilds the libs, runs
+1. **`pnpm --dir <worktree> refresh:runtime`** (`scripts/refresh-runtime.mjs`), for your own worktree, once the plugin
+   change is complete and before the review (again only if a later fix changes plugin files or the merge turn
+   conflicts in generated plugin files): idempotent. It rebuilds the libs, runs
    `maestro-install.js .` (every `runtimeAssets()` mirror, the STEPS/PRINCIPLES regions of
    `.claude/skills/maestro/SKILL.md`, the `.claude/settings.json` hooks, and `.claude/handoffs/` and
    `.claude/reports/` with `--checkout-seeds`: from this checkout's seeds, never the shared `~/.claude`
-   stores), then re-renders HANDOFFS. A sandboxed agent cannot write those paths: hand the user exactly
-   `! pnpm refresh:runtime`, not `cp` lines. In a sandboxed session the rebuild itself can fail with
-   `operation not permitted` on `plugins/maestro/scripts/lib/`; that same `! pnpm refresh:runtime` covers it.
+   stores), then re-renders HANDOFFS. A sandboxed agent cannot write those paths: ask for exactly
+   `! pnpm --dir <worktree> refresh:runtime`, not `cp` lines. Who to ask: a worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. In a sandboxed session the rebuild itself can
+   fail with `operation not permitted` on `plugins/maestro/scripts/lib/`; that same line covers it.
 2. `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, before handing off. It covers every
    `.claude/scripts/` asset (hook scripts with their `.js` → `.cjs` rename included) and the STEPS region.
 
