@@ -3778,7 +3778,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "ce1d68fe56d61f5c3423033afa36c72a82f3519d",
+      "at": "2026-12-31T18:39:12.256Z"
+    }
   },
   "460-fixes-to-a-project-s-workflow-setup-go-to-the-narrowest-place-that-works-chosen-without-the-user-s-guidance.md": {
     "status": "ready",
