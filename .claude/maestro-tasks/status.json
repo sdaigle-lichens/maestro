@@ -3711,11 +3711,12 @@
     }
   },
   "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "447-a-sandboxed-manager-removes-a-merged-host-worker-s-worktree-and-branch-itself-with-the-exempt-finish-worker.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md": {
     "status": "blocked",

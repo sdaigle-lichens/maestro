@@ -206,6 +206,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-30T23:15:48.225Z"
+    },
+    {
+      "name": "manager-sidebar-452",
+      "task": ".claude/maestro-tasks/452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "pane": "w1:p2Q",
+      "added_at": "2026-12-31T00:17:21.916Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "manager-sidebar-454",
+      "task": ".claude/maestro-tasks/454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+      "pane": "w1:p2R",
+      "added_at": "2026-12-31T01:11:30.304Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2064,6 +2084,121 @@
       "file": "inbox/r079-451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
       "at": "2026-12-30T23:57:28.952Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m022",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.review.md",
+      "at": "2026-12-31T00:32:42.239Z",
+      "from": "manager-sidebar-452"
+    },
+    {
+      "kind": "verdict",
+      "id": "m022",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-31T00:33:03.554Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Answer to your question: the user runs the refresh on the host, once, now, before your cold review. I am asking them for it. Go on to the cold review only after my [manager message] says it is done, then rerun the three parity and worktree-merge tests. Ask for a second refresh only if a later fix changes plugin files or the merge turn conflicts in generated plugin files."
+    },
+    {
+      "kind": "question",
+      "id": "q009",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "file": "inbox/q009-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "source": ".claude/maestro-tasks/notes/452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.question.md",
+      "at": "2026-12-31T01:16:50.470Z",
+      "from": "manager-sidebar-452"
+    },
+    {
+      "kind": "answer",
+      "id": "q009",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "text": "The user ran the second refresh:runtime for your worktree on the host. Checked: the 31 mirrored scripts in .claude/scripts match the plugin copies. Rerun parity.test.ts; if 066 and 087 pass, go on to the reviewer step. If either still fails, file a question with its output. If a later fix changes plugin files again, finish all fixes first, then ask for one refresh.",
+      "at": "2026-12-31T01:23:41.730Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r080",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "file": "inbox/r080-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:29:55.760Z",
+      "from": "manager-sidebar-452"
+    },
+    {
+      "kind": "ack",
+      "id": "r080",
+      "file": "inbox/r080-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:32:19.636Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r081",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "file": "inbox/r081-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:32:49.183Z",
+      "from": "manager-sidebar-452"
+    },
+    {
+      "kind": "ack",
+      "id": "r081",
+      "file": "inbox/r081-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:33:01.815Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m023",
+      "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.review.md",
+      "at": "2026-12-31T01:33:57.463Z",
+      "from": "manager-sidebar-454"
+    },
+    {
+      "kind": "verdict",
+      "id": "m023",
+      "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-31T01:34:43.503Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Facts from the host, herdr 0.9.5: process-info gives result.process_info.foreground_processes[], each with name, argv0, argv[], cmdline; a worker pane lists docker first, then node (launcher). docker argv has \"--name\",\"maestro-worker-<worker>\". Resume uses the same containerNameFor. pane run takes text starting with a dash with no \"--\" (\"-x\", even \"--help\"); whether an added \"--\" is typed literally is unknown, so avoid it. Keep the Docker hand check, with one dash text."
+    },
+    {
+      "kind": "report",
+      "id": "r082",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "file": "inbox/r082-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:35:51.373Z",
+      "from": "manager-sidebar-452"
+    },
+    {
+      "kind": "report",
+      "id": "r083",
+      "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "file": "inbox/r083-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:35:57.699Z",
+      "from": "manager-sidebar-452"
+    },
+    {
+      "kind": "ack",
+      "id": "r082",
+      "file": "inbox/r082-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:36:06.742Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "ack",
+      "id": "r083",
+      "file": "inbox/r083-452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+      "at": "2026-12-31T01:41:00.124Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {
@@ -2080,9 +2215,9 @@
     }
   },
   "merge_turn": {
-    "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
-    "base": "a3635e4491ba7ebda38d9c01e301224f3512904a",
-    "at": "2026-12-30T23:16:00.474Z"
+    "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+    "base": "0dd784a2c385f558e68fafbc167e09ab1eb37ec7",
+    "at": "2026-12-31T01:33:01.981Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -2198,6 +2333,12 @@
       "base": "a3635e4491ba7ebda38d9c01e301224f3512904a",
       "result": "green",
       "at": "2026-12-30T23:56:27.287Z"
+    },
+    "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md": {
+      "commit": "d6116ce1d75a8a1ec3b7ebc22185ecfa86a2914d",
+      "base": "0dd784a2c385f558e68fafbc167e09ab1eb37ec7",
+      "result": "green",
+      "at": "2026-12-31T01:35:41.464Z"
     }
   },
   "suite_attempts": {

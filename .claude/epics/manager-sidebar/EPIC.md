@@ -83,6 +83,7 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | 16 | 451 safe writes of the session file (guarded: cold review) | main | 448, 449: generated libs, plugin.json only. 447 (no epic): epics.ts only if its lock moves, generated libs. 452: maestro-task-status.cjs (different parts), maestro-architecture skill, generated files, version. Later one merges main and rebuilds. Skill edits: commit and merge stops go to the user |
 | 18 | 452 one instruction path for refresh, reviews, version bump, Docker merges (guarded: cold review) | main | Blocked by 447 (no epic). 451: see its row. 448, 449, 450: workers-and-landing skill, generated files, version; parallel OK, later one merges main. Edits the manager skill: stops go to the user |
 | 19 | 453 finished-reply labels, no wasted steps (guarded: cold review) | main | Blocked by 451 and 452. Edits agents, skills, maestro.json: stops go to the user |
+| 18 | 454 replies to other sessions and worker tabs (guarded: cold review) | main | 452: workers-and-landing skill; 453: none listed. Parallel OK, the later one merges main. No plugin bump expected. Skill edits: commit and merge stops go to the user |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
@@ -213,8 +214,14 @@ Known limits: an unclear or unrecorded prompt block under a recorded footer give
 451 merged 2026-12-30 as 1aeda569 (local, not pushed; plugin 0.16.189), cleaned up. First full run red: 448's jsdom was missing in the container; fixed by an install typed in the worker's own tab (p041).
 Doubts from 451: the "session.json.lock is a symlink" fix is a guess, never reproduced; most new tests also pass on the old code. 453 amended by the user's other session (19f8f3dd).
 
-WORKER HOLD on every task (user, 2026-12-30: "don't start other tasks yet"): start no worker, 452 and 453 included, even when `ready` says
-[spawn] and `auto_spawn_workers` is on, until the user says so.
+452 started 2026-12-30 (worker manager-sidebar-452, pane w1:p2Q) after 447 merged as d8c76dc6; user: "you can start the next task(s)", so no
+worker hold is on. 453 starts after 452 is merged.
 448 hand checks confirmed by the user 2026-12-30: sound, tooltips. Its notification click is still owed.
 Small fix 1dc7269b (user request; local, not pushed): Chat / Log switch moved into the manager page header, "Open in herdr" removed there;
 a worker's tab keeps its own. Skill doc: ab4cf317. `managers.focus` has no renderer caller left. Layout not checked in the running app.
+
+452 review m022 on-track 2026-12-30; waits for the user's host install and refresh, then its cold review.
+454 planned 2026-12-30 (user: "2. Yes, and for worker tabs too"), plan-reviewed (F1 to F10, all settled): replies from the app to other
+sessions and worker tabs. Decided by the user: a Docker worker whose manager is closed stays read only, with the true reason (F7).
+Tested by the user 2026-12-30: `herdr agent prompt` is refused on a Docker worker (agent_not_ready: docker is the program in front). User: "1.": 454 updated
+to use `herdr pane run` for Docker workers with a container name check, committed, and its Docker worker started.

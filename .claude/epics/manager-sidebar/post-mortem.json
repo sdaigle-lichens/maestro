@@ -564,6 +564,48 @@
       "topic": "container-deps-after-merge",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p042",
+      "source": {
+        "kind": "worker",
+        "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+        "session": "manager-sidebar-452"
+      },
+      "at": "2026-12-31T01:29:33.008Z",
+      "description": "A rule repeated across many texts drifted: the host version-only commit was placed after advance-branch in mergeTurnSteps, then again in merging.md after that fix; cost two loop-backs (cold review FAIL, reviewer FAIL).",
+      "evidence": "cold review round 1 FAIL merge-turn-gate.ts:190; reviewer round 2 FAIL merging.md:83-84",
+      "topic": "rule-drift-across-texts",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p043",
+      "source": {
+        "kind": "worker",
+        "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+        "session": "manager-sidebar-452"
+      },
+      "at": "2026-12-31T01:29:33.152Z",
+      "description": "Backend round 1 ended with a free-text HANDOFF label, not an exact edge label; the hook routed it as a near miss to PARTIAL.",
+      "evidence": "handoff-issues --final: \"routed @test. 3 tests are broken ... -> PARTIAL\"",
+      "topic": "handoff-label",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p044",
+      "source": {
+        "kind": "worker",
+        "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+        "session": "manager-sidebar-452"
+      },
+      "at": "2026-12-31T01:29:33.287Z",
+      "description": "The cold reviewer could not run just affected-tests (hook refused it as not read-only) and ran targeted vitest files instead.",
+      "evidence": "cold review reply: \"just affected-tests was refused by the hook\"",
+      "topic": "reviewer-checks",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
