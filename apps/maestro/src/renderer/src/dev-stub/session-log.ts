@@ -60,6 +60,7 @@ const otherSession = {
   worktree: null,
   paneId: null,
   state: "live" as const,
+  color: "#2563eb",
 };
 
 export const sessionLog = {

@@ -18,7 +18,7 @@ import { recordInstalledPlugin } from "../helpers/protected-copy.js";
 afterAll(() => cleanupHomes());
 
 const read = (rel: string) => fs.readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
-const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
+const ROUTE = read("../../src/renderer/src/components/maestro-settings/remove-section.tsx");
 const PLUGIN = path.join(ROOT, "plugins/maestro");
 const INSTALL = path.join(PLUGIN, "scripts/maestro-install.js");
 const SCAN_FILES = ["maestro-secret-scan.mjs", "maestro-secret-scan.sh", "pre-commit"];

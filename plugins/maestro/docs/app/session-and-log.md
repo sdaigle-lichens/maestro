@@ -49,4 +49,4 @@ activity, so you can ask Claude to show or search it; the clean-up at app start 
 When one agent hands work to another, the payload it passes along shows up in the receiving
 agent's own **Input** panel, labelled "Delivered from @\<sender\>" — and the left list and card both
 show a small count when a step received one. If that payload is still waiting on an agent that
-hasn't run yet, it shows up instead as a backlog item on the project's Maestro page (see below).
+hasn't run yet, it stays queued until that agent next runs.

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
-const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
+const ROUTE = read("../../src/renderer/src/components/maestro-settings/workers-section.tsx");
 const MAIN = read("../../src/main/ipc.ts");
 const PRELOAD = read("../../src/preload/index.ts");
 const SHARED = read("../../src/shared/ipc.ts");
@@ -75,10 +75,9 @@ describe("the worker secrets card on /maestro (285)", () => {
     expect(CARD).toContain('role="alert"');
   });
 
-  it("mounts only when the runtime is installed and a project is viewed", () => {
-    expect(ROUTE).toContain(
-      "{status?.installed && viewedRoot && <WorkerSecretsCard key={viewedRoot} viewedRoot={viewedRoot} />}"
-    );
+  it("mounts only when the runtime is installed and a project is viewed, and resets with the project", () => {
+    expect(ROUTE).toContain("if (!status?.installed || !viewedRoot) return null;");
+    expect(ROUTE).toMatch(/<Fragment key=\{viewedRoot\}>[^]*<WorkerSecretsCard viewedRoot=[^]*<\/Fragment>/);
   });
 
   it("never shows a value from either file: the card's help text names only paths and variable names", () => {

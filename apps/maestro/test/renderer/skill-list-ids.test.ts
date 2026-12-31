@@ -72,10 +72,10 @@ describe("offered ids round-trip through the picker", () => {
 });
 
 describe("route wiring", () => {
-  // The five start/end lists in routes/maestro.tsx all read `available` and `known`; the route must not
+  // The five start/end lists in components/maestro-settings/skills-section.tsx all read `available` and `known`; the route must not
   // rebuild ids from `source` itself, which is how the doubled prefix and the bare-Maestro mismatch arose.
   const routeSource = fs.readFileSync(
-    fileURLToPath(new URL("../../src/renderer/src/routes/maestro.tsx", import.meta.url)),
+    fileURLToPath(new URL("../../src/renderer/src/components/maestro-settings/skills-section.tsx", import.meta.url)),
     "utf8"
   );
 

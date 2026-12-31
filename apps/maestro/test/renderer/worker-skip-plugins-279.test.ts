@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
-const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
+const ROUTE = read("../../src/renderer/src/components/maestro-settings/workers-section.tsx");
 const MAIN = read("../../src/main/ipc.ts");
 const PRELOAD = read("../../src/preload/index.ts");
 const SHARED = read("../../src/shared/ipc.ts");
@@ -75,9 +75,9 @@ describe("the skipped worker plugins card on /maestro (279)", () => {
   });
 
   it("mounts only when the runtime is installed and a project is viewed, right after the services card", () => {
-    expect(ROUTE).toContain(
-      "{status?.installed && viewedRoot && <WorkerSkipPluginsCard key={viewedRoot} viewedRoot={viewedRoot} />}"
-    );
+    expect(ROUTE).toContain("if (!status?.installed || !viewedRoot) return null;");
+    // Inside the wrapper whose key resets the cards with the project.
+    expect(ROUTE).toMatch(/<Fragment key=\{viewedRoot\}>[^]*<WorkerSkipPluginsCard viewedRoot=[^]*<\/Fragment>/);
     const services = ROUTE.indexOf("<WorkerServicesCard ");
     const skip = ROUTE.indexOf("<WorkerSkipPluginsCard ");
     expect(services).toBeGreaterThan(-1);

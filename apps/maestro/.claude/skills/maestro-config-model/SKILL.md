@@ -80,11 +80,11 @@ another did in between. Any further writer of an existing slice owes the same di
 ## A new setting's card on `/maestro`
 
 A card for a setting with its own slice uses the shared hook and frame, never its own load, dirty and
-save code (`313`). Copy `WorkerModelCard` (`src/renderer/src/routes/maestro.tsx`), the smallest one.
+save code (`313`). Copy `WorkerModelCard` (`src/renderer/src/components/maestro-settings/workers-section.tsx`), the smallest one. A new card goes in the section module of its sidebar section.
 
 - `useSettingsSlice` (`src/renderer/src/utils/settings-slice.tsx`) loads the slice on a project change (a stale reply is dropped), keeps `saved` and `draft`, reports `dirty`, and saves through the card's own set IPC, which the card still has to add. A refusal toasts `Could not save <what>: <main's message>`.
 - `SettingsCard` (`src/renderer/src/components/settings-card.tsx`) draws the bordered frame and uppercase title.
-- A card that does not fit uses only `SettingsCard`, or keeps its own code with a one-line comment saying why (`ChannelsCard`, `ForkedAgentsCard`, `RemovalCard`).
+- A card that does not fit uses only `SettingsCard`, or keeps its own code with a one-line comment saying why (`RemovalCard`).
 
 ## What is machine-owned, and what lives elsewhere
 
