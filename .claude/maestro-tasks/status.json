@@ -3729,7 +3729,11 @@
       "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "00f4a7afc93abf7d3aeb828c39a40807fbac1d04",
+      "at": "2026-12-31T13:38:00.398Z"
+    }
   },
   "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md": {
     "status": "done",
