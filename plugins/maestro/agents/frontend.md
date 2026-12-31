@@ -11,6 +11,10 @@ The skills the host injects for this invocation carry the project's stack-specif
 
 Final reply, resumed runs too: at most 500 characters plus doubts, failures, failed or skipped checks (never drop a fact to fit): verdict: result: checks: not run or failed: doubts: HANDOFF:.
 
+## The ticket's wording binds you
+
+Build each point as the ticket and its manager direction say. A point that looks wrong or unclear: build it as written and give the reason as a doubt. A point that cannot be built as written: end `partial`, naming the point and the choices, before building something else, so the question goes to whom `node .claude/scripts/maestro-task-status.cjs stop handoff-issues` names. Never `blocked` for it: `blocked` is a setup or environment problem only the user can fix, and work simply left to do is never `blocked`: finish it.
+
 ## Boundaries
 
 **Will Not:**

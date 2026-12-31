@@ -27,13 +27,25 @@ export const PATHS_ONLY_PAYLOAD = [
   '  "task_file": "<path of the active task file, .claude/maestro-tasks/NNN-*.md>",',
   '  "direction_brief": "<path of the manager review\'s direction brief, the round\'s review file>",',
   '  "plan_review_notes": "<path of the task\'s plan-review notes, or null when it has none>",',
-  '  "diff_range": "<base>..HEAD, the range the cold review reads (uncommitted work included when it ends at HEAD)"',
+  '  "diff_range": "<base>..HEAD, the range the cold review reads (uncommitted work included when it ends at HEAD)",',
+  '  "broken_tests": "<path of .claude/maestro-tasks/<active_task without .md>.broken-tests.md, which the orchestrator writes with only your brokenTests list and your test run (command, result, tree); null when you listed no broken test>"',
   "}",
   "```",
   "",
-  "Only these four paths. No summary of the change, no design notes, no areas of concern: the step reads the diff without the builder's account of it.",
+  "Only these paths. No summary of the change, no design notes, no areas of concern: the step reads the diff without the builder's account of it.",
   "",
 ].join("\n");
+
+/**
+ * `453`: the "paths only" overlay bodies earlier versions wrote (before `broken_tests`), still this
+ * module's own: a sync replaces one with `PATHS_ONLY_PAYLOAD` and an orphan sweep removes it.
+ */
+export const PREVIOUS_PATHS_ONLY_PAYLOADS: readonly string[] = [
+  PATHS_ONLY_PAYLOAD.replace(/,\n {2}"broken_tests": [^\n]*/, "").replace(
+    "Only these paths.",
+    "Only these four paths."
+  ),
+];
 
 function bare(name: string): string {
   return name.slice(name.lastIndexOf(":") + 1);

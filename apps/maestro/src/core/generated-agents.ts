@@ -27,6 +27,7 @@ import { NO_PAYLOAD_MARKER } from "./handoff-payload.js";
 import { handoffRoutes } from "./handoff-routes.js";
 import {
   PATHS_ONLY_PAYLOAD,
+  PREVIOUS_PATHS_ONLY_PAYLOADS,
   STEP_PAYLOADS,
   baseOfGenerated,
   generatedAgentName,
@@ -171,7 +172,11 @@ function overlayFor(payload: StepPayload): string | null {
 function isOwnOverlay(contents: string | null): boolean {
   if (contents === null) return false;
   const t = contents.trim();
-  return t === PATHS_ONLY_PAYLOAD.trim() || t === NO_PAYLOAD_MARKER;
+  return (
+    t === PATHS_ONLY_PAYLOAD.trim() ||
+    t === NO_PAYLOAD_MARKER ||
+    PREVIOUS_PATHS_ONLY_PAYLOADS.some((p) => t === p.trim())
+  );
 }
 
 function sameRecord(a: AgentForkRecord | undefined, b: AgentForkRecord): a is AgentForkRecord {

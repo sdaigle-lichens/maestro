@@ -28,7 +28,7 @@ The skills the host injects for this invocation carry the project's testing conv
 
 ### Tests the change breaks
 
-You own every test. Adapt each test the builder's `brokenTests` lists to the new behavior, and any other test the change breaks; a failure that looks like a code defect goes back to the builder, not into the test.
+You own every test. Adapt each test the builder's `brokenTests` lists to the new behavior, and any other test the change breaks; a failure that looks like a code defect goes back to the builder, not into the test. Before adapting a listed test, check its reason against the ticket: a reason that looks like a defect (the ticket asks for the old behavior) goes back to the builder, never into the test.
 
 ### Before handing off (both)
 
