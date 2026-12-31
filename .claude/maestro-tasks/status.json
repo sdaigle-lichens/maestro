@@ -3661,7 +3661,11 @@
   "447-a-sandboxed-manager-removes-a-merged-host-worker-s-worktree-and-branch-itself-with-the-exempt-finish-worker.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "d8c76dc601d7ca75a0aa1d433b48c2967e235eaf",
+      "at": "2026-12-31T00:15:01.692Z"
+    }
   },
   "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md": {
     "status": "done",
@@ -3707,7 +3711,7 @@
     }
   },
   "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "447-a-sandboxed-manager-removes-a-merged-host-worker-s-worktree-and-branch-itself-with-the-exempt-finish-worker.md"
     ],
