@@ -375,8 +375,8 @@ describe("the references and workflow files (415)", () => {
     expect(f).toContain("leaves `EPIC.md` only by moving to `EPIC-decisions.md`");
   });
 
-  it("the manager's containerized-worker.md: a plain question is restated in user style, a gate-filed one goes unchanged", () => {
-    const f = flat(read(path.join(MANAGER_REFS, "containerized-worker.md")));
+  it("the manager's worker-question.md: a plain question is restated in user style, a gate-filed one goes unchanged", () => {
+    const f = flat(read(path.join(MANAGER_REFS, "worker-question.md"))); // 452: the question section moved there
     expect(f).toContain(
       "A plain question file is in agent style (what is blocked, the options, the worker's pick): escalated, restate it in user style, keeping its facts and every option."
     );

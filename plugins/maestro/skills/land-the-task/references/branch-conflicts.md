@@ -21,5 +21,8 @@ the merge turn. Only for a task with no recorded worker the host rebases, with a
    step (stage the conflicting files and continue).
 
 A conflict only in a generated plugin lib or its `.claude/scripts/lib` mirror keeps its named
-resolution: rebuild with `pnpm refresh:runtime`, run the parity test, then continue. The rebase is a
+resolution: rebuild with `pnpm --dir <WT> refresh:runtime` (a session that cannot run it asks for exactly
+that line, run on the host with `!`: a worker whose questions go to its manager files it as a `question`
+to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic
+or no reachable manager, ask the user), run the parity test, then continue. The rebase is a
 new commit: ask for the merge approval again and run `merge-plan` once more.

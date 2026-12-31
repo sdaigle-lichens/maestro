@@ -57,7 +57,9 @@ is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testin
      inject the side effect (a runner, a clock, a timeout), as `runPrune` in
      `src/core/worker-prune.ts` does. Trap: a seam in the import graph of
      `src/core/plugin-entries/` changes the generated plugin libs. Run `just plugin-libs` and
-     `pnpm refresh:runtime` (in a sandbox, hand the user `! pnpm refresh:runtime`), and bump the
+     `pnpm --dir <worktree> refresh:runtime` before the review (a session that cannot run it asks for that line
+     on the host: a worker whose questions go to its manager files a `question`; any other worker in an epic
+     with a manager reports it to the manager first; with no epic or no reachable manager, ask the user), and bump the
      maestro plugin's patch version.
    - Don't multiply script runs across a matrix (reasons × script copies × cases). Test the matrix on
      the function and run each script copy once.

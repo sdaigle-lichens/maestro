@@ -1,8 +1,13 @@
 # Asking for an approval: the manager request, the gate and the question
 
-Read from `land-the-task` (step 0, **Asking for an approval**) when the approval check prints a `NOT APPROVED` other than `(rejected)`, or before wording an approval question. Names such as `<WT>`, `<STATUS>` and `<EPIC>` are its step 0 table.
+Read from `land-the-task` (step 0, **Asking for an approval**) when the approval check prints a `NOT APPROVED` other than `(rejected)`, under `manager_approval` outside the merge turn, or before wording an approval question. Names such as `<WT>`, `<STATUS>` and `<EPIC>` are its step 0 table.
 
 ## A request to the manager (`approvals_in_manager`)
+
+Under `manager_approval` (recorded at your launch), outside the merge turn, skip the approval check: run
+`approval-request` at once as below (the manager judges each stop from it), then check once the
+manager's `[manager message]` arrives. In the merge turn, check first: the turn usually records the
+commit approval.
 
 With `approvals_in_manager`: add the proposed commit message or merge plan to the task's latest review
 file, in user style with no background story, run `node .claude/scripts/maestro-epic.cjs approval-request`

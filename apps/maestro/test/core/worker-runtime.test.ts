@@ -46,6 +46,7 @@ import {
   installedPluginsJsonFor,
   isContainerWorker,
   refreshRuntimeWords,
+  REFRESH_WHO,
   parsePackageManager,
   detectToolchain,
   packageManagerInstall,
@@ -943,12 +944,14 @@ describe("project toolchain in the image (179)", () => {
         expect(fs.readFileSync(path.join(ctx, f), "utf8")).not.toMatch(/ada@example\.com|GIT_AUTHOR/);
   });
 
-  it("refreshRuntimeWords tells a container worker to run it on the host; host wording is unchanged", () => {
+  it("refreshRuntimeWords tells a container worker to run it on the host; both name the worktree and the three who-to-ask cases (452)", () => {
     const container = refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "docker" });
     expect(container).toContain("on the HOST");
     expect(container).toContain("read-only");
     expect(container).not.toContain("sandboxed agent");
-    expect(container).toContain("BEFORE the commit stop");
+    expect(container).toContain("BEFORE THE REVIEW");
+    expect(container).toContain(REFRESH_WHO);
+    expect(container).toContain("ask again only if a later fix changes plugin files");
     // `298`: after the refresh, the parity test and the affected tests; the full verification is the landing's.
     expect(container).toContain("re-run the parity test and the tests your change affects, not the full verification");
     expect(container).toContain("git rev-parse --show-toplevel");
@@ -956,11 +959,14 @@ describe("project toolchain in the image (179)", () => {
     const named = refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "docker" }, "/home/u/repo-task-258");
     expect(named).toContain("`pnpm --dir /home/u/repo-task-258 refresh:runtime`");
     expect(named).not.toContain("git rev-parse");
-    expect(refreshRuntimeWords({}, "/home/u/repo-task-258")).not.toContain("/home/u/repo-task-258");
     const host = refreshRuntimeWords({});
-    expect(host).toBe("run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)");
+    expect(host).toContain("`pnpm --dir <worktree> refresh:runtime`");
+    expect(host).toContain(REFRESH_WHO);
+    expect(host).not.toContain("on the HOST");
     expect(refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "host" })).toBe(host);
-    expect(refreshRuntimeWords({}, "/home/u/repo-task-258")).toBe(host);
+    expect(refreshRuntimeWords({}, "/home/u/repo-task-258")).toContain(
+      "`pnpm --dir /home/u/repo-task-258 refresh:runtime`"
+    );
   });
 });
 

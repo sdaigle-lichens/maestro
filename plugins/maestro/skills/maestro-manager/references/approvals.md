@@ -24,8 +24,7 @@ epic-decision conflict, a push or any outward-facing or destructive git operatio
 agents, skills, workflows, rules or settings, a security finding, a security trade-off (anything that
 lets a worker bypass or weaken one of its own guards or stops), a second redirect on the same ticket.
 This is the **user-only list**: it always wins, including over the design and confidence decisions
-you otherwise make (**A worker's question**, containerized-worker.md). For these run `maestro-epic.cjs approval-escalate
---task <t> --stop <s> --commit <sha> --reason <reason>`, then ask the user with `AskUserQuestion` using
+you otherwise make (**A worker's question**, worker-question.md). For these run the line `node .claude/scripts/maestro-task-status.cjs excluded approval-escalate` prints, with `--task <t> --stop <s> --commit <sha> --reason <reason>` appended, alone in its call, then ask the user with `AskUserQuestion` using
 the question it prints (it carries an `approval-escalation:` marker) and options starting `Approve` /
 `Reject`; a hook records the user's answer and tells this session whether it did. Tell the worker
 only as **Answering an approval request**, steps 4 and 5, say. `approve` types its decision into a

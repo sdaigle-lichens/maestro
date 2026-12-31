@@ -47,5 +47,5 @@ Read the epic's `EPIC.md` (and `EPIC-decisions.md`, for settled decisions) as th
 
 End with a suggestion; never start sessions or the manager yourself.
 
-- **One epic:** keep **this** session open and invoke the `maestro-manager` skill for the epic, so it coordinates worker reports and rewires tickets. Open a separate Claude session for each task of the epic that is `ready` right now (no unfinished blocker, per `.claude/maestro-tasks/status.json`) and run `/maestro` on its task file in each, so they run in parallel. Tasks still blocked wait.
+- **One epic:** suggest starting the manager: keep **this** session open and invoke the `maestro-manager` skill for the epic. The manager spawns the workers for the tasks that are `ready` (no unfinished blocker, per `.claude/maestro-tasks/status.json`), coordinates their reports and rewires tickets; tasks still blocked wait. Open a Claude session by hand per ready task (`/maestro` on its task file) only for a run without a manager.
 - **After planning several epics:** report per epic: its slug, and either the task range written or `deferred`. Suggest a `maestro-manager` session only for the epics that have a `ready` task now. For each deferred epic, say to run `/to-maestro-tasks` and ask it to expand `<slug>` once the epics it depends on have landed.
