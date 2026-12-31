@@ -3716,10 +3716,14 @@
       "447-a-sandboxed-manager-removes-a-merged-host-worker-s-worktree-and-branch-itself-with-the-exempt-finish-worker.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "3e70e29a2327ea68b04bb9b46c31a2f198cf4de2",
+      "at": "2026-12-31T01:41:04.219Z"
+    }
   },
   "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
       "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md"
