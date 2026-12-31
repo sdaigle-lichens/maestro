@@ -10,14 +10,14 @@
 // and after a reply. It shows the conversation (manager text as markdown, the user's replies,
 // other input, tool activity collapsed), the newest unanswered marked question (`362`: its numbered options, when
 // parsed, as a pick list above the reply box; `414`: answered through `managers.pick`, only while the manager
-// waits), a blocked manager's screen read-only plus "answer this in herdr", and the plain-questions hint.
+// waits; `455`: hidden at once on a pick), a blocked manager's screen read-only plus "answer this in herdr", and the plain-questions hint.
 //
 // `434`: the open question reads as a normal conversation message in the info style (`QUESTION_INFO_CLASSES`, never
 // amber), without its option lines while those sit above the reply box (`conversationEntryText`); once answered it
 // is no longer pinned and shows its full text again. Above the reply box sits only the pick list: no heading, and the
 // question text only when the page cut its message out of the newest entries (`pinnedQuestionTextAboveBox`).
 //
-// `414`: a text the page sent (a reply, also while the manager works, or a pick) shows at once as a waiting row
+// `414`: a text the page sent (a reply, also while the manager works, or a pick, `455`: first as "Sending…") shows at once as a waiting row
 // after the conversation. The rows live in this view's state, so they are kept for this manager only while its page
 // is open. Each turns into the transcript's own `user` row once one matches it (`unmatchedPendingReplies`), so it
 // is never shown twice. `441`: a message the manager absorbed mid-turn gets that row too, once main reads it.
@@ -28,6 +28,15 @@
 // read left out (shown above the box, `pinnedQuestionTextAboveBox`). The options show only for that question
 // (`pinnedOptions`), disabled by `page.canPickOption` (working, an unknown herdr status, a menu waiting in the
 // transcript; `pickHint` says why). A refused reply or pick shows main's sentence as is.
+//
+// `455`: a pick is optimistic. On the click or Enter itself the page hides that question's pick list, its keys hint and
+// its section (`pickedQuestions`, held here by question id, so every reload, even one still reporting the question as
+// open and pickable, and a worker's tab and back keep it hidden), refuses a second pick of it synchronously
+// (`pickedRef`), moves focus that was in the list to the reply box, and shows the option's `reply` as a "Sending…"
+// row (`PendingReply.sending`, never matched against the transcript; hidden by `visiblePendingRows` when the
+// transcript's row comes first). Main's answer turns it into the waiting row with main's text and time. A refusal or
+// failed call removes it, shows the sentence (unless a different question is pinned by then) and shows the list
+// again. While hidden, the question's message shows its option lines. A newer question is never hidden by it.
 //
 // `440`: a "Working…" row closes the conversation while the page is live and `working` (`showWorkingRow`), with a
 // polite announcement once per working period. New rows scroll only when the user was at the bottom; otherwise a
@@ -76,6 +85,9 @@ import {
   customSlashNames,
   pendingFor,
   unmatchedPendingReplies,
+  visiblePendingRows,
+  confirmedPick,
+  pickOutcome,
   type PendingReply,
   type SentText,
 } from "../utils/manager-page";
@@ -118,8 +130,16 @@ import type {
   ManagerConversationEntry,
   ManagerPage,
   ManagerPinnedQuestion,
+  ManagerQuestionOption,
   ManagerWorkerTab,
 } from "../../../shared/ipc";
+
+/** `455`: the route's steps of a pick, by the "Sending…" row's id (`start` returns it, null: already picked). */
+interface PickSteps {
+  start: (questionId: string, reply: string) => string | null;
+  confirmed: (rowId: string, sent: SentText) => void;
+  failed: (rowId: string, questionId: string) => void;
+}
 
 export const Route = createFileRoute("/manager/$key")({
   component: ManagerPageRoute,
@@ -147,6 +167,11 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   // `414`: texts this page sent that the transcript does not show yet. Lost when the page closes (remount per key).
   const [pending, setPending] = useState<PendingReply[]>([]);
   const pendingSeq = useRef(0);
+  // `455`: the questions whose pick list a pick hid, by question id. Held here, not in the keyed list, so it survives
+  // every reload (also one that still reports the question as open) and a worker's tab and back; an id leaves only
+  // when its pick is refused or fails. The ref is the synchronous copy that refuses a second pick before any render.
+  const [pickedQuestions, setPickedQuestions] = useState<ReadonlySet<string>>(() => new Set());
+  const pickedRef = useRef(new Set<string>());
   const request = useRef(0);
   // `442`: the worker tabs (main's `managers.workers`), the open tab (`MANAGER_TAB` or a worker's name), the one line
   // after the open worker's tab went, and a counter that re-reads the open worker's conversation.
@@ -299,6 +324,55 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
     [refresh, completions]
   );
 
+  // `455`: a pick starts: hide that question's list and show its "Sending…" row at once. Null (nothing to send) when a
+  // pick of that question already started and was not refused.
+  const startPick = useCallback((questionId: string, reply: string): string | null => {
+    if (pickedRef.current.has(questionId)) return null;
+    pickedRef.current.add(questionId);
+    setPickedQuestions(new Set(pickedRef.current));
+    const id = `pending-${++pendingSeq.current}`;
+    setPending((prev) => [
+      ...prev,
+      {
+        id,
+        text: reply,
+        sentAt: "",
+        state: "waiting",
+        sending: true,
+        questionId,
+        pickedAt: new Date().toISOString(),
+      },
+    ]);
+    return id;
+  }, []);
+
+  // `455`: main typed the pick: its row becomes the waiting row of main's text and time; the list stays hidden.
+  const pickConfirmed = useCallback(
+    (rowId: string, sent: SentText): void => {
+      const names = customSlashNames(completions?.completions);
+      setPending((prev) =>
+        prev.flatMap((p) => {
+          if (p.id !== rowId) return [p];
+          const next = confirmedPick(p, sent, names);
+          return next ? [next] : [];
+        })
+      );
+      void refresh();
+    },
+    [refresh, completions]
+  );
+
+  // `455`: refused or failed: the row goes and that question's list comes back (shown again if it is still open).
+  const pickFailed = useCallback(
+    (rowId: string, questionId: string): void => {
+      setPending((prev) => prev.filter((p) => p.id !== rowId));
+      pickedRef.current.delete(questionId);
+      setPickedQuestions(new Set(pickedRef.current));
+      void refresh();
+    },
+    [refresh]
+  );
+
   // Before the first load: the rail's avatar for this key names it, else the key's own parts.
   const names = fallbackNames(managerKey);
   const railAvatar = snapshot?.avatars.find((a) => a.key === managerKey);
@@ -419,9 +493,11 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
           ) : (
             <ManagerPageBody
               page={load.page}
-              pending={unmatchedPendingReplies(load.page.entries, pending)}
+              pending={visiblePendingRows(load.page.entries, pending)}
               completions={completions}
               onSent={onSent}
+              pickedQuestions={pickedQuestions}
+              picks={{ start: startPick, confirmed: pickConfirmed, failed: pickFailed }}
             />
           )}
         </div>
@@ -555,12 +631,18 @@ function ManagerPageBody({
   pending,
   completions,
   onSent,
+  pickedQuestions,
+  picks,
 }: {
   page: ManagerPage;
-  /** `414`: the waiting rows still unmatched by the transcript, oldest first. */
+  /** `414`: the waiting rows still unmatched by the transcript, oldest first (`455`: sending picks included). */
   pending: PendingReply[];
   completions: ReplyCompletions | null;
   onSent: (sent: SentText | null) => void;
+  /** `455`: the questions whose pick list a pick hid (the route's state). */
+  pickedQuestions: ReadonlySet<string>;
+  /** `455`: the route's pick steps: start (null: already picked), main typed it, refused or failed. */
+  picks: PickSteps;
 }) {
   // `440`: the next new row comes from the user's own send or pick: it always goes to the bottom (`ChatConversation`).
   const ownSend = useRef(false);
@@ -585,21 +667,46 @@ function ManagerPageBody({
   // The page on screen, read when a refusal arrives (after an await, so the render's `page` may be older).
   const latestPage = useRef(page);
   const pinned = page.pinnedQuestion;
+  // `455`: a pick of this question hid its list, its keys hint and its section above the reply box.
+  const optionsHidden = !!pinned && pickedQuestions.has(pinned.id);
   // `436`: only the pinned question's own options: a newer question with none shows none, never an earlier one's.
-  const options = pinnedOptions(page);
+  const options = optionsHidden ? [] : pinnedOptions(page);
   // `434`: the question text above the pick list only when the conversation does not show its message.
-  const textAboveBox = pinnedQuestionTextAboveBox(page);
+  const textAboveBox = optionsHidden ? null : pinnedQuestionTextAboveBox(page);
 
   useEffect(() => {
     latestPage.current = page;
     setPickNotice((prev) => pickNoticeAfterLoad(prev, page));
   }, [page]);
 
-  const onRefused = useCallback((message: string | null): void => {
-    setPickNotice(message === null ? null : { message, refusedOn: latestPage.current });
-  }, []);
+  // `455`: a pick: hidden and shown as "Sending…" on the click or Enter itself, before main answers. Focus that was in
+  // the list moves to the reply box first, never to the body. A late answer changes only its own row and question: a
+  // refusal's sentence shows unless a different question is pinned by then.
+  const onPick = useCallback(
+    (question: ManagerPinnedQuestion, option: ManagerQuestionOption, hadFocus: boolean): void => {
+      const rowId = picks.start(question.id, option.reply);
+      if (rowId === null) return;
+      if (hadFocus) replyBox.current?.focus();
+      ownSend.current = true;
+      setPickNotice(null);
+      void (async () => {
+        const res = await callMain(() => window.maestro.managers.pick(page.key, question.id, option.number));
+        const outcome = pickOutcome(res.ok ? res.value : res);
+        if (outcome.sent) {
+          picks.confirmed(rowId, { text: outcome.reply, state: "waiting", sentAt: outcome.sentAt });
+          return;
+        }
+        picks.failed(rowId, question.id);
+        const now = latestPage.current;
+        if (now.pinnedQuestion === null || now.pinnedQuestion.id === question.id) {
+          setPickNotice({ message: outcome.message, refusedOn: now });
+        }
+      })();
+    },
+    [picks, page.key]
+  );
 
-  // A send or pick from this page: its row goes to the bottom, and a refusal shown earlier is cleared.
+  // A send from this page: its row goes to the bottom, and a refusal shown earlier is cleared.
   const onSentHere = useCallback(
     (sent: SentText | null): void => {
       if (sent) {
@@ -625,7 +732,9 @@ function ManagerPageBody({
             No conversation recorded for this manager yet.
           </p>
         ) : (
-          page.entries.map((entry) => <ConversationRow key={entry.id} entry={entry} pinned={pinned} />)
+          page.entries.map((entry) => (
+            <ConversationRow key={entry.id} entry={entry} pinned={pinned} optionsShown={!optionsHidden} />
+          ))
         )}
         {pending.map((p) => (
           <PendingRow key={p.id} reply={p} />
@@ -696,6 +805,7 @@ function ManagerPageBody({
             </p>
           ) : null}
 
+          {/* `455`: gone with its list after a pick of this question (`optionsHidden`). */}
           {pinned && (textAboveBox !== null || options.length > 0) ? (
             <section
               data-testid="manager-pinned-question"
@@ -708,8 +818,7 @@ function ManagerPageBody({
                   key={pinned.id}
                   page={page}
                   question={pinned}
-                  onSent={onSentHere}
-                  onRefused={onRefused}
+                  onPick={(option, hadFocus) => onPick(pinned, option, hadFocus)}
                   onEscape={() => replyBox.current?.focus()}
                   handle={optionList}
                 />
@@ -737,7 +846,16 @@ function ManagerPageBody({
   );
 }
 
-function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; pinned: ManagerPinnedQuestion | null }) {
+function ConversationRow({
+  entry,
+  pinned,
+  optionsShown,
+}: {
+  entry: ManagerConversationEntry;
+  pinned: ManagerPinnedQuestion | null;
+  /** `455`: false while a pick hid the list: the question's message shows its options again. */
+  optionsShown: boolean;
+}) {
   switch (entry.kind) {
     case "manager": {
       const isPinned = isPinnedQuestionEntry(entry, pinned);
@@ -746,7 +864,7 @@ function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; p
           testId="manager-entry"
           kind="manager"
           at={entry.at}
-          text={conversationEntryText(entry, pinned)}
+          text={conversationEntryText(entry, pinned, optionsShown)}
           highlightClasses={isPinned ? QUESTION_INFO_CLASSES : null}
           data={{ "data-question": entry.question, "data-pinned": isPinned }}
         />
