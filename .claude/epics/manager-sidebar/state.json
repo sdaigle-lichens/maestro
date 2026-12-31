@@ -240,12 +240,12 @@
     {
       "name": "manager-sidebar-455",
       "task": ".claude/maestro-tasks/455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
-      "pane": "w1:p2V",
       "added_at": "2026-12-31T13:39:56.622Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-31T14:14:36.393Z"
     }
   ],
   "log": [
@@ -2496,6 +2496,13 @@
       "file": "inbox/r095-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
       "at": "2026-12-31T14:13:15.368Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "ack",
+      "id": "r096",
+      "file": "inbox/r096-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:13:17.917Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
