@@ -9,7 +9,6 @@ import {
   canPickOption,
   canSendReply,
   highlightedOption,
-  managerStateLabel,
   moveOptionHighlight,
   pendingReplyLabel,
   pickHint,
@@ -58,16 +57,6 @@ describe("toolActivitySummary (268)", () => {
   });
 });
 
-describe("managerStateLabel (268)", () => {
-  it("names herdr's absence, a manager not live, and each live state", () => {
-    expect(managerStateLabel(page({ herdr: "unavailable", live: false, state: null }))).toBe("herdr isn't running");
-    expect(managerStateLabel(page({ live: false, state: null }))).toBe("Not running in herdr");
-    expect(managerStateLabel(page({ state: "working" }))).toBe("Working");
-    expect(managerStateLabel(page({ state: "blocked" }))).toBe("Blocked");
-    expect(managerStateLabel(page({ state: "waiting" }))).toBe("Waiting for you");
-  });
-});
-
 describe("replyOutcome (268)", () => {
   it("clears the draft only on a sent reply, and hands on the state and time it was sent at", () => {
     const sentAt = "2026-12-27T10:00:00.000Z";
@@ -93,6 +82,12 @@ describe("replyHint", () => {
       "The manager is blocked on a prompt: answer it in herdr."
     );
     expect(replyHint(page({ ...busy, live: false, state: null }))).toBe("This manager is not running in herdr.");
+  });
+
+  it("says herdr itself is down, for the reply box and the options", () => {
+    const down = page({ herdr: "unavailable", live: false, state: null, canReply: false, canPickOption: false });
+    expect(replyHint(down)).toBe("herdr isn't running.");
+    expect(pickHint(down)).toBe("herdr isn't running.");
   });
 
   it("(440) shows no text while the manager works: the conversation's working row says so", () => {

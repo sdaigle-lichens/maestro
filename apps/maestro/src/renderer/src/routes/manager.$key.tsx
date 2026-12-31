@@ -73,7 +73,6 @@ import {
   conversationEntryText,
   isPinnedQuestionEntry,
   managerPageHeading,
-  managerStateLabel,
   APPROVAL_SECTION_TEXT,
   approvalWaiting,
   nextPageLoad,
@@ -410,19 +409,8 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
               >
                 {heading.title}
               </h1>
-              <p
-                title={page ? `${project}${project ? " · " : ""}${managerStateLabel(page)}` : project}
-                className="m-0 min-w-0 truncate text-[12px] text-maestro-muted"
-              >
+              <p title={project} className="m-0 min-w-0 truncate text-[12px] text-maestro-muted">
                 {project}
-                {page ? (
-                  <>
-                    {project ? " · " : ""}
-                    <span data-testid="manager-page-state" data-state={page.state ?? "none"}>
-                      {managerStateLabel(page)}
-                    </span>
-                  </>
-                ) : null}
               </p>
             </div>
             {heading.taskLines.length > 0 ? (

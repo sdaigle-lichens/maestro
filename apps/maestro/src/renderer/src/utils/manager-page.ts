@@ -23,18 +23,8 @@ export function toolActivitySummary(calls: ManagerToolCall[]): string {
   return names.length ? `${count}: ${names.join(", ")}` : count;
 }
 
-/** The one-word state the page header shows. */
-export function managerStateLabel(page: ManagerPage): string {
-  if (page.herdr === "unavailable") return "herdr isn't running";
-  if (!page.live || page.state === null) return "Not running in herdr";
-  if (page.state === "working") return "Working";
-  if (page.state === "blocked") return "Blocked";
-  // `445`: an approval menu recognised under herdr's `idle` or `done` (`needsPerson`): not "Waiting for you".
-  return page.needsPerson ? APPROVAL_STATE_LABEL : "Waiting for you";
-}
-
-/** `445`: the header's state while an approval menu is recognised under herdr's `idle` or `done`. */
-export const APPROVAL_STATE_LABEL = "Needs you: approve or reject";
+/** Why nothing can be sent while herdr itself is down: the page header shows no state, so the hints say it. */
+const HERDR_DOWN_HINT = "herdr isn't running.";
 
 /**
  * `445`: the disabled reply box's hint while an approval menu is recognised under herdr's `idle` or `done`: it
@@ -182,6 +172,7 @@ export function replyHint(page: ManagerPage): string | null {
   if (page.canReply) return null;
   if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
   if (approvalWaiting(page)) return APPROVAL_MENU_HINT;
+  if (page.herdr === "unavailable") return HERDR_DOWN_HINT;
   if (!page.live || page.state === null) return "This manager is not running in herdr.";
   return "The manager can't take a reply right now.";
 }
@@ -195,6 +186,7 @@ export function pickHint(page: ManagerPage): string | null {
   if (page.live && page.state === "working")
     return "The manager is working: pick an option once it has finished its turn.";
   if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
+  if (page.herdr === "unavailable") return HERDR_DOWN_HINT;
   if (!page.live || page.state === null) return "This manager is not running in herdr.";
   // `436`: a waiting manager whose options main still disables (herdr names no waiting status, or a menu waits in
   // the transcript): main's reason, without the "Nothing was sent" of a refused send.

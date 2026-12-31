@@ -1,15 +1,13 @@
 // `445`: the manager page and rail say the manager needs the person when an approval menu is recognised under herdr's
-// `idle` or `done` (`needsPerson`, `approvalPending`): the page's state label, the menu card, the reply hint and
-// the rail's tooltip line. Plain functions over ManagerPage and ManagerAvatar values, node unit project.
+// `idle` or `done` (`needsPerson`, `approvalPending`): the menu card, the reply hint and the rail's
+// tooltip line. Plain functions over ManagerPage and ManagerAvatar values, node unit project.
 
 import { describe, it, expect } from "vitest";
 
 import type { ManagerAvatar, ManagerMenu, ManagerPage } from "../../src/shared/ipc";
 import {
   APPROVAL_MENU_HINT,
-  APPROVAL_STATE_LABEL,
   approvalWaiting,
-  managerStateLabel,
   menuCard,
   notRunningPage,
   replyHint,
@@ -71,20 +69,7 @@ function avatar(over: Partial<ManagerAvatar> = {}): ManagerAvatar {
   } as ManagerAvatar;
 }
 
-describe("445: the page's state label", () => {
-  it("says it needs the person for a recognised approval under idle or done", () => {
-    expect(managerStateLabel(page({ state: "waiting", needsPerson: true }))).toBe(APPROVAL_STATE_LABEL);
-  });
-
-  it("keeps Waiting for you for a waiting manager with no menu, and the other labels as they were", () => {
-    expect(managerStateLabel(page({ state: "waiting", needsPerson: false, menu: null, screen: null }))).toBe(
-      "Waiting for you"
-    );
-    expect(managerStateLabel(page({ state: "blocked", needsPerson: true }))).toBe("Blocked");
-    expect(managerStateLabel(page({ state: "working", needsPerson: false }))).toBe("Working");
-    expect(managerStateLabel(page({ live: false, state: null, needsPerson: false }))).toBe("Not running in herdr");
-  });
-
+describe("445: a manager that stopped running", () => {
   it("notRunningPage clears needsPerson", () => {
     expect(notRunningPage(page({ needsPerson: true })).needsPerson).toBe(false);
   });
