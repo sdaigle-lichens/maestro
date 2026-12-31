@@ -3723,12 +3723,13 @@
     }
   },
   "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
       "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md": {
     "status": "done",
@@ -3739,5 +3740,14 @@
       "sha": "64b4c6ca0cde8b206ba83be320daa69c9e1317ff",
       "at": "2026-12-31T02:11:32.334Z"
     }
+  },
+  "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
+  },
+  "456-the-maestro-settings-page-has-a-left-sidebar-a-one-line-runtime-status-and-clickable-skill-diagrams.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }

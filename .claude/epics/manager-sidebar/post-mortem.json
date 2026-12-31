@@ -676,6 +676,76 @@
       "topic": "sandbox",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p050",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.103Z",
+      "description": "The ticket's \"(no plan.ts)\" scope left the Refactor route unable to reach @test: an off-plan cold review SUCCESS resumed @refactor. It cost a test loop-back, manager question q010, a second builder round and a second cold-review round.",
+      "evidence": "test round 2: handoff-payload-453 'a Refactor finding ... -> test' failed; q010 answer accepted advanceOffPlan in plan.ts",
+      "topic": "ticket scoping",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p051",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.205Z",
+      "description": "The builder's cold re-review route carries no payload to @test, so its brokenTests reached the test agent only through its reply. The orchestrator had to copy them into the broken-tests file by hand.",
+      "evidence": "backend round 3 doubt: 'this route sends no payload to @test. The list is in this reply only'",
+      "topic": "payload routing",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p052",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.307Z",
+      "description": "The confined cold reviewer is refused `just affected-tests` and ran vitest files directly. It could not see worktree-merge 076's result, so the doubt went on to @test.",
+      "evidence": "cold review round 1: 'just affected-tests was refused for this confined agent'",
+      "topic": "agent permissions",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p053",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.409Z",
+      "description": "The test agent ended with 'HANDOFF: backend' instead of the exact FAIL label. It was routed by near-miss, and handoff-issues --final reported it.",
+      "evidence": "handoff-issues --final: 'HANDOFF: backend ... fits exactly one: FAIL: backend code (a test exposes a defect)'",
+      "topic": "handoff labels",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p054",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.511Z",
+      "description": "The plugin version 0.16.192 clashes with task 454, which landed with the same version. The final review's `just lint` plugin-version check failed, and the landing must set 0.16.193.",
+      "evidence": "reviewer: 'main moved to 9ddd8221: task 454 landed, also at 0.16.192'",
+      "topic": "version bump",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

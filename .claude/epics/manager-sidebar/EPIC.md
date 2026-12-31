@@ -77,13 +77,13 @@ in its own commit, checked again against the handed commit in its merge turn (ru
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
 | 19 | 453 finished-reply labels, no wasted steps (guarded: cold review) | main | Blocked by 451 and 452. Edits agents, skills, maestro.json: stops go to the user |
-| 18 | 454 replies to other sessions and worker tabs (guarded: cold review) | main | 452: workers-and-landing skill; 453: none listed. Parallel OK, the later one merges main. No plugin bump expected. Skill edits: commit and merge stops go to the user |
+| 20 | 455 picked answer leaves the chat at once, no double send | main | After 453 merged (user, 2026-12-31). Renderer only, no version bump expected |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
 "Maestro worker context bloat"; clean up once the latter says it is done measuring. 436 launched on 0.16.182: not concerned.
 
-Merged rows (266 to 270, 362, 363, 414, 434 to 436, 448 to 452) and their decisions: see EPIC-decisions.md.
+Merged rows (266 to 270, 362, 363, 414, 434 to 436, 448 to 452, 454) and their decisions: see EPIC-decisions.md.
 
 Idea only (user, 2026-12-29; no task, don't plan unasked): a "play" button beside the copy button on shell code blocks of the
 manager page. Proposed shape: confirm in the app (exact command and folder, odd characters flagged), then run in a new herdr tab
@@ -221,3 +221,16 @@ Tested by the user 2026-12-30: `herdr agent prompt` is refused on a Docker worke
 to use `herdr pane run` for Docker workers with a container name check, committed, and its Docker worker started.
 454 review m023 on-track 2026-12-30, with host facts on herdr 0.9.5 (process-info shape; `pane run` takes dash text without `--`). Hand check owed: one Docker reply starting with a dash.
 453 review m024 on-track 2026-12-30: Refactor re-review edges after the final review and `step-names.ts` (`broken_tests` path) go beyond the ticket, to be named in its commit request. Needs a host install and refresh before its final review.
+
+454 merged 2026-12-30 as 64b4c6ca (local, not pushed; plugin 0.16.192), cleaned up. Hand checks owed: a reply to an other session, to a host worker, to an idle Docker worker (one starting with a dash).
+Limits: no DOM test of the reply boxes; no live herdr check; a docker run option missing from the fixed list refuses every Docker reply.
+
+App showed another chat as this manager (user, 2026-12-30): herdr has session a23b38a1 on pane w1:p1F, the manager is aca736ab; the text shown is the unattended skill update after the merge of 452.
+`transcriptSession` (manager-page.ts) trusts the pane's session, so the chat is wrong and a pending approval is never found (no Approve buttons). Assumed, unverified: that run inherited the pane from this terminal and reported itself to herdr.
+Second possible weakness, unconfirmed: the page reads the screen once per push and does not retry while the snapshot is unchanged. No task written yet: waits for the user.
+
+453 q010 answered 2026-12-31 (user's choice, after a plan review): keep the general `advanceOffPlan` change in plan.ts (off-plan success edge to an off-plan agent is followed, every workflow); Refactor only: success edge from each builder to the cold review, and the two "re-review" edges to @reviewer removed (replaces their acceptance in m024). Known limits, follow-up not written: repeated off-plan rounds reuse the same handoff file; the two-cold-round limit is not enforced in code.
+Wrong chat in the app: the user's herdr restart relinked w1:p1F to aca736ab. Likely cause, in the code-graph repo: the unattended skills update starts its runner and `claude -p` with the whole environment (code-graph.cjs `DO`, `zO`), HERDR_* included. Not read: herdr's own hook (sandbox and auto mode refused). Fix not planned yet: waits for the user.
+Fix ticket for the wrong chat: code-graph task 115 (its own repo and queue, not this epic), written 2026-12-31, not started. App safeguard: not planned. 453 q011: host install and refresh done, script copies compared equal.
+
+455 added by the user 2026-12-31; user: start it once 453 is merged and commit its task file (local, no push). Needs the worker image rebuilt first.

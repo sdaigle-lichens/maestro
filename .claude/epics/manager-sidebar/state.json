@@ -2288,6 +2288,108 @@
       "file": "inbox/r087-454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
       "at": "2026-12-31T02:11:33.239Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q010",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "file": "inbox/q010-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "source": ".claude/maestro-tasks/notes/453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.question.md",
+      "at": "2026-12-31T02:13:20.195Z",
+      "from": "manager-sidebar-453"
+    },
+    {
+      "kind": "answer",
+      "id": "q010",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "text": "Option A, with two additions to the Refactor workflow. This is the user's answer to q010 (scope), not an approval of the commit or merge.\n\nKeep: the `advanceOffPlan` change in apps/maestro/src/core/plan.ts. It replaces \"(no plan.ts)\" in Touched surfaces.\n\nChange, in the Refactor workflow of .claude/maestro.json only:\n1. Add a success edge from each builder (backend, frontend) to reviewer--cold-review. Today a builder ending with a bare `HANDOFF: success` resumes @refactor, which can finish the plan with no cold review, tests or review.\n2. Remove the two edges \"a fix asked for after the review (by reviewer, refactor or scribe) is done: re-review\" (backend and frontend to reviewer). They let a guarded fix skip cold review and tests. This replaces the acceptance of these edges in review m024. Reword the \"a finding's fix is done ...\" labels so they also cover a fix asked for by @reviewer or @test. Leave the same edges in the other workflows as they are.\n\nAlso: the off-plan success note prints `edge \"\" leads to @test` (next-action.ts, about line 194): print \"success\".\n\nTests to add (extend existing ones where they fit):\n- Refactor, full chain to `done`: refactor, builder, cold review, test, reviewer, refactor resumed; `done` refused midway\n- two findings in sequence\n- FAIL loops from cold review, test and reviewer, for both builders\n- a builder ending with bare `success` goes to cold review\n- a guarded fix after a reviewer FAIL goes to cold review\n- a run with no finding takes the same steps as today\n- `advanceOffPlan` directly: off-plan target, target that is not an agent, all steps finished\n- a pending review stop survives an off-plan success\n- the other workflows of this project and the published seeds keep their step order\n\nOut of scope, do not fix here: repeated off-plan rounds reusing the same handoff file, and the two-cold-round limit not being enforced in code. State both as known limits in the commit request.\n\nThen rebuild the generated files, run the cold re-review on the final guarded code, and continue. In the commit request, name plan.ts, the two workflow changes and `step-names.ts` as beyond the ticket.\n\nThis worktree needs a host install and refresh: file it as a question once the code is final, before the final review.",
+      "at": "2026-12-31T13:10:47.441Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "question",
+      "id": "q011",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "file": "inbox/q011-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "source": ".claude/maestro-tasks/notes/453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.question-2.md",
+      "at": "2026-12-31T13:18:31.515Z",
+      "from": "manager-sidebar-453"
+    },
+    {
+      "kind": "answer",
+      "id": "q011",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "text": "The user ran the install and `refresh:runtime` on the host for this worktree. I compared the scripts in plugins/maestro/scripts (and lib/) with their .claude/scripts copies.\n\nRerun `just affected-tests` on the current tree. If it passes, start the final review. If parity (066, 087) or worktree-merge (076) still fails, send the failing file names as a question; don't dispatch the reviewer.\n\nIf guarded code changes again after this, the copies go stale: ask for another refresh. This is not an approval of the commit or merge.",
+      "at": "2026-12-31T13:22:22.229Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r088",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "file": "inbox/r088-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:27:31.330Z",
+      "from": "manager-sidebar-453"
+    },
+    {
+      "kind": "ack",
+      "id": "r088",
+      "file": "inbox/r088-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:29:59.131Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r089",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "file": "inbox/r089-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:30:17.616Z",
+      "from": "manager-sidebar-453"
+    },
+    {
+      "kind": "ack",
+      "id": "r089",
+      "file": "inbox/r089-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:30:42.892Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r090",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "file": "inbox/r090-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:31:11.820Z",
+      "from": "manager-sidebar-453"
+    },
+    {
+      "kind": "ack",
+      "id": "r090",
+      "file": "inbox/r090-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:31:54.758Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r091",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "file": "inbox/r091-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:34:52.147Z",
+      "from": "manager-sidebar-453"
+    },
+    {
+      "kind": "ack",
+      "id": "r091",
+      "file": "inbox/r091-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:37:34.374Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r092",
+      "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "file": "inbox/r092-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+      "at": "2026-12-31T13:37:47.099Z",
+      "from": "manager-sidebar-453"
     }
   ],
   "boundaries": {
@@ -2304,9 +2406,9 @@
     }
   },
   "merge_turn": {
-    "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
-    "base": "7121b6cccebe38328c6e50ce4123f61ee57fe143",
-    "at": "2026-12-31T02:05:58.526Z"
+    "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+    "base": "9ddd82210d971ff71a98a23618c59b59cc816dad",
+    "at": "2026-12-31T13:30:49.975Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -2434,6 +2536,12 @@
       "base": "7121b6cccebe38328c6e50ce4123f61ee57fe143",
       "result": "green",
       "at": "2026-12-31T02:09:35.016Z"
+    },
+    "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md": {
+      "commit": "23af50e1c8251a4ed1516f56e5bdabb961c45868",
+      "base": "9ddd82210d971ff71a98a23618c59b59cc816dad",
+      "result": "green",
+      "at": "2026-12-31T13:34:43.296Z"
     }
   },
   "suite_attempts": {
