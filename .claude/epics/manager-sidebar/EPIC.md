@@ -230,3 +230,5 @@ Wrong chat in the app: the user's herdr restart relinked w1:p1F to aca736ab. Lik
 Fix ticket for the wrong chat: code-graph task 115 (its own repo and queue, not this epic), written 2026-12-31, not started. App safeguard: not planned.
 
 455 added by the user 2026-12-31; user: start it once 453 is merged and commit its task file (local, no push). 453 merged, task file committed 2026-12-31.
+455 review m025 on-track 2026-12-31: the "Sending…" row hides on a matching user row timed at or after the click (renderer clock); same-clock assumption accepted, local herdr only. Reopen if managers on other machines are ever shown.
+User decision 2026-12-31, to do as a small fix right after 455 merges (same files: manager.$key.tsx, manager-page.ts): the page header drops the state completely (text and hover title), only "Epic manager <slug> <project>" stays; the disabled reply box's hint (`replyHint`) says "herdr isn't running" when `page.herdr === "unavailable"`. No state line under the input (rejected: takes height). Update the tests (268, 445) and the managers-rail skill text (the user approved the change; ask if the skill needs more than that).

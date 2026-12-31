@@ -3746,9 +3746,10 @@
     }
   },
   "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "456-the-maestro-settings-page-has-a-left-sidebar-a-one-line-runtime-status-and-clickable-skill-diagrams.md": {
     "status": "ready",

@@ -236,6 +236,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-31T13:39:10.338Z"
+    },
+    {
+      "name": "manager-sidebar-455",
+      "task": ".claude/maestro-tasks/455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "pane": "w1:p2V",
+      "added_at": "2026-12-31T13:39:56.622Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2397,6 +2407,95 @@
       "file": "inbox/r092-453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
       "at": "2026-12-31T13:38:00.815Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m025",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/notes/455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.review.md",
+      "at": "2026-12-31T13:46:28.556Z",
+      "from": "manager-sidebar-455"
+    },
+    {
+      "kind": "verdict",
+      "id": "m025",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-31T13:46:37.491Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Same-clock assumption accepted: the epic covers only managers in the local herdr, on the app's own machine. State it in the code comment and in the managers-rail skill, and name this deviation in the commit request."
+    },
+    {
+      "kind": "question",
+      "id": "q012",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "file": "inbox/q012-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "source": ".claude/maestro-tasks/notes/455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.question.md",
+      "at": "2026-12-31T13:56:34.494Z",
+      "from": "manager-sidebar-455"
+    },
+    {
+      "kind": "answer",
+      "id": "q012",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "text": "Option 1: read the doubled prefix as `success` and continue the success path to @reviewer.\nGive the reviewer both test gaps:\n- arrow keys in an empty reply box: the reviewer decides from the ticket whether a test is needed.\n- same-clock rule tested only with fixed timestamps: accepted at m025, provided the comment and the skill state the assumption.\nThis is not an approval of any commit or merge stop.",
+      "at": "2026-12-31T13:57:40.691Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r093",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "file": "inbox/r093-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:01:25.252Z",
+      "from": "manager-sidebar-455"
+    },
+    {
+      "kind": "ack",
+      "id": "r093",
+      "file": "inbox/r093-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:01:51.054Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r094",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "file": "inbox/r094-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:02:05.492Z",
+      "from": "manager-sidebar-455"
+    },
+    {
+      "kind": "ack",
+      "id": "r094",
+      "file": "inbox/r094-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:02:22.131Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r095",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "file": "inbox/r095-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:05:28.331Z",
+      "from": "manager-sidebar-455"
+    },
+    {
+      "kind": "report",
+      "id": "r096",
+      "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "file": "inbox/r096-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:05:30.417Z",
+      "from": "manager-sidebar-455"
+    },
+    {
+      "kind": "ack",
+      "id": "r095",
+      "file": "inbox/r095-455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+      "at": "2026-12-31T14:13:15.368Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {
@@ -2413,9 +2512,9 @@
     }
   },
   "merge_turn": {
-    "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
-    "base": "9ddd82210d971ff71a98a23618c59b59cc816dad",
-    "at": "2026-12-31T13:30:49.975Z"
+    "task": "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md",
+    "base": "2ac479e4b2b9748ebbcb07816c97df417357efd7",
+    "at": "2026-12-31T14:02:22.288Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -2549,6 +2648,12 @@
       "base": "9ddd82210d971ff71a98a23618c59b59cc816dad",
       "result": "green",
       "at": "2026-12-31T13:34:43.296Z"
+    },
+    "455-a-picked-answer-leaves-the-manager-s-chat-at-once-and-can-t-be-sent-twice.md": {
+      "commit": "27c002f9e365d149e10b305e312960800802bd01",
+      "base": "2ac479e4b2b9748ebbcb07816c97df417357efd7",
+      "result": "green",
+      "at": "2026-12-31T14:05:19.935Z"
     }
   },
   "suite_attempts": {

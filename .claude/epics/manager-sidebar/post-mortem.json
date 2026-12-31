@@ -746,6 +746,19 @@
       "topic": "version bump",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p055",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-31T13:57:40.748Z",
+      "description": "455: @test ended with 'HANDOFF: HANDOFF: success' (prefix doubled); the hook found no edge, so the worker had to ask the manager although the verdict was clear",
+      "evidence": "q012",
+      "topic": "handoff-label-format",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
