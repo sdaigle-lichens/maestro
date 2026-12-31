@@ -76,14 +76,13 @@ in its own commit, checked again against the handed commit in its merge turn (ru
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 19 | 453 finished-reply labels, no wasted steps (guarded: cold review) | main | Blocked by 451 and 452. Edits agents, skills, maestro.json: stops go to the user |
 | 20 | 455 picked answer leaves the chat at once, no double send | main | After 453 merged (user, 2026-12-31). Renderer only, no version bump expected |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
 "Maestro worker context bloat"; clean up once the latter says it is done measuring. 436 launched on 0.16.182: not concerned.
 
-Merged rows (266 to 270, 362, 363, 414, 434 to 436, 448 to 452, 454) and their decisions: see EPIC-decisions.md.
+Merged rows (266 to 270, 362, 363, 414, 434 to 436, 448 to 454) and their decisions: see EPIC-decisions.md.
 
 Idea only (user, 2026-12-29; no task, don't plan unasked): a "play" button beside the copy button on shell code blocks of the
 manager page. Proposed shape: confirm in the app (exact command and folder, odd characters flagged), then run in a new herdr tab
@@ -213,14 +212,12 @@ Small fix 1dc7269b (user request; local, not pushed): Chat / Log switch moved in
 a worker's tab keeps its own. Skill doc: ab4cf317. `managers.focus` has no renderer caller left. Layout not checked in the running app.
 
 452 merged 2026-12-30 as 3e70e29a (local, not pushed; plugin 0.16.191), cleaned up: see EPIC-decisions.md.
-453 started 2026-12-30 (worker manager-sidebar-453, pane w1:p2S).
 
 454 planned 2026-12-30 (user: "2. Yes, and for worker tabs too"), plan-reviewed (F1 to F10, all settled): replies from the app to other
 sessions and worker tabs. Decided by the user: a Docker worker whose manager is closed stays read only, with the true reason (F7).
 Tested by the user 2026-12-30: `herdr agent prompt` is refused on a Docker worker (agent_not_ready: docker is the program in front). User: "1.": 454 updated
 to use `herdr pane run` for Docker workers with a container name check, committed, and its Docker worker started.
 454 review m023 on-track 2026-12-30, with host facts on herdr 0.9.5 (process-info shape; `pane run` takes dash text without `--`). Hand check owed: one Docker reply starting with a dash.
-453 review m024 on-track 2026-12-30: Refactor re-review edges after the final review and `step-names.ts` (`broken_tests` path) go beyond the ticket, to be named in its commit request. Needs a host install and refresh before its final review.
 
 454 merged 2026-12-30 as 64b4c6ca (local, not pushed; plugin 0.16.192), cleaned up. Hand checks owed: a reply to an other session, to a host worker, to an idle Docker worker (one starting with a dash).
 Limits: no DOM test of the reply boxes; no live herdr check; a docker run option missing from the fixed list refuses every Docker reply.
@@ -229,8 +226,7 @@ App showed another chat as this manager (user, 2026-12-30): herdr has session a2
 `transcriptSession` (manager-page.ts) trusts the pane's session, so the chat is wrong and a pending approval is never found (no Approve buttons). Assumed, unverified: that run inherited the pane from this terminal and reported itself to herdr.
 Second possible weakness, unconfirmed: the page reads the screen once per push and does not retry while the snapshot is unchanged. No task written yet: waits for the user.
 
-453 q010 answered 2026-12-31 (user's choice, after a plan review): keep the general `advanceOffPlan` change in plan.ts (off-plan success edge to an off-plan agent is followed, every workflow); Refactor only: success edge from each builder to the cold review, and the two "re-review" edges to @reviewer removed (replaces their acceptance in m024). Known limits, follow-up not written: repeated off-plan rounds reuse the same handoff file; the two-cold-round limit is not enforced in code.
 Wrong chat in the app: the user's herdr restart relinked w1:p1F to aca736ab. Likely cause, in the code-graph repo: the unattended skills update starts its runner and `claude -p` with the whole environment (code-graph.cjs `DO`, `zO`), HERDR_* included. Not read: herdr's own hook (sandbox and auto mode refused). Fix not planned yet: waits for the user.
-Fix ticket for the wrong chat: code-graph task 115 (its own repo and queue, not this epic), written 2026-12-31, not started. App safeguard: not planned. 453 q011: host install and refresh done, script copies compared equal.
+Fix ticket for the wrong chat: code-graph task 115 (its own repo and queue, not this epic), written 2026-12-31, not started. App safeguard: not planned.
 
-455 added by the user 2026-12-31; user: start it once 453 is merged and commit its task file (local, no push). Needs the worker image rebuilt first.
+455 added by the user 2026-12-31; user: start it once 453 is merged and commit its task file (local, no push). 453 merged, task file committed 2026-12-31.
