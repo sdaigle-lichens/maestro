@@ -12,11 +12,11 @@ read-only to it. It commits on `<BRANCH>` in `<WT>` as below, except:
 | Step | In a container |
 | --- | --- |
 | 3 | Skip: against a stale `<DEFAULT>` a rebase reports "up to date" and does nothing. A container never rebases. It brings the default branch in only by merging the commit the manager hands over in its merge turn (**The merge turn**); outside it, never merge `<DEFAULT>` |
-| 4 | Never read the version from `<DEFAULT>` or bump here (a bump on a stale base): name the project's version rule in the `Merge request:` so the host applies it in the merge turn |
+| 4 | When the project requires a version bump, make it in your own commit, but never pick the version from your view of `<DEFAULT>` (it can be stale). In the merge turn, after merging the handed commit, check it again against the handed commit (**The merge turn**, step 3) |
 | 6 | As section 6's table: with a merge to come, run nothing here; with a pull request, run it here |
-| 7 | The done report goes out once, after step 2's commit, naming it; never one on uncommitted work (Step 6 sent none). With a merge to come it says `full verification left to the landing`, never a result you do not have; the later `Merge request:` still goes. A pull request also reports once, after the commit. A commit refused or impossible: a blocked report (no `Outcome: done` line) saying so. The manager's acknowledgement starts your merge turn |
+| 7 | The done report goes out once, after step 2's commit, naming it; never one on uncommitted work (Step 6 sent none). With a merge to come it says `full verification left to the landing`, never a result you do not have; the later `Merge request:` still goes. A pull request also reports once, after the commit. A commit refused or impossible: a blocked report (no `Outcome: done` line) saying so. The manager's acknowledgement makes the task eligible for your merge turn; the manager gives it |
 | 8 | Skip: `switch-back` refuses in a container |
-| 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the host-side `excluded merge` command, which the host session runs (it only prints) to get the exact `!` line on the installed plugin's copy. In an epic, send the manager a report starting `Merge request:` (user style, no background story) naming the task, the commit and that command; outside one, give the user the command to run in a host session. Wait for the host's output and relay its `VERIFY` line |
+| 9 | Never merge here. One procedure: in an epic, do your merge turn first (**The merge turn**: commit approval, merge of the handed commit, `tested`, merge approval), then send the manager a report starting `Merge request:` (user style, no background story) naming the task and the commit. The manager runs the `docker-merge` step `merge-plan` prints on the host, and its outcome comes back as a `[manager message]` line. A Docker task outside an epic: link it to an epic first, as `merge`'s refusal prints, then follow the same procedure. A fallback a command prints (a `!` line for an older plugin, a stash apply command) still applies |
 
 ## Fewer calls
 
@@ -27,11 +27,14 @@ merges stay separate calls, each as its step says.
 ## Step 5: `pnpm refresh:runtime` runs on the host
 
 In a containerized worker never run `pnpm refresh:runtime` (its `.claude/scripts` are read-only). Once
-the plugin changes are complete, before the commit stop, ask once for exactly
+the plugin changes are complete, before the review, ask once for exactly
 `pnpm --dir <WT> refresh:runtime` (`<WT>` from `git rev-parse --show-toplevel`), run on the host with
-`!`, never plain `pnpm refresh:runtime`, which would refresh the main checkout. Under manager approval
-ask the manager, who relays it; else ask in your own pane. Wait for the reply that it ran, then re-run
-the parity test and the affected tests (not the full verification) before the commit request. A parity failure caused only by the
+`!`, never plain `pnpm refresh:runtime`, which would refresh the main checkout. Ask again only if a later
+fix changes plugin files or your merge turn conflicts in generated plugin files. Who to ask: a worker
+whose questions go to its manager files it as a `question` to the manager; any other worker in an epic
+with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. Wait
+for the reply that it ran, then re-run the parity test and the affected tests (not the full verification)
+before the review. A parity failure caused only by the
 missing refresh is never a red suite.
 
 ## The merge turn (a Docker worker's landing `288`)
@@ -40,11 +43,11 @@ A Docker worker's merge runs only git on the host: no `verify_command`, no `land
 other project command (except the default branch's own `landing.worktree_teardown`), with git hooks
 and fsmonitor off. It trusts instead the worker's full verification recorded for the exact commit:
 that `tested` run is the task's one full run. The order is always: commit approval, merge of the
-handed commit, `tested`, merge approval.
+handed commit (and, when needed, one version-only commit), `tested`, merge approval.
 
 1. The manager gives one worker at a time the turn (`approve --merge-turn <task> --base <sha>` hands over the host's default-branch SHA); the others wait. That turn usually also records the commit approval for `<BRANCH>`'s current commit (`410`): the turn's message says whether it did.
 2. Run the approval check for `<BRANCH>`'s current commit first (`approval-check --stop commit` with `git -C <WT> rev-parse HEAD`). Only when it fails, request the commit approval (`approval-request --stop commit`) and wait for it.
-3. Merge the handed commit, never rebase, with exactly `git -C <WT> merge <sha>`, alone in one Bash call: `<WT>` absolute, `<sha>` in full, no option but `--no-ff` or `--no-edit`. The landing gate accepts this one command under the commit approval; any other merge needs the merge approval. On a conflict, resolve it in `<WT>` and run `git commit` under the same approval (`git merge --continue` is refused).
+3. Merge the handed commit, never rebase, with exactly `git -C <WT> merge <sha>`, alone in one Bash call: `<WT>` absolute, `<sha>` in full, no option but `--no-ff` or `--no-edit`. The landing gate accepts this one command under the commit approval; any other merge needs the merge approval. On a conflict, resolve it in `<WT>` and run `git commit` under the same approval (`git merge --continue` is refused). When the project requires a version bump and your version is not higher than the handed commit's (read it from the handed commit, never from your view of `<DEFAULT>`), add one commit with only the version change; when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. That extra commit is not covered by the turn's approval: run the tests your change affects on the merge commit, then file `approval-request --stop commit` for the merge commit naming that run, and commit only once it is approved.
 4. Run `<STATUS> tested "<TASK>" --base <sha>`. It refuses unless the branch contains that SHA, runs the full verification in the container and records `{commit, base, result}`. A red result goes to the manager (section 6).
 5. Ask for the merge approval for the new commit (no commit approval of its own; the single merge approval and the merge-plan sequence are unchanged). `merge` refuses, changing nothing and printing the next step, when the record is missing, red, for another commit, or the default branch moved since `<sha>` in anything but bookkeeping (`status.json`, task and review files, `.claude/epics/**`, `scribe-output/**`, stamp-only skill version changes). A conflict outside `status.json` and `scribe-output/**` comes back to you with the merge undone.
 6. A branch that changes a file the host itself runs (`.claude/settings*.json`, `.claude/scripts/**`, `.claude/hooks/**`, a file a registered hook runs, `.claude/skills/**`, `.claude/agents/**`, `.claude/rules/**`, `.claude/maestro.json`, `.mcp.json`, `CLAUDE.md`, a tracked git hooks folder, plugin source run from the checkout, a file the worktree teardown could run) merges only with the user's recorded answer for that commit. `merge` finds these in git, not in your report; the manager asks with `approval-escalate --reason host-run-change`.

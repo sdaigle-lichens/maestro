@@ -218,8 +218,10 @@ describe("epic doorbell channel server (246) - QA probes", () => {
     const text = (await s.watch()).result.content[0].text as string;
     expect(text).toContain("Channel flag: OFF");
     expect(text).toContain("--dangerously-load-development-channels plugin:maestro@");
-    // `446`: the printed manager command compacts at 140k, and the channel flag stays last.
-    expect(text).toContain("claude --autocompact 140k --dangerously-load-development-channels plugin:maestro@");
+    // `446`: the printed manager command compacts at 140k, and the channel flag stays last; `452`: it resumes by name.
+    expect(text).toContain(
+      "claude --resume '<session name>' --autocompact 140k --dangerously-load-development-channels plugin:maestro@"
+    );
   });
 
   it("reads ON when two flag entries (maestro and design-studio) share the command line", async (ctx) => {

@@ -512,6 +512,21 @@ describe("a branch touching skills, plugin files or rules, and a conflict (410)"
     expect(git(wt, "rev-parse", "HEAD^2")).toBe(handed);
   }, 60_000);
 
+  it("a version-only commit after the handed merge is refused under the turn's approval and passes under a new commit record for the merge commit (452)", () => {
+    approvedAtBase();
+    commitFile(wt, "work2.txt", "more\n");
+    expect(approveTurn().status).toBe(0);
+    expect(bash(theMerge(), DOCKER)).toBeNull();
+    git(wt, "merge", "--no-edit", handed);
+    const mergeCommit = head(wt);
+    fs.writeFileSync(path.join(wt, "version.txt"), "1.0.1\n");
+    git(wt, "add", "--", "version.txt");
+    const versionCommit = cmd("git", "-C", wt, "commit", "-m", "bump version");
+    expectCommitStop(bash(versionCommit, DOCKER));
+    seed("approved", mergeCommit);
+    expect(bash(versionCommit, DOCKER)).toBeNull();
+  }, 60_000);
+
   it("a failed write leaves the turn given, says so and names the request", () => {
     approvedAtBase();
     commitFile(wt, "work2.txt", "more\n");
@@ -542,6 +557,25 @@ describe("the steps typed to a Docker worker, and the texts that state them (410
 
     const host = mergeTurnSteps(TASK, wt, handed, true);
     expect(host).toContain("(1) get the commit approval for your branch's current commit");
+  });
+
+  it("452: the version-only step sits before tested for a Docker worker, and before advance-branch for a host worker", () => {
+    const docker = mergeTurnSteps(TASK, wt, handed);
+    const host = mergeTurnSteps(TASK, wt, handed, true);
+    const VERSION = "add one commit with only the version change";
+    const dv = docker.indexOf(VERSION);
+    expect(dv).toBeGreaterThan(docker.indexOf("merge the handed commit"));
+    expect(dv).toBeLessThan(docker.indexOf("(4) run the project's full suite"));
+    expect(docker).toContain("read it from the handed commit, never from this checkout's view of the default branch");
+    const ask = docker.indexOf("approval-request");
+    expect(ask).toBeGreaterThan(dv);
+    expect(ask).toBeLessThan(docker.indexOf("(4) run the project's full suite"));
+
+    const hv = host.indexOf(VERSION);
+    expect(host.indexOf("(3) merge the handed commit")).toBeLessThan(host.indexOf("(4) on the still-detached HEAD"));
+    expect(hv).toBeGreaterThan(host.indexOf("(4) on the still-detached HEAD"));
+    expect(hv).toBeLessThan(host.indexOf("(5) move your branch to that last commit"));
+    expect(hv).toBeLessThan(host.indexOf("(6) run the project's full suite"));
   });
 
   it("the land-the-task Docker reference and the manager's Docker reference give the approval check first", () => {

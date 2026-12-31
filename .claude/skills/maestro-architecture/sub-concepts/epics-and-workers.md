@@ -82,7 +82,7 @@ At each launch and resume the launcher carries the host user's `statusLine` obje
 ## Host commands a container prints or needs
 
 - **`worktree` and `freeform-check` are plain commands in a Docker worker (`324`).** With `MAESTRO_WORKER_RUNTIME=docker`, `excluded worktree` and `excluded freeform-check` print `node .claude/scripts/maestro-task-status.cjs --project <main> <id>` with no `! `, from the main checkout's own copy. The container's Bash sandbox is off, so the worker runs it itself, alone in its call. Every other id keeps the protected `!` line. Code: `protectedCommandWithWhy` (`protected-plugin.ts`).
-- **Runtime refresh (`258`).** A containerized worker asks, once and before its commit stop, for exactly `pnpm --dir <its task worktree, absolute> refresh:runtime` on the host (a plain `pnpm refresh:runtime` would refresh main), through the manager under manager approval, else in its own pane. It waits, re-runs the parity test and the affected tests, and only then sends the commit request green.
+- **Runtime refresh (`258`).** A containerized worker asks, once its plugin changes are complete and before the review, for exactly `pnpm --dir <its task worktree, absolute> refresh:runtime` on the host (a plain `pnpm refresh:runtime` would refresh main), and again only if a later fix changes plugin files or its merge turn conflicts in generated plugin files (`452`). Who to ask: a worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. It waits, re-runs the parity test and the affected tests, and only then goes on to the review.
 
 ## Prune button (`263`)
 

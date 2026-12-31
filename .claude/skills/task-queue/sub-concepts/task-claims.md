@@ -153,7 +153,7 @@ checkout. It never pushes; pull requests are in [Landing](landing.md#pull-reques
 - **Conflict:** the merge is aborted, main is exactly as before, and the files are listed with how to resolve (merge the base into
   the branch inside the worktree, commit, ask again). The orchestrator never resolves one unasked. `082`: when every conflicting
   file is a generated plugin lib or its `.claude/scripts/lib` mirror, it names the resolution instead: resolve `src/core`, run
-  `pnpm refresh:runtime`, run `parity.test.ts`, commit, merge again.
+  `pnpm --dir <worktree> refresh:runtime` (asked for on the host by a session that cannot run it, `452`), run `parity.test.ts`, commit, merge again.
 - **Success:** `git worktree remove` (no `--force`), `git branch -d`, stale `worktree.json` pointers dropped, and `markMerged`
   clears the `unmerged` flag (`146`); if that fails it names `mark-merged <task>`.
 - **Kept for a recorded worker (`238`).** While an unfinished worker is recorded for the task, `merge` and `mark-merged` keep the

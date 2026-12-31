@@ -169,9 +169,18 @@ function handedMergeFolder(worktree: string): string {
  * handed commit, `tested`, merge approval. `410`: a Docker worker first runs the approval check for the commit
  * stop and requests the approval only when the check fails, since the manager's hand-over may have recorded it.
  * `315`: a host worker merges on a HEAD detached at its branch's tip, then moves the branch with the `218`
- * advance-branch command its prepare step granted, before `tested`.
+ * advance-branch command its prepare step granted, before `tested`. `452`: when the project requires a version
+ * bump, a version that is not higher than the handed commit's gets one version-only commit before `tested`, under
+ * a new commit approval for the merge commit (the turn's approval does not cover it). A host worker makes it on the
+ * still-detached HEAD, before advance-branch: its sandbox cannot update its branch once HEAD is back on it. Text only.
  */
 export function mergeTurnSteps(task: string, worktree: string, base: string, host = false): string {
+  const name = path.basename(task);
+  const versionStep = (approval: string) =>
+    "if the project requires a version bump for your changed files and your version is not higher than the handed commit's " +
+    "(read it from the handed commit, never from this checkout's view of the default branch), add one commit with only the version change; " +
+    "when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. " +
+    `That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved; `;
   if (host) {
     const num = worktreeBranchFor(task)?.replace(/^task-/, "") ?? "NNN";
     return (
@@ -179,20 +188,22 @@ export function mergeTurnSteps(task: string, worktree: string, base: string, hos
       `(2) detach HEAD at that commit: git -C ${handedMergeFolder(worktree)} switch --detach; ` +
       `(3) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
       "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); " +
-      "(4) move your branch to the merge commit with the advance-branch command your worktree's sandbox.excludedCommands lists, " +
+      `(4) on the still-detached HEAD, ${versionStep("ask for a new commit approval")}` +
+      "(5) move your branch to that last commit with the advance-branch command your worktree's sandbox.excludedCommands lists, " +
       `exactly as listed and alone in the call (node <installed plugin>/scripts/maestro-advance-branch.cjs --task ${num} --worktree ${worktree}); ` +
-      `(5) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${path.basename(task)} --base ${base}; ` +
-      "(6) when it is green, ask for the merge approval for the new commit."
+      `(6) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; ` +
+      "(7) when it is green, ask for the merge approval for the new commit."
     );
   }
   return (
     "(1) run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): " +
-    `node .claude/scripts/maestro-epic.cjs approval-check --task "${path.basename(task)}" --stop "commit" --commit <sha>; ` +
+    `node .claude/scripts/maestro-epic.cjs approval-check --task "${name}" --stop "commit" --commit <sha>; ` +
     "only when it fails, request the commit approval and wait for it; " +
     `(2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
     "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); " +
-    `(3) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${path.basename(task)} --base ${base}; ` +
-    "(4) when it is green, ask for the merge approval for the new commit."
+    `(3) ${versionStep(`file node .claude/scripts/maestro-epic.cjs approval-request --task "${name}" --stop "commit" --commit <merge commit> --file <report>`)}` +
+    `(4) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; ` +
+    "(5) when it is green, ask for the merge approval for the new commit."
   );
 }
 

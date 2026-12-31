@@ -210,7 +210,9 @@ describe("epic doorbell channel server (246)", () => {
       expect(id, text).toBeTruthy();
       // `446`: the UNKNOWN branch prints the manager launch command with the compaction flag, flag last.
       if (n === 1)
-        expect(text).toContain("claude --autocompact 140k --dangerously-load-development-channels plugin:maestro@");
+        expect(text).toContain(
+          "claude --resume '<session name>' --autocompact 140k --dangerously-load-development-channels plugin:maestro@"
+        );
       ids.push(id as string);
       await until(() => s.tests().length >= n);
     }

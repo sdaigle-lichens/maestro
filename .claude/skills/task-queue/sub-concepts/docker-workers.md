@@ -97,12 +97,13 @@ print "no message is needed" (chosen by `isContainerWorker`, `MAESTRO_WORKER_RUN
 | `watch <slug> [--for s] [--interval s]` | Read-only. One line per unacknowledged report or note and unanswered review request, waiting ones first, each once per run. Default 25 min, capped at 29 (under Monitor's 30); a manager with no working doorbell re-arms it. |
 | `add-worker ... --pane <id>` | Records the worker's pane; `show` prints it. |
 | `send --task <task.md> --file <message file>` (`326`) | Types one `[manager message] <text>` line into the recorded pane (whitespace folded). Manager only, host only; `close-worker`'s pane checks apply; exit 1 for anything but delivered. Never run `herdr pane run` with a message: the approval guard reads the quoted line as a command and refuses it. A NOT-delivered result (here, `review-verdict`, `answer`, `merge`, `merge-turn`) hands the user one `!` line. |
-| `[manager message]` marker | Pane input looks like user typing, so the marker says a manager wrote it. A worker never counts marked text as approval; a human review still prompts in the worker's own pane. |
+| `[manager message]` marker | Pane input looks like user typing, so the marker says a manager wrote it. A worker never counts marked text as approval. A permission prompt appears in the worker's own pane; a human review follows the approval stop, which sends it to the manager session when `approvals_in_manager` or `manager_approval` was recorded at launch (`452`). |
 | Review fallback | A containerized worker with a recorded manager does not fall back to a human review because the manager is missing from `ListAgents`. A host worker does. |
 
 **`pnpm refresh:runtime` (`258`).** `.claude/scripts` and `.claude/settings.json` are read-only in a container, so the
-worker asks once, before its commit stop, for `pnpm --dir <its task worktree> refresh:runtime` on the host, then re-runs
-the parity test and the affected tests, not the full verification (`298`). The full instruction is in land-the-task
+worker asks once, when its plugin changes are complete and before the review, for `pnpm --dir <its task worktree> refresh:runtime`
+on the host, and again only if a later fix changes plugin files or its merge turn conflicts in generated plugin files
+(`452`), then re-runs the parity test and the affected tests, not the full verification (`298`). Who to ask: a worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. The full instruction is in land-the-task
 step 5. When several requests wait at once, the manager gives the user one `!` line joining the commands with `&&`, in
 merge-plan order (`372`). `refreshRuntimeWords()` has no caller; it is not the instruction path.
 

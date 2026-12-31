@@ -316,6 +316,10 @@ export const KNOWN_HOOK_PACKAGES: Readonly<Record<string, string>> = {
   "ts-morph": "28.0.0",
 };
 
+/** `452`: who is asked for a refresh of the runtime, the same three cases in every text that says it. */
+export const REFRESH_WHO =
+  "A worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user.";
+
 /**
  * `179`: the instruction for a refresh of the tracked runtime (`pnpm refresh:runtime`). In a
  * containerized worker `.claude/scripts` and `.claude/settings.json` are mounted read-only by design,
@@ -323,24 +327,24 @@ export const KNOWN_HOOK_PACKAGES: Readonly<Record<string, string>> = {
  * in its own task worktree, so the request is ONE exact command naming that worktree by absolute path,
  * `pnpm --dir <worktree> refresh:runtime` (run in the main checkout it would rewrite main's config and
  * leave the worktree's mirrors stale). `worktree` is the worker's own top-level folder; absent, the words
- * say how to read it (`git rev-parse --show-toplevel`), never a guessed path. The request comes once the
- * plugin changes are complete and BEFORE the commit stop: the worker waits, then re-runs the parity test
- * and the tests its change affects (`298`: the full verification runs once, at the landing), and only then
- * sends the commit request with that result. A host worker keeps the
- * original wording (a sandboxed one still hands the user `! pnpm refresh:runtime`).
+ * say how to read it (`git rev-parse --show-toplevel`), never a guessed path. `452`: the request comes once the
+ * plugin changes are complete and BEFORE THE REVIEW, again only if a later fix changes plugin files or the merge
+ * turn conflicts in generated plugin files: the worker waits, then re-runs the parity test and the tests its
+ * change affects (`298`: the full verification runs once, at the landing), and only then goes on to the review.
+ * Who is asked has three cases (`REFRESH_WHO`). A host worker runs it itself; a sandboxed one asks the same way.
  */
 export function refreshRuntimeWords(env: Record<string, string | undefined> = process.env, worktree?: string): string {
-  if (!isContainerWorker(env))
-    return "run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)";
   const where = worktree?.trim();
+  if (!isContainerWorker(env))
+    return `run \`pnpm refresh:runtime\` in your worktree (a sandboxed agent asks for exactly \`pnpm --dir ${where || "<worktree>"} refresh:runtime\`, the user pasting it with the \`!\` prefix. ${REFRESH_WHO})`;
   const command = where
     ? `\`pnpm --dir ${where} refresh:runtime\``
     : "`pnpm --dir <worktree> refresh:runtime` with <worktree> the absolute path `git rev-parse --show-toplevel` prints in this session";
   return (
     "run `pnpm refresh:runtime` on the HOST, not in this container: `.claude/scripts` and `.claude/settings.json` are read-only here by design. " +
-    `Ask once, when your plugin changes are complete and BEFORE the commit stop, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout). ` +
-    "Under manager approval send that request to the manager, who relays it; with no manager, ask the user in your own pane. " +
-    "Wait until it is said to have run, then re-run the parity test and the tests your change affects, not the full verification (it runs once, at the landing), and only then send the commit request with the green result. " +
+    `Ask once, when your plugin changes are complete and BEFORE THE REVIEW, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout); ask again only if a later fix changes plugin files or your merge turn conflicts in generated plugin files. ` +
+    `${REFRESH_WHO} ` +
+    "Wait until it is said to have run, then re-run the parity test and the tests your change affects, not the full verification (it runs once, at the landing), and only then go on to the review with the green result. " +
     "A parity failure caused only by the missing refresh is never reported as a red suite"
   );
 }

@@ -11,7 +11,8 @@ yourself only as **Cleaning up after a finished worker** (cleanup.md) says: a Do
    per task not merged yet (merged rows: `EPIC-decisions.md`): merge order, base branch (the default
    branch is what `origin/HEAD` points at, never a guessed main or master; with origin/HEAD unset,
    landing refuses until the user runs `git remote set-head origin --auto`), who bumps shared version
-   files (e.g. "whoever merges bumps"), and the touched surfaces it shares
+   files (when the project requires a bump, each worker in its own commit, checked again against the
+   handed commit in its merge turn), and the touched surfaces it shares
    with siblings (each task's `## Touched surfaces`; a version or generated file always counts as shared).
    Missing or stale: write it and show the user; a remaining row citing a moved task is not
    stale.
@@ -108,8 +109,8 @@ yourself only as **Cleaning up after a finished worker** (cleanup.md) says: a Do
 
       **Docker runtime.** With `"worker_runtime": "docker"` (default `"host"`), `ready` prints a
       `node .claude/scripts/maestro-worker-runtime.cjs run ...` launch line instead: read
-      [docker-workers.md](docker-workers.md) before you run it, and when the launcher
-      prints a setup, image or `maestro worker:` message, when the user sets up or asks about the Docker
+      **Launching a Docker worker** in [docker-workers.md](docker-workers.md) before you run it. Read the
+      whole file when the launcher prints a setup, image or `maestro worker:` message, when the user sets up or asks about the Docker
       runtime or one of its settings, or when a container command refuses with `out of date in this
       container`.
    3. `maestro-epic.cjs add-worker <slug> "<worker name>" --task <task.md> --pane <pane id>`, with the
@@ -119,9 +120,10 @@ yourself only as **Cleaning up after a finished worker** (cleanup.md) says: a Do
 
    If a herdr command fails part way, stop spawning, record nothing for that task, and use the fallback
    for it and the rest.
-5. **Tell the user** which workers started, that each worker's permission prompts and reviews appear
-   in its own herdr tab (herdr's sidebar shows the ones blocked on them), and that you never answer
-   them on a worker's behalf.
+5. **Tell the user** which workers started, that each worker's permission prompts appear in its own
+   herdr tab (herdr's sidebar shows the ones blocked on them), that its reviews and approvals appear in
+   this manager session when `approvals_in_manager` or `manager_approval` was recorded at its launch
+   (else in its tab too), and that you never answer a permission prompt on a worker's behalf.
 
 **Fallback (no herdr, not running inside herdr, or the server is unreachable).** Do not fail and do
 not try to install or start it. For a host task, run its prepare command first (step 4.0, with the same
@@ -136,6 +138,13 @@ outside the project. Record a worker with `add-worker` only once the user says t
 **A spawned worker that never claims its task** is listed by `ready` as "spawned as ..., not claimed
 yet" and keeps its slot. If its name has no live `ListAgents` entry, ask the user whether it failed to
 start; on yes, `maestro-epic.cjs remove-worker <slug> "<worker name>"` frees the task for the next spawn.
+
+**A launch failure (`launch-failed`, `fNNN`).** The Docker launcher refused to start a worker before its
+container started (nothing ran) and filed an inbox entry. Read its file: it names the task, the worker, the
+reason, the launcher's message and the recovery steps. Fix the cause with the user (a missing token, image
+or setting is the user's to set up), run the printed `remove-worker` and relaunch lines as step 4 above
+does (a new tab, then `add-worker`), then `ack` the entry. A second refusal for the same reason adds no
+entry while this one waits.
 
 **A Docker worker whose session stopped** is resumed, not started over: when `ready` or `show` prints a
 resume line under its task, read **Resuming a worker whose session stopped** in

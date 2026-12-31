@@ -1,10 +1,10 @@
-# Containerized (Docker) workers: replies, merges, cleanup and questions
+# Containerized (Docker) workers: replies, merges and cleanup
 
 Read from the manager skill's event table (SKILL.md) for a worker whose runtime **recorded at
 launch** is `docker` (`show` prints `worker runtime: docker` under its task, `reports` under each of
 its entries), never because of the project's current `worker_runtime`. Read it before you reply to
 such a worker or tell it anything, resume it, give it its merge turn, merge its task, close or clean up
-after it, or answer its question (`qNNN`). `maestro-epic.cjs <args>` means
+after it. Its question (`qNNN`) is [worker-question.md](worker-question.md)'s. `maestro-epic.cjs <args>` means
 `node "<manager skill dir>/../../scripts/maestro-epic.cjs" <args>`. A section named in bold is this file's when no
 file is named beside it, and the manager skill's (SKILL.md) when this file has none by that name.
 
@@ -16,7 +16,7 @@ each worker at launch, and that worker is governed by its recorded value, never 
 that worker and launch a new one). `show` prints the recorded runtime under each task's worker
 (`worker runtime: docker` or `host`) and `reports` under each entry from a Docker worker. For a worker
 recorded `docker`, read this file before you reply to it or tell it anything, resume it, give it its merge
-turn, merge its task, close or clean up after it, or answer its question (`qNNN`). A worker recorded `host` never needs it; one with no
+turn, merge its task, close or clean up after it (its question: [worker-question.md](worker-question.md)). A worker recorded `host` never needs it; one with no
 recorded runtime (launched before `181`): ask the user which runtime it ran in.
 
 ## How it reaches you
@@ -79,10 +79,11 @@ minute for a stopped session's heartbeat to lapse and run `worktree` again).
 ## Merging its task
 
 A containerized worker never merges into the default branch: its view of the main checkout's git state can be stale, so
-`merge` and `switch-back` refuse in a container. It commits on its task branch, gets the merge
-approval, and sends a report starting `Merge request:` naming the task and the commit. The merge runs
-**on the host**, by you or the user: run the `excluded merge` command the report names (it only prints)
-and hand the user the printed `!` line, which runs the installed plugin's copy, never the project's.
+`merge` and `switch-back` refuse in a container. One procedure, on both sides: in an epic the worker does
+its merge turn first (**Its merge turn**: commit approval, merge of the handed commit, `tested`, merge
+approval), then sends a report starting `Merge request:` naming the task and the commit. The merge runs
+**on the host**, by you: the `docker-merge` step `merge-plan` prints (below). A Docker task outside an epic
+is linked to an epic first, as the refusal prints, then follows the same procedure.
 
 A container cannot move the host's branches (a `reference-transaction` hook and read-only ref mounts), a
 report counts only the task's own commits, and a container refuses a stale `status.json`, epic
@@ -100,7 +101,7 @@ it when a container refuses or the user asks about them.
 
 In **Merging a worker's task** (merging.md), step 3: A Docker worker's merge (`288`) is the `docker-merge` step `merge-plan` prints (`330`), a sandbox exclusion that runs only git on the host. Run the command `merge-plan` prints for it, alone in its call, once the user's merge answer for that exact commit is recorded; it prints no `!` line then. With local changes to set aside it ends in `--set-aside <path>...` (`388`): that one command stashes them into `maestro-merge-task-NNN`, merges and restores them, so there is no separate set-aside or stash-restore step and no git command of yours around it. A conflict on its restore keeps the stash and prints the `git -C <top> stash apply <sha>` command for each kept entry: give those commands to the user and stop, never drop the stash. It refuses when the paths are not the ones the plan finds now: run `merge-plan` again. A sandboxed host `merge` of a Docker task refuses and names `docker-merge`: do not retry it. A project on a plugin older than 0.16.106 gets `!` lines instead.
 
-For a Docker worker's task the host's `merge` runs only git: no verify_command, no landing.regenerate, no project command except the default branch's own `landing.worktree_teardown` when one is set, hooks and fsmonitor off. It refuses and prints the next step when the record is missing, red, for another commit, or the default branch moved in anything but bookkeeping. When git shows the branch changes a host-run file (settings, scripts, hooks, skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, plugin source, and, with a `landing.worktree_teardown` set, a file it could run: a justfile, Makefile, `package.json`, compose file or script), ask the user with `approval-escalate --task <task> --stop merge --commit <sha> --reason host-run-change`; only the user's answer counts. The test record is the worker's claim: a false one can put broken code on the default branch, never make the host run code. A Docker task in no epic has nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none, `link <epic> <task>`, then `merge-turn`).
+For a Docker worker's task the host's `merge` runs only git: no verify_command, no landing.regenerate, no project command except the default branch's own `landing.worktree_teardown` when one is set, hooks and fsmonitor off. It refuses and prints the next step when the record is missing, red, for another commit, or the default branch moved in anything but bookkeeping. When git shows the branch changes a host-run file (settings, scripts, hooks, skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, plugin source, and, with a `landing.worktree_teardown` set, a file it could run: a justfile, Makefile, `package.json`, compose file or script), ask the user: run the line `node .claude/scripts/maestro-task-status.cjs excluded approval-escalate` prints, with `--task <task> --stop merge --commit <sha> --reason host-run-change` appended, alone in its call; only the user's answer counts. The test record is the worker's claim: a false one can put broken code on the default branch, never make the host run code. A Docker task in no epic has nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none, `link <epic> <task>`, then `merge-turn`).
 
 ## Its merge turn
 
@@ -113,7 +114,7 @@ recorded manager, the last commit-stop record an approval with no pending escala
 approved commit or the single commit made directly on top of it. A branch that touches skills, plugin files or
 rules is recorded too; the merge stop for it is unchanged. Otherwise, or when the write fails, the turn is
 still given, nothing is recorded, and the output says so: the worker requests the commit approval as before,
-and you judge it as usual. The turn alone never counts as an approval. The worker's order is the same either way: it runs its approval check for the commit stop first, sends a commit approval request only when it fails, then merges the handed commit, runs `tested` and asks for the merge approval.
+and you judge it as usual. The turn alone never counts as an approval. The worker's order is the same either way: it runs its approval check for the commit stop first, sends a commit approval request only when it fails, then merges the handed commit, runs `tested` and asks for the merge approval. When the project requires a version bump and its version is not higher than the handed commit's, it adds one version-only commit before `tested`: that commit is not covered by the turn's approval, so it files a new `approval-request --stop commit` for the merge commit, naming the affected-test run on it. Judge it as any commit request (**Answering an approval request**, approvals.md).
 
 A Docker worker launched with an older plugin version keeps the older gate, which asks for a merge
 approval at step 2: after you give the turn, stop it and relaunch it with `--resume` (the turn stays
@@ -136,37 +137,3 @@ Step 2: `finish-worker` also removes the kept conversation folder (`~/.cache/mae
 **A Docker worker's worktree and branch (`330`).** A sandboxed `finish-worker` that cannot write git's worktree entry never starts `git worktree remove` (`339`): the worktree stays intact and it names the exempt form. After the record step, run the form `node .claude/scripts/maestro-task-status.cjs excluded finish-worker` prints, with `<slug> "<worker name>"` appended, alone in its call (the sandbox exclusion matches only that form). It removes the merged task's worktree (no `--force`; a folder holding only OS junk such as `.DS_Store`, `Thumbs.db` or `desktop.ini` counts as gone) and deletes branch `task-NNN` with `-d`, and nothing else: no teardown, no compose call, no record change. It refuses and names the cause for a worker whose recorded runtime the host launch record contradicts, a task not recorded as merged, a branch not merged into the main checkout's HEAD, or a worktree that is not the task's own. Where both are already gone it says so and exits 0. Do not give the user a `git worktree remove` line for a Docker worker.
 
 Step 3, the prune: you run it yourself (`339`): run the form `node .claude/scripts/maestro-task-status.cjs excluded worker-prune` prints, alone in its call with a long timeout (600000 ms); when it starts with `! ` the exclusion is not in effect, so run the plain `node .claude/scripts/maestro-worker-runtime.cjs prune` in your session instead. The pinned prune does not check finished workers' compose services (it says so and names the plain prune for them). It removes this project's worker images except the current tag and stopped worker containers, never an image a running container uses, another project's image or a non-worker image, and prints what it removed and the space freed. An older unlabelled image is listed as `skipped` with the exact `docker rmi <image>`: show that line to the user, who runs it if they want it gone; you never run a `docker rmi` yourself. A sandbox error from the prune is handled by the single `!` command of step 2, never by a retry. `prune --dry-run` only lists. Outcomes: `nothing needed removing` (exit 0); `nothing was checked or removed (docker could not be reached)` (exit 0); a refused removal or failed docker query names each one and exits 1: show the reason lines to the user and do not retry blindly.
-
-## A worker's question (`question`, `qNNN`)
-
-A covered Docker worker (`manager_approval` recorded for it, containerized) sends every question that is
-not an approval stop here as an inbox entry `qNNN` (`reports` and `show` list it until it is answered; `ack`
-refuses it): a confidence-check clarification or stop, a design-check question, an unroutable HANDOFF
-label, a `blocked` verdict, any "ask the user". Read the entry's question file (`reports` prints a short one), never code. A
-question the gate filed from the worker's `AskUserQuestion` lists its options with their trade-offs and
-what the worker would do unanswered: escalated, it goes to the user unchanged. A plain question file is in
-agent style (what is blocked, the options, the worker's pick): escalated, restate it in user style, keeping its
-facts and every option.
-
-1. **Answer from what you have:** `EPIC.md` decisions and goal (`EPIC-decisions.md` for moved
-   points), the ticket, the sibling tickets and their reports. **Design and confidence decisions are yours:** choosing among the design options a worker
-   presents (a design-check question or a design-approval stop) and answering a confidence-check
-   clarification. Decide them only from the worker's written proposal (its options, the alternatives
-   it rejected and their trade-offs), `EPIC.md`, the ticket and the sibling tickets, never from code;
-   a proposal too thin to choose from gets an answer asking for the missing options or trade-offs.
-   You choose among the options presented; you never write the worker's implementation yourself. A ticket
-   criterion saying "the user approves" at a design stop is met by your recorded answer, unless the
-   stop falls in the user-only list. For a `blocked` verdict, say whether it can be resolved by a
-   rerun or a step on the host, or hand the user the exact step (the worker cannot reach the user).
-2. **Escalate to the user only** for the user-only list (**Rules that never bend**), which always wins
-   over step 1, or when the question is not settled by the proposal, the epic's decisions, the ticket
-   or the sibling results. Ask the user in this session, then relay the answer. Do not guess to avoid
-   asking.
-3. **Record it:** write the answer text to a file and run
-   `maestro-epic.cjs answer --task <task.md> --file <answer file>`
-   (`--id qNNN` for an older one). It logs the answer, writes it into the task file's `## Manager answers`
-   section (so a resumed worker does not ask again) and types a `[manager message]` line into the worker's
-   pane itself, so you do not send it again. If it prints NOT delivered, hand the user the `!` line or the
-   text it prints.
-4. **An answer is never an approval.** It never stands in for a `human review`, commit or merge stop; those
-   stay approval records (**Answering an approval request**, approvals.md).

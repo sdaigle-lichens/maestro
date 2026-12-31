@@ -8,7 +8,7 @@ Read from the manager skill's event table (SKILL.md) for every report a worker s
 For each worker message ("report r003 for 087-... is in <file>", or a doorbell event or fallback `watch` line naming it) or unacknowledged report:
 
 1. **Read the report file**, not the message (`reports` prints a short one under its line: that is the
-   file read; open the file only when it says to). A worker report must name the **commit**, **what was run on it and the result**, and say either `full verification green on it` or `full verification left to the landing`. Both are complete: acknowledge the second too, which for a Docker worker that merges starts its merge turn (a host worker gets the turn when `merge-plan` says its branch conflicts). Never ask for a full run before the landing. A done report without these, or with a known failing or partly run test, is not acknowledged as done: ask the worker for them. This does not apply to a blocked report: never ask a blocked worker for a commit or results (**A worker's blocked report**).
+   file read; open the file only when it says to). A worker report must name the **commit**, **what was run on it and the result**, and say either `full verification green on it` or `full verification left to the landing`. Both are complete: acknowledge the second too, which for a Docker worker that merges makes the task eligible for its merge turn (step 3; a host worker gets the turn when `merge-plan` says its branch conflicts). Never ask for a full run before the landing. A done report without these, or with a known failing or partly run test, is not acknowledged as done: ask the worker for them. This does not apply to a blocked report: never ask a blocked worker for a commit or results (**A worker's blocked report**).
 2. **Acknowledge it:** `maestro-epic.cjs ack <slug> <id>`. A done report needs no reply (the worker does
    not wait for one); reply one line to the sender only when you ask something of it or it waits (a
    blocked report, a merge request). Messages have no delivery receipt; the recorded ack is the only proof, and an unacknowledged report is listed
@@ -32,6 +32,9 @@ For each worker message ("report r003 for 087-... is in <file>", or a doorbell e
      `post-mortem-add`.
    - **A finding about several agents** (a skill gap, a bad handoff, a wrong tool): suggest a
      `maestro-team-meeting`; run one when the user asks. Read **Applying team-meeting changes** ([other-epics.md](other-epics.md)) before applying it.
+   - **A merge turn.** For a Docker worker's done report that leaves the full verification to the landing, read
+     merging.md and give the turn with the pinned `approve --merge-turn` form (**Its merge turn**,
+     containerized-worker.md), unless another task holds the turn or a small fix of yours is uncommitted.
    - **A merge.** A merge needs one green full run on the exact code merged; never run the suite again yourself. Docker worker: the green `tested` record of its merge turn is that run, so run nothing on the host after the merge. Host worker: accept the line `merge` printed, `VERIFY PASSED`, or `VERIFY SKIPPED` naming the commit recorded green. Do not acknowledge the merge, or offer the next merge in the plan, before you have that. Never approve a red suite "pending the test step".
    - **Nothing:** note the decision in `EPIC.md` if it affects later tickets (one line, **Settled decisions**).
 4. **Tell only the affected sessions**, by name, what changed and what you ask of them. Never edit a
@@ -52,7 +55,7 @@ A worker whose agent stopped `blocked` (a setup or environment problem it cannot
 service that will not start, missing credentials) sends you an ordinary inbox report and waits for your
 answer. Recognise it by its content: it names the blocked agent, what it needs and why, and carries no
 commit or verification line. It has no prefix. Read the report file, never code (**Small fixes** aside). A covered containerized
-worker sends its `blocked` verdict as a `question` instead (**A worker's question**, containerized-worker.md).
+worker sends its `blocked` verdict as a `question` instead (**A worker's question**, worker-question.md).
 
 1. **Answer it:** say whether the block is resolved by a rerun or a step on the host, or hand the user the
    exact step. Resolve an environment problem you can fix without doing task work yourself (for example the

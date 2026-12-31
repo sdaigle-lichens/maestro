@@ -104,14 +104,16 @@ describe("Docker worker report: one done report after the commit (428)", () => {
     expect(docker).toContain("**No end skill commits:** Run the exact command `done` printed");
   });
 
-  it("host: the report text is unchanged (no end-skill branch, the same send-then-complete order)", () => {
-    expect(host.startsWith("Step 6, the epic report.\n\nRun the exact command `done` printed, with the report")).toBe(
-      true
-    );
+  it("host (452): the same one-report rule, so an end skill that will commit gets no report before its commit", () => {
+    const endSkillBranch = host.split("**No end skill commits:**")[0];
+    expect(endSkillBranch).toContain("An end skill (Step 7) commits the work");
+    expect(endSkillBranch).toContain("run no report now, on uncommitted work");
+    expect(endSkillBranch).not.toContain("Run the exact command");
+    expect(host).toContain("**No end skill commits:** Run the exact command `done` printed");
     expect(host).toContain("Then complete the mark-task-done task.");
-    expect(host).not.toContain("An end skill (Step 7) commits the work");
-    expect(host).not.toContain("blocked report");
     expect(host).toContain("**On `report REFUSED` for naming no commit on the task branch**");
+    expect(host).not.toContain("leave the report and the mark-task-done task to it");
+    expect(docker.startsWith(host)).toBe(true);
   });
 
   it("a Docker worker's pull request also reports once, after the commit (container landing reference)", () => {

@@ -74,7 +74,9 @@ worker still starts.
 
 A Docker worker is listed in herdr's agents pane like a host worker, with its live state: `working`
 during a turn, `idle` when it waits for input (including while it waits for its manager), and `blocked`
-on a permission prompt or a question to the user, which the user answers in that worker's own herdr tab.
+on a permission prompt or a question to the user. Permission prompts appear in the worker's own herdr tab,
+where the user answers them; its reviews and approvals appear in the manager session when
+`approvals_in_manager` or `manager_approval` was recorded at its launch.
 A resumed worker is tracked the same way. The entry is released when the worker stops, crashes or is
 stopped. Without herdr, or outside a herdr pane, nothing is shown and the launch is unchanged. Use the
 sidebar to see which Docker worker needs you.
