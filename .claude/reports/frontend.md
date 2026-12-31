@@ -6,6 +6,7 @@ result: <the outcome, one sentence>
 checks: <each check, its result and the commit or tree>
 not run or failed: <check and reason, or "none">
 doubts: <open points that could change a decision; or "none">
+preview: <change visible in the app: "main session: run `just preview <worktree> <port>` in the background, put http://127.0.0.1:<port>/?project=maestro#/<page> in the direction review"; else "none">
 HANDOFF: <label>
 ```
 
