@@ -18,3 +18,17 @@
 | `handoff.edit` | edit `.claude/handoffs/<sender>/<receiver>.md` |
 | `report.edit` | edit `.claude/reports/<id>.md`; if `reports` has no entry for the agent, add `{ "id": "<agent>" }` |
 | `gate.change` | set `start_skills.maestro`, `start_skills.to_maestro_tasks`, `start_skills.maestro_manager`, `end_skills.maestro`, `end_skills.maestro_manager` (ordered skill ids) or `use_maestro_tasks` |
+
+## Places with no proposal kind
+
+A participant cannot propose these. They are for a fix chosen with the fix-placement guide, a replacement the user
+took in the meeting included.
+
+- **New rule:** write `.claude/rules/<id>.md`. For a rule limited to a folder, start the file with `paths:`
+  frontmatter listing its globs (`- "<folder>/**"`); without it, every session loads the rule.
+- **Orchestrator text:** edit `.claude/skills/maestro/SKILL.md`, only outside the `Maestro:` marker pairs.
+
+## After the change
+
+Run `/maestro-update` after a hand edit of `.claude/maestro.json`, or when an agent, skill or workflow changed. In a
+team meeting its last step does this, once.

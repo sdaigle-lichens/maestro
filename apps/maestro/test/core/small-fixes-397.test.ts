@@ -115,7 +115,10 @@ describe("maestro-manager: small fixes (397) - the reference and its pointers", 
   it("the single-line note names the change and the commit, and the post-mortem decision is fix", () => {
     expect(small).toMatch(/\*\*One line to the user\*\*, naming the change and the commit/);
     expect(small).toMatch(/recorded as `fix`, with the commit in its note/);
-    expect(small).toMatch(/post-mortem-decide <slug> fix <id>\.\.\. --note "<commit>: <what changed>"/);
+    // 460: the note names the changed file first, the commit last.
+    expect(small).toMatch(
+      /post-mortem-decide <slug> fix <id>\.\.\. --note "<changed file>: <what changed> \(<commit>\)"/
+    );
     expect(small).toMatch(/recorded as `task`, with the ticket in its note/);
     expect(small).toMatch(/\*\*`EPIC\.md`\*\* only when the fix affects later tickets \(a lone-task scope has none\)/);
   });

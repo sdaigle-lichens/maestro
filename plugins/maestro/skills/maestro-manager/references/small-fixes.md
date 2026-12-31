@@ -76,9 +76,9 @@ exactly those files.
 ## Leave a note
 
 - **One line to the user**, naming the change and the commit.
-- **A post-mortem item** is recorded as `fix`, with the commit in its note:
-  `maestro-epic.cjs post-mortem-decide <slug> fix <id>... --note "<commit>: <what changed>"`. One whose fix
-  became a ticket instead (a failed check included) is recorded as `task`, with the ticket in its note.
+- **A post-mortem item** is recorded as `fix`, with the commit in its note, after the changed file:
+  `maestro-epic.cjs post-mortem-decide <slug> fix <id>... --note "<changed file>: <what changed> (<commit>)"`.
+  One whose fix became a ticket instead (a failed check included) is recorded as `task`, with the ticket in its note.
   **Record it once, only now**, also when the user chose `fix` in a review: the command refuses a second
   decision on an item, so one recorded before the commit can no longer take the commit or become `task`.
   With neither a commit nor a ticket, leave it `unreviewed`; when the user chose it in a review, say why.

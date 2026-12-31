@@ -88,9 +88,20 @@ Every `maestro-team-meeting.cjs` command prints one line of JSON.
    - `approval`: needs the user's approval.
    - `blocked`: report its `note` to the user. Examples: a plugin agent cannot be edited until forked (propose `agent.fork` first, then re-run the meeting); a rule listed in maestro.json cannot be deleted or folded into an agent (propose `rule.move`, or use the app's `/rules` view).
 
-7. **One batch of approvals.** Show the `approval` rows as a compact table (id, from, change,
-   one-line rationale) and, in the same message, the `auto` rows so the user can veto one. Ask once
-   with `AskUserQuestion`: approve all, approve some (the user names ids), or reject all.
+7. **One batch of approvals.** First check each `approval` and `auto` row against
+   [fix-placement.md](../maestro-post-mortem/references/fix-placement.md) (you read it, participants
+   do not). When it points to another place, show that replacement beside the row, with the one-line
+   justification it asks for.
+
+   Show the `approval` rows as a compact table (id, from, change, one-line rationale) and, in the same
+   message, the `auto` rows so the user can veto one. Ask once with `AskUserQuestion`: approve all,
+   approve some (the user names ids), or reject all. A replacement is taken only when the user names
+   it; "approve all" means the original rows.
+
+   **A replacement the user takes is applied instead of its row, never as well.** An original `auto`
+   id goes in step 9's `--skip`; an original `approval` id stays out of step 11's `--approved`. On a
+   target in conflict, leave out every row of that target. You apply the replacement by hand in
+   step 11, after the meeting has ended.
 
 8. **End the meeting before applying anything,** so any subagent spawned while applying runs normally:
 
@@ -107,7 +118,8 @@ Every `maestro-team-meeting.cjs` command prints one line of JSON.
    It applies skill loaded/referenced moves and handoff-template edits from `decision.json`. It reads
    `maestro.json` right before writing, changes only the instances' skill lists, keeps every other
    slice, and skips targets in conflict, vetoed ids and rows without their structured field
-   (`skipped`, with reasons). Take the skipped rows to the user like approval rows.
+   (`skipped`, with reasons). Take the skipped rows to the user like approval rows, except one the
+   user vetoed or replaced in step 7: that one is settled.
 
 10. **Resolve every conflict first.** A target still in conflict is the user's choice: exactly one
     of its proposals may be approved, settled in the step 7 batch. `owner-runs` refuses otherwise.
@@ -132,12 +144,14 @@ Every `maestro-team-meeting.cjs` command prints one line of JSON.
     - **`main`**: you apply these yourself, per [references/apply-kinds.md](references/apply-kinds.md) (the proposal format and kinds are in [references/proposal-schema.md](references/proposal-schema.md)). These are workflow changes, rule
       moves (`rule.move`, `rule.to-agent`), agent forks (`agent.fork`), start/end skill lists, and creating or
       deleting agents and skills.
+    - **Replacements taken in step 7**: apply these yourself too, whatever their kind. When no original
+      id is left approved, skip `owner-runs` and go straight to them.
     - When you apply by hand: read `.claude/maestro.json` right before each write, change only the
       slice concerned, keep every other key, and write it without a trailing newline.
 
 12. **Finish.**
     - Run `/maestro-update` if any agent, skill or workflow changed.
-    - Then report in a few lines: what was applied, what was rejected, and what is blocked, with the step the user must take for each blocked row.
+    - Then report in a few lines: what was applied (a replacement with the id it replaced), what was rejected, and what is blocked, with the step the user must take for each blocked row.
 
 ## Focus: context and flow
 

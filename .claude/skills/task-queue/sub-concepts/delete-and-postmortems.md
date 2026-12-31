@@ -11,4 +11,9 @@ rule does (this repo has one, so its log is untracked); add a `!` negation or th
 `maestro-post-mortem-context.js`, on `UserPromptExpansion` and `PreToolUse`/`Skill` like `maestro-step0.js`, injects the active
 task's `## Post-Mortem` section and a tail of `postmortems.log` before `/maestro-post-mortem` runs, so the skill never looks them up itself.
 
+**Past fixes (`460`).** The hook's text stays as it is. Before a fix is proposed, the skill's `references/fix-placement.md` searches
+every task file and the whole log for `**Fix:**` lines, plus the epic items decided `fix` or `task`. It is a plain `grep` in the guide,
+so the `**Fix:**` form, the exact `none` that `runtime-instructions.ts` writes, and the field order of `post-mortem.json` are what it
+relies on: change one and the search must follow. New Fix lines name the changed file first.
+
 [Epic post-mortem items](epics.md#post-mortem-items-252) are a separate store: not in this log, not removed with a task, not read by this hook.
