@@ -56,3 +56,81 @@ Code, tests, published instruction text and agent text, this project's own workf
 
 - `451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md`
 - `452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q010 (2026-12-31T13:10:47.441Z)
+
+Question:
+
+> # 453: is plan.ts allowed for the Refactor-route fix?
+>
+> Blocked: the cold re-review and the rest of the path, until this is decided.
+>
+> Conflict: the ticket's Touched surfaces say "(no plan.ts)". The test agent found a defect. In the Refactor workflow, a cold review SUCCESS resumes @refactor instead of going to @test, because an off-plan step ignores its configured success edge. That breaks AC 8 ("its change reaches the tests"). The builder's fix is in apps/maestro/src/core/plan.ts (`advanceOffPlan`): when an off-plan step succeeds and its success edge targets an agent with no plan step, that agent becomes next. plan.ts is guarded, so it goes through a cold re-review.
+>
+> Options:
+> A. Accept the plan.ts change as a needed deviation, to be named beyond the ticket in the commit request. My pick.
+> B. Reject it and move the fix elsewhere (next-action.ts or the workflow edges), so the builder reworks it.
+> C. Drop the AC 8 Refactor-to-test leg from this ticket and queue a follow-up.
+>
+> If unanswered I would assume A and continue to the cold re-review.
+
+Answer:
+
+> Option A, with two additions to the Refactor workflow. This is the user's answer to q010 (scope), not an approval of the commit or merge.
+>
+> Keep: the `advanceOffPlan` change in apps/maestro/src/core/plan.ts. It replaces "(no plan.ts)" in Touched surfaces.
+>
+> Change, in the Refactor workflow of .claude/maestro.json only:
+> 1. Add a success edge from each builder (backend, frontend) to reviewer--cold-review. Today a builder ending with a bare `HANDOFF: success` resumes @refactor, which can finish the plan with no cold review, tests or review.
+> 2. Remove the two edges "a fix asked for after the review (by reviewer, refactor or scribe) is done: re-review" (backend and frontend to reviewer). They let a guarded fix skip cold review and tests. This replaces the acceptance of these edges in review m024. Reword the "a finding's fix is done ..." labels so they also cover a fix asked for by @reviewer or @test. Leave the same edges in the other workflows as they are.
+>
+> Also: the off-plan success note prints `edge "" leads to @test` (next-action.ts, about line 194): print "success".
+>
+> Tests to add (extend existing ones where they fit):
+> - Refactor, full chain to `done`: refactor, builder, cold review, test, reviewer, refactor resumed; `done` refused midway
+> - two findings in sequence
+> - FAIL loops from cold review, test and reviewer, for both builders
+> - a builder ending with bare `success` goes to cold review
+> - a guarded fix after a reviewer FAIL goes to cold review
+> - a run with no finding takes the same steps as today
+> - `advanceOffPlan` directly: off-plan target, target that is not an agent, all steps finished
+> - a pending review stop survives an off-plan success
+> - the other workflows of this project and the published seeds keep their step order
+>
+> Out of scope, do not fix here: repeated off-plan rounds reusing the same handoff file, and the two-cold-round limit not being enforced in code. State both as known limits in the commit request.
+>
+> Then rebuild the generated files, run the cold re-review on the final guarded code, and continue. In the commit request, name plan.ts, the two workflow changes and `step-names.ts` as beyond the ticket.
+>
+> This worktree needs a host install and refresh: file it as a question once the code is final, before the final review.
+
+### q011 (2026-12-31T13:22:22.229Z)
+
+Question:
+
+> # 453: host install and refresh:runtime for the worktree
+>
+> Blocked: the final review (@reviewer). A known failing test blocks the reviewer step.
+>
+> Code is final after the cold review (round 2) and the tests (round 3). The tree is d886e588 plus uncommitted work, write-tree 00646db7480211ecd246fcfe7b5f232d42eb03c5. `just affected-tests`: 5055 passed, 3 failed, 9 skipped.
+>
+> The 3 failures are parity.test.ts 066 and 087 and worktree-merge.test.ts 076. Twelve `.claude/scripts` mirrors differ from `plugins/maestro`; the container can't run refresh:runtime.
+>
+> Needed: the user runs this on the HOST, then pastes the output:
+>
+>     ! cd /Users/samuel-d/Documents/gits/maestro-task-453 && pnpm install && pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-453 refresh:runtime
+>
+> After that I rerun `just affected-tests` here. If it's green, the final review starts.
+>
+> If unanswered I wait; the reviewer is not dispatched on a red run.
+
+Answer:
+
+> The user ran the install and `refresh:runtime` on the host for this worktree. I compared the scripts in plugins/maestro/scripts (and lib/) with their .claude/scripts copies.
+>
+> Rerun `just affected-tests` on the current tree. If it passes, start the final review. If parity (066, 087) or worktree-merge (076) still fails, send the failing file names as a question; don't dispatch the reviewer.
+>
+> If guarded code changes again after this, the copies go stale: ask for another refresh. This is not an approval of the commit or merge.

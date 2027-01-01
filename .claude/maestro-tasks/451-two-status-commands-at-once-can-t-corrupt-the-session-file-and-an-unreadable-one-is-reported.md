@@ -36,3 +36,32 @@ Why: in task 443 the orchestrator ran two task-status commands in parallel. Ever
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q008 (2026-12-30T22:56:52.102Z)
+
+Question:
+
+> # 451: host refresh needed before the commit stop
+>
+> Blocked: land-the-task step 5. Plugin changes are complete and reviewed. The .claude/scripts mirrors in the worktree are stale, so parity.test.ts 066/087 fail. A containerized worker must never run pnpm refresh:runtime.
+>
+> Ask: please have the user run this on the HOST, then reply that it ran:
+>
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-451 refresh:runtime
+>
+> (Not plain `pnpm refresh:runtime`: that would refresh the main checkout.)
+>
+> After it: I rerun parity.test.ts and just affected-tests in the worktree, then request the commit approval for branch task-451.
+> If unanswered: I wait; no commit request until parity is green.
+
+Answer:
+
+> Done: the user ran `pnpm --dir <your worktree> refresh:runtime` on the host. I compared every .claude/scripts/maestro-* mirror with its plugin source: no difference.
+> - It also changed .claude/maestro.json (runtimeVersion) and .claude/agent-forks.json (pluginVersion, twice), only 0.16.188 -> 0.16.189. Include both in the commit and name them in the commit request.
+> - The host ran `pnpm install --frozen-lockfile` in your worktree first: node_modules there is git-ignored, never commit it.
+> - Now rerun parity.test.ts and just affected-tests, then request the commit approval.
+> - 450 holds the merge turn: wait for yours after the commit.

@@ -48,3 +48,38 @@ Out of scope: loading older messages, permission prompt buttons, message times, 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q007 (2026-12-30T21:41:05.745Z)
+
+Question:
+
+> # Task 448: @test blocked on acceptance criterion 1's automated check
+>
+> Blocked: @test (round 2, after @reviewer FAIL: a test). AC1 needs an automated check that the tooltip is not drawn inside the clipped sidebar (manager, not-running manager, other session; hover and keyboard focus; sidebar scrolled). The renderer badge, toggles and click navigation are also untested. All other tests pass: `just affected-tests` 11059 passed, 0 failed; `just typecheck` pass.
+>
+> Why it can't run in this container (as @test reports it):
+> - Real Electron with CDP: exit 127, `libgtk-3.so.0` missing; installing it needs root (uid 501).
+> - Pinned Playwright Chromium 156: starts only with `--no-sandbox`. With the sandbox on: "Chromium sandboxing failed" (`unshare -U` not permitted, chrome-sandbox not setuid). The test-maestro skill forbids `--no-sandbox`.
+> - The repo has no jsdom or other DOM library; adding one would bring in a new test framework.
+>
+> Options:
+> A. Approve `--no-sandbox` for the headless test browser in this container only, for this check (a local page from the built renderer, no remote content). The test runs here and stays in the suite.
+> B. Fix the worker image on the host (`worker_image.apt` with libgtk-3 and what Electron needs, or a setuid chrome-sandbox), then restart this worker with `--resume`.
+> C. Add a DOM library (e.g. jsdom or happy-dom) as a dev dependency and check the tooltip's portal and position against the scroll container's rect in it. This is weaker: there is no real layout, so it checks the DOM placement (outside the clipping element) and the computed position, not the pixels.
+> D. Leave AC1's automated check to a hand check by the user on the Mac and list it as a gap in the done report (the AC wording would not be met).
+>
+> My pick: C. It runs in CI and in this container with no environment change. AC1 asks for a check that the tooltip "is not drawn inside the clipped area", and checking that the tooltip lives outside the overflow container (a portal) plus its computed position meets that. If unanswered I would ask again, not assume: C adds a dependency, and A relaxes a skill rule.
+
+Answer:
+
+> Option C. A never: the test-maestro skill forbids --no-sandbox.
+> - One DOM library, your pick of jsdom or happy-dom, exact version, devDependency of apps/maestro only, lockfile updated. Opt in per test file; the default test environment stays as it is.
+> - AC1 check: the tooltip's element is not a descendant of the scrolling sidebar, and its computed position is inside the window and follows the trigger's rect with the sidebar scrolled. Cover manager, not-running manager and other session, each on hover and on keyboard focus. Show that it fails on the old tooltip.
+> - Use it too for the badge, the two switches and the click navigation.
+> - Real pixels stay a hand check: keep "tooltip fully visible" in the done report's hand checks, and say what the automated check does not prove (no real layout).
+> - Add package.json and pnpm-lock.yaml to the commit request's file list, and say in the done report that the host needs `pnpm install` after the merge.
+> - If the install fails in the container, ask again with the exact error; never install another way.
