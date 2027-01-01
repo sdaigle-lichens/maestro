@@ -14,8 +14,10 @@ The rest depends on `kind`:
 | `transition` | SubagentStop with NO `agent_type` | `output`; `origin` is `"transition"` |
 | `channel_delivery` | SubagentStart, or SubagentStop when `via` is set | `agent_id` (the RECEIVER's, not a fresh id), `sender`, `receiver`, `content` (verbatim, stamp stripped), `via?` `"resume"` (`088`) or `"ack"` (`112`, an acknowledgement, not a delivery) |
 | `phase` | a pre-coding orchestration marker | `phase`, e.g. `step1_gates` |
-| `interim_settled` | `handoff-issues` command (`169`) | `agent`, `agent_id`, `stop_ts`, `settled_as` `missing\|late_handback`, `label`, `handoff_issue?` |
+| `interim_settled` | an interim stop settled by `maestro-task-status.cjs` (`169`) | `agent`, `agent_id`, `stop_ts`, `settled_as` `missing\|late_handback`, `label`, `verdict?` (`457`, late hand-back only: `"SUCCESS"`, `"FAIL"` or null when it states none; absent in older logs), `handoff_issue?` |
 
+- `handoff_issue` may carry `files`, `edge` (the edge a near-miss label was routed by), `candidates` (the
+  edges an ambiguous label fits) and `non_blocking: true` (`457`: reported, but the route goes on).
 - Any entry may carry `ctx_pct` / `ctx_model` (best-effort context fill). **Absent = unknown, never 0.**
 - `dispatch`, `channel_delivery` and `interim_settled` have `origin: "main_session"`; only `agent_id` ties
   them to an agent.

@@ -78,34 +78,55 @@ each module is for, its callers where a stale bundle matters, and its traps.
 - `handoff-routes.ts`: `handoffRoutes`, `routesFrom`, `handoffPairs`, `laterSuccessSteps`,
   `testHintRoutes` (optional third argument `roleOf`; without it every agent plays its own name. The
   receiver is each test-role node's own agent, so one sender can get several hint routes).
+  - `brokenTestsRefreshRoutes` (`457`): the test payload a builder writes again after a cold review fix.
+    Never merged into `handoffRoutes`. `maestro-inject-agent-context.js` checks it with `typeof`. Silent: the
+    builder is not told to write it.
 - `handoff-route.ts`: `resolveHandoffRoute`, `resolvedEdgeLabel`. Called by `handoff-check.ts` and the
-  loop-back payload expectation.
-- `handoff-check.ts`: `checkPayload`, `BLOCKED_LABEL`.
-- `handoff-payload.ts`: `payloadRoutes`, `payloadRequirement`, `payloadWrittenSince`, `runStartedAt`,
-  `agentRunStartedAt`, `readProjectHandoff`, `handoffCandidates` (ids to try for a pair, by name then by
-  role). The global tier is passed **in** as a reader, which keeps sqlite out.
+  loop-back payload expectation. `457`: with verdict SUCCESS, a label that is only the success receiver's
+  name routes as success, unless a condition edge leads there too, a condition label fits the word, or the
+  sender has several success receivers (the last is part of `receiverShared`): then it is ambiguous. Same
+  arity, different answer.
+- `handoff-check.ts`: `checkPayload`, `BLOCKED_LABEL`, `checkBrokenTestsRefresh` (`457`), and
+  `isBlockingIssue`, the one test of whether an issue holds the route back (a near-miss and a `non_blocking`
+  one do not).
+- `handoff-payload.ts`: `payloadRoutes`, `payloadRequirement`, `brokenTestsRefreshRequirement`,
+  `payloadWrittenSince`, `runStartedAt`, `agentRunStartedAt`, `readProjectHandoff`, `handoffCandidates` (ids
+  to try for a pair, by name then by role). The global tier is passed **in** as a reader, which keeps sqlite
+  out.
 - `handoff-label.ts`: `lastHandoffLabel`, `handbackHandoff` (`sendMessageHandoff` stays as an alias),
   `HANDBACK_TOOLS`, `isHandbackCall`, `isInterimStop`, `landedHandback`; `awaitHandback`,
   `hasHandbackCall`, `HANDBACK_WAIT_MS`, `HANDBACK_POLL_MS` re-read a transcript Claude Code hasn't
-  finished writing. `normalizeHandoffLabel` strips quotes, trailing `. , ; : !` (`183`), well-formed
-  closing tags at the very end (`success</result>` → `success`, `357`) and one payload note at the end
-  (`success (payload: <path>)`, or cut off as `success (payload`, → `success`, `453`; any other
-  parenthesised text, `(payload)` included, stays in the label): same arity, different answer.
-  `maestro-subagent-log.js` reads labels through `lastHandoffLabel` too (`453`), with no parser of its own.
+  finished writing. `normalizeHandoffLabel` strips a repeated `HANDOFF:` prefix (`457`), quotes, trailing
+  `. , ; : !` (`183`), well-formed closing tags at the very end (`success</result>` → `success`, `357`) and
+  one payload note at the end (`success (payload: <path>)`, or cut off as `success (payload`, → `success`,
+  `453`; any other parenthesised text, `(payload)` included, stays in the label): same arity, different
+  answer. `maestro-subagent-log.js` reads labels through `lastHandoffLabel` too (`453`), with no parser of
+  its own.
+- `text.ts`: `handoffStatus` (`457`), a label's status, shared with the Log tab. `maestro-post-mortem.js`
+  has no guard.
 - `resume-delivery.ts`: `pendingResumeDeliveries`, `recordResumeDeliveries`, `latestWorkflowHandoff`,
   `expectedLoopbackPayloads`, `missingLoopbackPayload`, `appendHandoffIssue`. Read by
-  `maestro-resume-target.cjs` and the SubagentStop hook.
+  `maestro-resume-target.cjs` and the SubagentStop hook; `maestro-task-status.cjs` calls
+  `appendHandoffIssue` with no guard when it settles interim stops.
   - `fallbackDeliveries`, `payloadDeliveredAfter` (`223`): the orchestrator's own fallback payload carries
     no run stamp, so `pendingResumeDeliveries` never lists it. `maestro-resume-target.cjs` adds these to
     its count and `maestro-post-mortem.js` uses them so a delivered payload is not reported missing.
   - `recordPathDeliveries`, `dropPathDeliveries`: the session's `path_deliveries`, channel files a cold
     start named by path.
+  - `stampLateHandback` (`457`): `maestro-resume-target.cjs` calls it behind `typeof`. Silent: a late
+    hand-back's files stay unstamped, so its payload reads as missing.
 - `context-budget.ts` (`300`): `fitContext`, `contextBudget`, `spillPointer`, `HOOK_OUTPUT_CAP`,
   `CONTEXT_BUDGET*`. Keeps SubagentStart's `additionalContext` under Claude Code's 10,000-character cap by
   moving parts to `<scope>/.context/<agent_id>/`. `maestro-inject-agent-context.js` has no guard, and
   `maestro-subagent-log.js` requires `dropPathDeliveries`.
 - `interim-stop.ts` (`160`): `recordInterimStop`, `clearInterimStop`, `noteDispatch`,
-  `settleInterimStops`. Read by the SubagentStart/Stop hooks and `maestro-task-status.cjs handoff-issues`.
+  `settleInterimStops`. Read by the SubagentStart/Stop hooks and `maestro-task-status.cjs` (`handoff-issues`,
+  `next`, and `plan-step` with `landedOnly`, `457`: a stale bundle ignores that argument and may settle other
+  stops as missing).
+- `late-handback.ts` (`457`, `fs` only): `withLateHandbacks` folds each logged late hand-back into its interim
+  stop, in place; running it twice changes nothing. `next-action.ts` and `resume-delivery.ts` read the log
+  through it. `maestro-inject-agent-context.js` and `maestro-resume-target.cjs` call it behind `typeof`. Silent: a late
+  hand-back reads as an interim stop.
 
 ## Plan, hand-back and next action
 

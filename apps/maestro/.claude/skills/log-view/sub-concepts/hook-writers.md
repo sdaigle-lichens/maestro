@@ -11,7 +11,7 @@ All live in `plugins/maestro/scripts/` and append through `appendSessionLog`
 | SubagentStop | `maestro-subagent-log.js` | `channel_delivery` `via:"resume"`: resumed run only, BEFORE its handoff (`088`) |
 | SubagentStop | `maestro-subagent-log.js` | `channel_delivery` `via:"ack"`: scribe only, one per gap file named on `SKILL_GAPS_HANDLED:` (`112`) |
 | SubagentStop | `maestro-subagent-log.js` | `handoff`, or `transition` when there is no `agent_type` |
-| `handoff-issues` command (not a hook) | `maestro-task-status.cjs` | `interim_settled` (`169`) |
+| `handoff-issues`, `next` or `plan-step` command (not a hook) | `maestro-task-status.cjs` | `interim_settled` (`169`) |
 | SessionEnd | `maestro-session-cleanup.sh` | none: cleans up |
 
 - The file is resolved by `resolveSessionId` from the payload's `session_id`. A subagent's payload carries
@@ -38,7 +38,9 @@ which keeps the run out of `agentRunsFromLog` (never a resume target).
 
 **SubagentStop with an `agent_type` → `handoff`.** `output` is the agent's entire final message. `loaded_skills` (`425`) is set from the run's transcript, see `log-entry-schema.md`.
 `parseHandoff` takes the last `HANDOFF:` match (tolerates surrounding backticks/asterisks): `success`
-(case-insensitive) → `status:"success"`, another label → `"condition"`, no match → `"unknown"`. The same stop also:
+(case-insensitive) → `status:"success"`, another label → `"condition"`, no match → `"unknown"`. A label that
+routes as success because it names the success edge's receiver is logged `status:"success"` with the label as
+written (`457`, v3 configs). The same stop also:
 
 - **Recovers a missing HANDOFF** (`078`/`087`) from the agent's own transcript (`agent_transcript_path`)
   when it was handed back through `SubagentHandback` / `SendMessage`. Skipped for meeting and owner runs.
@@ -76,8 +78,9 @@ not in the receiving agent's segment (see `instance-correlation.md`).
 
 ## `interim_settled` entries (`169`)
 
-The orchestrator runs `maestro-task-status.cjs handoff-issues` after a subagent returns. Each settlement
-appends one line, after the `session.json` write that drops the marker:
+After a subagent returns, the orchestrator runs `maestro-task-status.cjs handoff-issues` or `next`; both
+settle pending interim stops. `plan-step` (except to `pending`) settles only those whose hand-back has landed
+(`457`). Each settlement appends one line, after the `session.json` write that drops the marker:
 
 ```json
 { "ts": "…", "origin": "main_session", "kind": "interim_settled", "agent": "backend", "agent_id": "…",
@@ -85,7 +88,9 @@ appends one line, after the `session.json` write that drops the marker:
 ```
 
 `settled_as` is `missing` (no hand-back) or `late_handback` (it landed after the stop; `label` holds its
-HANDOFF label, and `handoff_issue` appears only when it was judged wrong). For its row, see `panes.md`.
+HANDOFF label, `verdict` its verdict or null, and `handoff_issue` appears only when the judge reported an
+issue). The line keeps no report text, so `next` routes from `label` and `verdict`. For its row, see
+`panes.md`; for its effect on the run's card, `instance-correlation.md`.
 
 ## SessionEnd cleanup
 

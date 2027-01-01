@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.37"
-  last-update: c23552d4e0ad83416e0582f76bb8276064e22936
+  version: "2.38"
+  last-update: 1e37012778e4e320bc89ede1deb6b7c1b9494e7e
   cleaned-size: 17498
   cleaned-sub-size: 46474
 ---

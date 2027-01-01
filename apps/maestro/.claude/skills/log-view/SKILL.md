@@ -3,8 +3,8 @@ name: log-view
 description: "The Log tab of a chat view (443): the Chat / Log switch, log folder lookup, the one-tail-per-window stream, the three panes, card derivation, the hooks writing log.jsonl. Use when the Log tab is empty or greyed, a status or delivery is missing, a card is wrong, or a session folder is missing."
 metadata:
   type: concept-skill
-  version: "3.34"
-  last-update: eb3115c676cb764037ff5f7a45ca29de98dd0130
+  version: "3.35"
+  last-update: 1e37012778e4e320bc89ede1deb6b7c1b9494e7e
   cleaned-size: 7308
   cleaned-sub-size: 26433
 ---
@@ -83,5 +83,5 @@ Tests: `test/core/session-log.test.ts`, `test/core/live-sessions-443.test.ts`, `
 - **An empty Log tab is the normal between-sessions state.** The folder is kept after a session ends, but an unresolved ref (no pane, no recorded session) shows nothing: `gone`.
 - **A closed session's log stays only 7 days** after its last activity, then the sweep deletes the folder. A late hook of a swept session logs nothing (`451`, `sub-concepts/deleting-sessions.md`).
 - **The ended marker is what stops a closed session counting as live.** A folder marked ended is not in "Other sessions" and holds no claim; a resumed session removes the mark when it starts.
-- **Status comes only from the SubagentStop handoff entry** (`maestro-subagent-log.js`; tool-call entries carry no outcome). If that hook is not registered, every step has `status: null` and shows a green check. An agent that exits without a parseable `HANDOFF:` line is `"unknown"` (yellow). A stop with **no `agent_type`** is a `transition` (neutral grey), not a failure.
+- **Status comes from the SubagentStop handoff entry** (`maestro-subagent-log.js`; tool-call entries carry no outcome), with one exception: a hand-back that landed after an interim stop gives the run's card its label and status through its `interim_settled` line (`457`, `sub-concepts/instance-correlation.md`). If that hook is not registered, every step has `status: null` and shows a green check. An agent that exits without a parseable `HANDOFF:` line is `"unknown"` (yellow). A stop with **no `agent_type`** is a `transition` (neutral grey), not a failure.
 - **The Log tab is not a channel backlog.** `pendingLanes()` lists undelivered files still in `.claude/channels/`, and no desktop page lists them now; the Log tab shows deliveries already made, from the log.

@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.111"
-  last-update: 2e2862de73fd8a014de2aaedee370dd836c6e4ad
+  version: "3.112"
+  last-update: 1e37012778e4e320bc89ede1deb6b7c1b9494e7e
   cleaned-size: 14224
   cleaned-sub-size: 38319
 ---

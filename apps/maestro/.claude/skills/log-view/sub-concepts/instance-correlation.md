@@ -16,8 +16,14 @@ segment whenever `origin` changes**. `input`, `offeredSkills` and `delivered` ar
 - Parallel subagents would fragment into many steps, but Maestro runs agents sequentially; `agent_id`
   keeps input and output paired even then.
 
-`status`, `label` and `output` come from the segment's first `handoff` entry (matching `origin`); a
+`status`, `label` and `output` come from the segment's last `handoff` entry (matching `origin`); a
 `transition` entry sets `status:"transition"` and keeps its message as `output`.
+
+**A late hand-back updates an earlier card (`457`).** An `interim_settled` entry with
+`settled_as:"late_handback"` sets `status` and `label` (never `output`) on the card of that `agent_id`'s
+latest stop, only when the stop that card shows is that agent's and is `interim: true`: a later real handoff
+wins. The status is `handoffStatus(label, handoff_issue)` (`core/text.ts`): the issue's `edge` counts before
+the label; `success` is success, any other label `condition`, none `unknown`.
 
 ## The `(p, h)` window
 
