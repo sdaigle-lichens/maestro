@@ -67,6 +67,9 @@ async function choose(select: HTMLSelectElement | null, value: string) {
 
 let host: HTMLDivElement;
 let root: Root;
+/** The mount owner of the current test: its own host and root, and whether its test has ended. */
+let slot: { host: HTMLDivElement; root: Root; ended: boolean; mounts: Promise<unknown>[] };
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 beforeAll(async () => {
   Element.prototype.scrollTo = vi.fn() as never;
@@ -77,17 +80,25 @@ beforeAll(async () => {
     unobserve() {}
     disconnect() {}
   } as never;
-});
+  // The first import of the route tree compiles the whole page (about 20 s cold here). Loading it in this hook,
+  // with its own limit, keeps that cost out of the first test's time limit; the mounts below still re-import it.
+  await import("../../src/renderer/src/routeTree.gen");
+}, 120_000);
 
 beforeEach(() => {
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
+  slot = { host, root, ended: false, mounts: [] };
 });
 
 afterEach(async () => {
-  await act(async () => root.unmount());
-  host.remove();
-});
+  slot.ended = true;
+  // A mount whose test timed out may still be inside its act() scope. Wait for it to close (bounded), so the next
+  // test's act() calls never overlap it.
+  await Promise.race([Promise.allSettled(slot.mounts), wait(30_000)]);
+  await act(async () => slot.root.unmount());
+  slot.host.remove();
+}, 60_000);
 
 type Options = {
   /** The query before the hash; the stub opens a project only with `project=maestro`. */
@@ -102,13 +113,21 @@ async function mount(hash = "#/maestro", { search = "?project=maestro", prepare 
   const target = hash.includes("?") ? `${hash}&x=` : hash;
   window.history.replaceState(null, "", `/${search}${target}`);
   vi.resetModules();
-  await import("../../src/renderer/src/dev-stub/index");
-  prepare?.(stub());
-  const { routeTree } = await import("../../src/renderer/src/routeTree.gen");
-  const router = createRouter({ routeTree, history: createHashHistory() });
-  await act(async () => root.render(createElement(RouterProvider, { router } as never)));
-  await flush(60);
-  return router;
+  // This mount renders only into the host and root it started with, and only while its test has not ended.
+  const own = slot;
+  const done = (async () => {
+    await import("../../src/renderer/src/dev-stub/index");
+    if (own.ended) return null;
+    prepare?.(stub());
+    const { routeTree } = await import("../../src/renderer/src/routeTree.gen");
+    if (own.ended) return null;
+    const router = createRouter({ routeTree, history: createHashHistory() });
+    await act(async () => own.root.render(createElement(RouterProvider, { router } as never)));
+    await flush(60);
+    return router;
+  })();
+  own.mounts.push(done);
+  return done;
 }
 
 const navLinks = () => [...host.querySelectorAll<HTMLAnchorElement>("nav[aria-label='Maestro settings'] a")];
@@ -156,6 +175,7 @@ describe("sections of the page", () => {
     // A reload is a fresh mount of the same URL.
     await act(async () => root.unmount());
     root = createRoot(host);
+    slot.root = root;
     await mount("#/maestro?section=skills");
     expect(visibleSections()).toEqual(["maestro-section-skills"]);
   });
