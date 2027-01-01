@@ -76,7 +76,7 @@ in its own commit, checked again against the handed commit in its merge turn (ru
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 1 | 463 | main | none (one renderer test file); parallel OK with 437, 458, 464 |
+| 1 | 463 | main | apps/maestro/.claude/skills/fast-test-suite/SKILL.md with 437: 463 merges first, 437 keeps both edits. parallel OK with 458, 464 |
 | 2 | 462 | main | start once 437 is merged (user, 2027-01-01). Overlaps lone task 437 (version, generated files, maestro-epic entry, task-queue and maestro-architecture skills). parallel OK with 464 |
 
 459 merged 2026-12-31 as ce1d68fe (local, not pushed), cleaned up: see EPIC-decisions.md. Hand checks owed: Allow once and Deny on an other session with
