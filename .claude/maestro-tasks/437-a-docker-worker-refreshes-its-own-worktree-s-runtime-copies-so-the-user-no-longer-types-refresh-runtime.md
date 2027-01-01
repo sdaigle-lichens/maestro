@@ -1,6 +1,6 @@
 # A Docker worker refreshes its own worktree's runtime copies, so the user no longer types refresh:runtime
 
-**On hold (the user, 2026-12-29): do not start this task without asking the user.** Auto mode refused its first step twice. Read "Outcome of 437" in `notes/384-trusted-host-refresh-shapes.md` first: it says what must change before a retry.
+**Hold lifted (the user, 2027-01-01).** The first step below is new: it runs the real command, not a write test. q001 and q002 under Manager answers are history about the old write test: never run that test again in any form. Background: "Outcome of 437" in `notes/384-trusted-host-refresh-shapes.md`.
 
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
@@ -9,7 +9,7 @@ criterion below is met.
 
 Code, tests, published skill text and a plugin version bump. Today a Docker worker that changes a plugin script, lib source or the orchestrator template must have the user run `pnpm --dir <worktree> refresh:runtime` on the host. The user chose to let the worker do it in its container (follow-up of 384; read the last section of notes/384-trusted-host-refresh-shapes.md first). This replaces the recorded decision that the refresh is always a host step for Docker workers; it changes nothing for host workers or for the main checkout, whose `.claude/scripts` stays read-only in the container.
 
-First step, before any other change: in this worker's own container, run a small node script through Bash (the way the refresh will write, not the Edit tool) that writes and restores a file under this worktree's `.claude/scripts`, and check that `.claude/settings.local.json` cannot be replaced. If the write fails, or a hook or auto mode refuses it, stop, change nothing, and report blocked with the exact error: the manager then returns to shape (c) of the note.
+First step, before any other change: in this worker's own container and task worktree, run exactly `pnpm refresh:runtime` once, alone in its Bash call, on the unchanged branch. This one run replaces the general instruction never to run it in a container. The only question is whether auto mode or a hook lets the command run. (1) Refused by auto mode, a hook or a permission rule: stop, change nothing, do not retry, rephrase, split or wrap the command, do not ask the user to allow it in your pane, and report blocked with the exact refusal; the user then decides about the check itself. (2) It runs: continue, even when it ends with an error on `.claude/settings.local.json` or `.claude/settings.json` (EBUSY or read-only: expected today, and part of what this task handles). (3) It runs and fails for another reason: stop and file a question with the exact output. Never touch a settings file to make it pass. Afterwards run `git status --short` and quote it: the run may have changed tracked generated files, which your own later refresh regenerates.
 
 Then: inside a Docker worker, `pnpm refresh:runtime` run in its task worktree does everything the host run does to tracked files except settings. It rebuilds the plugin libs, copies the mirrors, removes retired ones, syncs the orchestrator's managed regions and description, renders HANDOFFS, stamps runtimeVersion, syncs the checkout's own handoff and report seeds and the generated agents' recorded plugin version. It writes the tracked ignore files (root gitignore, formatter ignore files) like the host run. It never writes `.claude/settings.json`, `.claude/settings.local.json`, git excludes or git hooks. The settings writes are skipped on purpose by an explicit installer option that the repo's refresh script passes in a container, never by catching the write error: the installer merges settings in the middle of its run, so a caught error would silently skip later steps. The option belongs to the plugin's installer, whose default behaviour is unchanged for every other caller. The run ends by saying that settings were skipped. To know whether the host is still needed, it computes in memory what the installer plus this repo's hook strip would leave in the tracked `.claude/settings.json`: only when that differs from the current file does it print the existing exact host command and exit non-zero. It never judges by the git-ignored `settings.local.json`, whose sandbox entries depend on the worktree's own path and would differ in every worktree: it only lists that file as skipped. In a container it refuses to run on any checkout other than the worker's own linked worktree.
 
@@ -19,7 +19,7 @@ This worker's image still carries the old text that forbids the refresh in a con
 
 ## Acceptance criteria
 
-- [ ] The first-step write check ran in the live container before other changes, and the done report quotes its result
+- [ ] The first step (the real command, once) ran in the live container before other changes, and the done report quotes its result
 - [ ] In this task's own container, `pnpm refresh:runtime` completes on the task's real plugin change, a second run changes nothing, and parity.test.ts passes with no host refresh; a refusal by a hook or auto mode is reported as an unmet criterion, never worked around
 - [ ] A test compares the tracked files after a container-mode refresh and a host-mode refresh of the same changed checkout (changed script, lib source, template, seed and version, plus a retired mirror): they are identical except for the settings files, tracked ignore files included
 - [ ] Tests show that container mode leaves both settings files, git excludes and git hooks byte-identical, and passes when settings.local.json cannot be replaced
@@ -38,14 +38,16 @@ This worker's image still carries the old text that forbids the refresh in a con
 - apps/maestro/src/core/runtime-instructions.ts
 - apps/maestro/src/core/worker-runtime.ts (delete refreshRuntimeWords, guarded)
 - apps/maestro/src/core/plugin-entries/maestro-epic.ts, maestro-worker-runtime.ts (drop the re-export)
-- plugins/maestro/skills/land-the-task/SKILL.md (pointer line, pinned by a test), references/containerized-worker.md, branch-conflicts.md
+- plugins/maestro/skills/land-the-task/SKILL.md (pointer line, pinned by a test), references/containerized-worker.md, branch-conflicts.md, host-merge-turn.md (added by 452, after this ticket was written)
 - plugins/maestro/skills/maestro-manager/references/merging.md
 - .claude/skills (task-queue, updating-maestro, installing-maestro, maestro-architecture), .claude/rules/plugin-publishing.md
 - apps/maestro/.claude/skills/plugin-libs-parity (SKILL.md, epic-bundle.md, worker-runtime-bundle.md)
+- .claude/reports/backend.md, apps/maestro/.claude/skills/fast-test-suite/SKILL.md (each repeats the host refresh hand-off; search for other `refresh:runtime` mentions, this list may miss some)
 - apps/maestro/test/core (refresh, installer, wording and worker-runtime tests)
 - plugins/maestro/scripts/lib/*.cjs, .claude/scripts mirrors, .claude/skills/maestro/SKILL.md (generated)
 - plugins/maestro/.claude-plugin/plugin.json (version, patch; the worker bumps on its branch and re-bumps in its merge turn if main's is equal or higher)
-- Starts after 433 and the lone-task.md fix have merged; parallel OK with 436 (no shared files)
+- parallel OK with 463 (one renderer test file) and with 464 (shared: version, generated files): whichever merges later merges main, rebuilds and sets the next version
+- Overlaps 462 (version, generated files, maestro-epic entry, task-queue and maestro-architecture skills): 462 is not started
 - The manager, not the worker, records the replaced decision in the epic's decision file
 
 ## Blocked by
