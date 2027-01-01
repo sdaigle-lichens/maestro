@@ -1,0 +1,12 @@
+a03d56f0c1c5c3b09.output: 6 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+a0897644185df6216.output: 11 tool calls, 0 unparsed lines, 1 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+  line 68 SubagentHandback: {"message":"Placement for the React duplicate-key warning (scratch copy only, no files edited).\n\n(1) Place chosen: a check that runs by itself. Make React console warnings fail the frontend test run in apps/maestro/vit
+a09f9c45740717487.output: 5 tool calls, 0 unparsed lines, 1 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+  line 49 SubagentHandback: {"message":"(1) Yes, the skill opened the placement guide. The request names a problem (the test round missed React duplicate-key warnings) and no specific change, which is the skill's \"problem, not a change\" case, so 
+a49758f2a96b619b5.output: 5 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+a519f02cbfc70e5c7.output: 10 tool calls, 0 unparsed lines, 1 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+  line 62 SubagentHandback: {"message":"Task 376 placement (replay-460 copy only; no files edited).\n\n(1) Place: the Documentation workflow in the project's workflow config (.claude/maestro.json, not opened): add a route from the scribe node to a 
+a7791c6bfea4affd3.output: 7 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+ab55c339b440e3164.output: 10 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+ab9599e6da3c6622f.output: 5 tool calls, 0 unparsed lines, 1 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+  line 50 SubagentHandback: {"message":"(1) Place chosen: a renderer test of the Maestro page's install-finish path under apps/maestro/test (a test case that fails if an install or uninstall result changes the page after a project switch, or moves 

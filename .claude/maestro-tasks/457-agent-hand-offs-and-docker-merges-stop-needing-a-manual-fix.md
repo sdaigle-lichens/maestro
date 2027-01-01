@@ -46,3 +46,18 @@ Code, tests, published instruction and agent text (messages in source code inclu
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** Late hand-backs were fixed one reader at a time: the final review and then the test step (twice) each found another place that disagreed with on-time replies. The first full sweep checked several readers only by reading the code, and wrongly said the post-mortem agreed. Cost: three fix rounds, each with a cold review and a test step.
+  **Fix:** none
+- **Problem:** The orchestrator asked the builder to check the other paths printed in the merge-turn step for the same quoting fault. The builder then changed the host worker's turn, which the ticket says stays unchanged. Cost: one cold review FAIL and a revert.
+  **Fix:** none
+- **Problem:** The guard tests for `just affected-tests` chained it only with programs that are refused anyway, so they passed while chaining with allowed commands got through. The cold review found it.
+  **Fix:** none
+- **Problem:** `node <worktree>/scripts/guard-diff-check.mjs`, started from the main checkout, checked the main checkout and printed `skip`. Taken at its word, it would have skipped the cold review. It gives no sign of which checkout it looked at.
+  **Fix:** none
+- **Problem:** After a fix asked for by the final review, the action line went straight back to the reviewer and listed the cold review and test steps as skipped, although the fix changed a guarded file. The orchestrator ran both by hand.
+  **Fix:** none
+- **Problem:** The computer went to sleep twice during the run. Test runs then showed timeouts that looked like failures (25 in one run, 9 in another), and had to be repeated.
+  **Fix:** none

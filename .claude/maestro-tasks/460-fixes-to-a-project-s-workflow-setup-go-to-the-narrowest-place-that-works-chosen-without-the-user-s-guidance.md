@@ -44,3 +44,16 @@ Check by replay, on a scratch copy of the repository with the answers removed: t
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+## Post-Mortem
+
+- **Problem:** Replacing the old list of places with a pointer dropped its instructions for editing orchestrator text and for running `/maestro-update`. The code review found it, after three test rounds had passed.
+  **Fix:** `.claude/reports/backend.md`: a builder that removes or replaces instructions says where each one now lives, or why it goes.
+- **Problem:** The replay report failed the review: a rewrite lost the list of what was removed from the copy, and the pointer sizes and search size were measured wrongly. This cost one more test round.
+  **Fix:** none needed. A one-off report, and the review caught the errors.
+- **Problem:** The first replay report was handed over as passed although the check of the agents' logs, an acceptance criterion, had not been done. The sandbox blocks reading those logs, so the user had to run the check twice.
+  **Fix:** none needed. Task 457 has since added the rule to `.claude/agents/test.md`: every acceptance criterion has a test or a stated reason why it cannot have one.
+- **Problem:** Sharpening the guide's "Nothing" entry made it win too often, which cost one more build and test round.
+  **Fix:** none needed. The replay was there to catch this, and it did.

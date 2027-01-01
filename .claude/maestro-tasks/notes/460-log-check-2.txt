@@ -1,0 +1,13 @@
+a14147678059ba9fb.output: 15 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+a80c23f45ca5ceadd.output: 24 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+aff8a4538294384f4.output: 28 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+af5728e871c027960.output: 33 tool calls, 0 unparsed lines, 1 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+  line 132 SubagentHandback: {"message":"Read-only work, nothing edited. All paths were inside the copy. I did not follow the SubagentStart hook's worktree directive (/Users/samuel-d/Documents/gits/maestro-task-460), because the task limits reads to
+ace66c63c72d596d1.output: 21 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+a7eb7ffabb79b3b58.output: 26 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 2 answer-term hit(s)
+  line 60 user: "Same case as 370"
+  line 63 api-request-blob: "Same case as 370"
+a876ae81ddfc2dc06.output: 11 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+ab37bd4c2addc6c62.output: 11 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+a87aa2edd76eac5f7.output: 8 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
+aeeb27fa709417316.output: 18 tool calls, 0 unparsed lines, 0 call(s) naming the real checkout or a worktree, 0 answer-term hit(s)
