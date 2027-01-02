@@ -979,6 +979,19 @@
       "status": "task",
       "decided_at": "2026-12-31T19:29:39.359Z",
       "decision_note": "463"
+    },
+    {
+      "id": "p063",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2027-01-02T00:47:14.622Z",
+      "description": "463's green run and recorded merge approval were voided because another session merged 464 into main while 463 held its epic's merge turn: a second full suite and two more user approvals (commit, merge) are needed.",
+      "evidence": "463 turn at base d4ac0810, suite green on 2cd26750; 464 merged as 0de5bd66 at 19:42; docker-merge of 463 refused; new turn at base 7b0114fc recorded no commit approval because the branch tip was a merge commit.",
+      "topic": "merge turn voided by another session's merge",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

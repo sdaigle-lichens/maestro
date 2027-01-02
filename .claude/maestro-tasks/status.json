@@ -3816,7 +3816,12 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "the default branch changed since the tested commit d4ac0810d44e outside Maestro's bookkeeping: .claude/agent-forks.json, .claude/maestro.json, .claude/scripts/lib/maestro-epic.cjs, .claude/scripts/lib/maestro-session.cjs, .claude/scripts/lib/maestro-stop-instructions.cjs, ...",
+      "at": "2027-01-02T00:45:37.545Z"
+    }
   },
   "464-post-mortem-notes-are-never-lost-to-a-doubled-heading-and-the-past-fix-search-is-shorter.md": {
     "status": "done",
