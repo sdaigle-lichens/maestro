@@ -3815,7 +3815,11 @@
       "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "e6a9f1586bf210322cf3d0af039e71394a185c76",
+      "at": "2027-01-02T01:30:36.459Z"
+    }
   },
   "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md": {
     "status": "done",
