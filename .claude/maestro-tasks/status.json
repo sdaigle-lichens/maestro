@@ -3821,7 +3821,11 @@
   "464-post-mortem-notes-are-never-lost-to-a-doubled-heading-and-the-past-fix-search-is-shorter.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0de5bd66b160d7a20aae0135a0a14c6779664460",
+      "at": "2027-01-02T00:42:15.900Z"
+    }
   },
   "465-a-late-fix-to-a-guard-always-gets-a-cold-review-and-the-guard-check-never-clears-the-wrong-checkout.md": {
     "status": "ready",
