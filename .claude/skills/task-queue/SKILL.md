@@ -145,8 +145,10 @@ a containerized worker writes only new files and never rewrites `state.json`. Re
   under the epic lock: the inbox file is written, the log is not. The manager sees an orphan inbox entry
   (`orphanInboxEntries`); the host's `updateState` adopts orphan review pointers (`adoptOrphanReviews`).
 - **Verdicts as files.** On the host `recordReviewVerdict` also writes `.verdicts/<id>-<task>.json`; the log stays
-  the record. In a stale container it only **confirms** a verdict already in the log or a `.verdicts/` file, else
-  throws, telling the worker to wait for the manager's `[manager message]` line. `unacknowledgedReports` treats a
+  the record. A containerized worker only **confirms**, with a fresh or a stale view: it returns the host's verdict and note for
+  the latest request, and with none recorded it throws with nothing written, telling the worker to wait for the line
+  that starts `[manager message] Manager review verdict for <task>`. A differing verdict is reported as `mismatch`
+  against the recorded raw verdict. `unacknowledgedReports` treats a
   `.verdicts/` file as deciding its request.
 - **Merge turn and test record as files (`385`):** `.merge-turns/` and `.tested/`; rules in `workers-and-landing`.
   `387`: folder creation, turn writes and prunes are no-follow, and a linked `.merge-turns` reads as no turn.

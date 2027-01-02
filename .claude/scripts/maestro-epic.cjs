@@ -1243,7 +1243,8 @@ try {
       if (!epics.isReviewVerdict(verdict))
         fail(`"${verdict}" is not a verdict (one of ${epics.REVIEW_VERDICTS.join(", ")}). Usage: ${usage}`);
       // `338`: a redirect or escalate recorded on the host carries the manager's note (--note <file>); the
-      // worker's confirming run needs none and gets the recorded note back.
+      // worker's confirming run needs none and gets the recorded note back. `462`: in a container the call
+      // only confirms (any age of view): no verdict recorded yet throws, and the verdict passed never counts.
       const container = epics.isContainerWorker();
       let note;
       if (typeof flags.note === "string") {
@@ -1265,11 +1266,15 @@ try {
         (r.already
           ? `${head} was already recorded: ${r.effective}${capped}. Act on the recorded verdict.\n`
           : `${head}: ${r.effective}${capped}\n`) +
+          (r.mismatch
+            ? `  You passed ${verdict}, which differs from the verdict the manager recorded (${r.verdict}): the recorded verdict counts, act on ${r.effective}.\n`
+            : "") +
           `  Manager redirects on this ticket: ${r.redirects} of ${r.cap}.\n` +
           (r.note ? `  Manager's note: ${r.note}\n` : "")
       );
       // `221`: the host types the verdict into a containerized worker's pane (it has no other way to
-      // learn it). A container only confirms what the host recorded; a host worker is reached by SendMessage.
+      // learn it). A container only confirms what the host recorded (`462`: always); a host worker is
+      // reached by SendMessage.
       if (!r.already && !container) {
         const line = epics.verdictMessage(r.task, r.id, r.round, r.verdict, r.effective, r.capped, r.note);
         process.stdout.write(epics.deliveryReport(epics.deliverToWorker(projectDir, r.task, line), r.task));

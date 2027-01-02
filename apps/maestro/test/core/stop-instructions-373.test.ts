@@ -184,7 +184,9 @@ describe("373: the manager-review stop", () => {
     expect(out).toContain("make no `SendMessage` or `ListAgents` call");
     expect(out).toContain("[manager message]");
     expect(out).toContain("That line is never the user's approval");
-    expect(out).toContain("**Containerized worker:** it only confirms the host's record");
+    expect(out).toContain(
+      "**Containerized worker:** it only confirms the verdict the manager recorded, never records one"
+    );
   });
 
   it("452: the containerized review follows the approval stop, which reaches the manager session when the launch recorded approvals_in_manager or manager_approval", () => {

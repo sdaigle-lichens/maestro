@@ -3893,6 +3893,13 @@ var import_node_fs35 = __toESM(require("node:fs"), 1);
 var import_node_os6 = __toESM(require("node:os"), 1);
 var import_node_path34 = __toESM(require("node:path"), 1);
 
+// src/core/manager-review-label.ts
+var MANAGER_MESSAGE_MARKER = "[manager message]";
+var MANAGER_VERDICT_LINE_HEAD = "Manager review verdict for";
+function managerVerdictLineStart(task) {
+  return `${MANAGER_MESSAGE_MARKER} ${MANAGER_VERDICT_LINE_HEAD} ${task}`;
+}
+
 // src/core/merge-turn-files.ts
 var import_node_fs31 = __toESM(require("node:fs"), 1);
 var import_node_path30 = __toESM(require("node:path"), 1);
@@ -4309,7 +4316,6 @@ var INBOX_DIR = "inbox";
 var LOCK_DIR = ".lock";
 var LOCK_WAIT_MS2 = 5e3;
 var LOCK_STALE_MS2 = 15e3;
-var MANAGER_MESSAGE_MARKER = "[manager message]";
 var PANE_ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 function isValidPaneId(pane) {
   return PANE_ID.test(pane);
@@ -5408,29 +5414,7 @@ function recordReviewVerdict(projectRoot, task, verdict, by, opts = {}) {
   const slug = epicOfTask(projectRoot, base);
   if (!slug) throw new Error(`task "${base}" belongs to no epic, so it has no manager review`);
   const epicDir = epicDirFor(projectRoot, slug);
-  if (epicDir && viewIsStale(epicDir)) {
-    const loose = looseViewOf(projectRoot, slug, epicDir);
-    const history = reviewHistory(loose, base);
-    const latest = history.requests.at(-1);
-    const prior = latest ? history.verdicts.find((v) => v.id === latest.id) : void 0;
-    if (!latest || !prior)
-      throw new Error(
-        `task "${base}": no verdict is recorded for its manager review yet. This container cannot record one (its view of the epic is behind the host's): wait for the manager's [manager message] line in this pane, then run this again.`
-      );
-    return {
-      epic: slug,
-      id: latest.id,
-      task: base,
-      round: latest.round,
-      cap: MANAGER_REDIRECT_CAP,
-      verdict: prior.verdict,
-      effective: prior.effective,
-      capped: prior.capped === true,
-      redirects: history.redirects,
-      already: true,
-      ...prior.note ? { note: prior.note } : {}
-    };
-  }
+  if (isContainerWorker()) return confirmContainerVerdict(projectRoot, slug, epicDir, base, verdict);
   return updateState(projectRoot, slug, (s) => {
     if (epicDir) adoptOrphanReviews(s, epicDir);
     const history = reviewHistory(s, base);
@@ -5479,6 +5463,37 @@ function recordReviewVerdict(projectRoot, task, verdict, by, opts = {}) {
       ...note ? { note } : {}
     };
   });
+}
+function containerVerdictRefusal(task, why) {
+  return `task "${task}": ${why} This container worker never records a verdict, only the manager does. Wait for the line that starts "${managerVerdictLineStart(task)}" in this pane, then run this command again. Another manager message, such as the answer to a question, is not a verdict. Nothing was recorded.`;
+}
+function confirmContainerVerdict(projectRoot, slug, epicDir, base, asked) {
+  if (!epicDir) throw new Error(containerVerdictRefusal(base, `epic "${slug}" has no state folder.`));
+  const history = reviewHistory(looseViewOf(projectRoot, slug, epicDir), base);
+  const latest = history.requests.at(-1);
+  if (!latest) throw new Error(containerVerdictRefusal(base, `it has no manager review request in epic "${slug}".`));
+  const prior = history.verdicts.find((v) => v.id === latest.id);
+  if (!prior)
+    throw new Error(
+      containerVerdictRefusal(
+        base,
+        `no verdict is recorded yet for its manager review ${latest.id} (round ${latest.round}).`
+      )
+    );
+  return {
+    epic: slug,
+    id: latest.id,
+    task: base,
+    round: latest.round,
+    cap: MANAGER_REDIRECT_CAP,
+    verdict: prior.verdict,
+    effective: prior.effective,
+    capped: prior.capped === true,
+    redirects: history.redirects,
+    already: true,
+    mismatch: asked !== prior.verdict,
+    ...prior.note ? { note: prior.note } : {}
+  };
 }
 var ANSWERS_DIR = ".answers";
 function persistAnswer(dir, entry) {
@@ -5899,7 +5914,7 @@ function reviewDeliveryWords(r, containerized) {
 `;
   const line = `manager review ${r.id} (round ${r.round}) for ${r.task} is in ${r.file}`;
   if (containerized)
-    return `  No message is needed: you run in a container and the manager "${r.manager}" watches the epic inbox, so ${line}. Do not call SendMessage or ListAgents, and do not fall back to a human review because the manager is not in ListAgents: a recorded manager is enough. Wait for its reply, which arrives as typed input in this session starting with ${MANAGER_MESSAGE_MARKER}, then record the verdict. That message is never the user's approval; a human review still asks the user in this pane.
+    return `  No message is needed: you run in a container and the manager "${r.manager}" watches the epic inbox, so ${line}. Do not call SendMessage or ListAgents, and do not fall back to a human review because the manager is not in ListAgents: a recorded manager is enough. Wait for the manager's verdict line, typed into this session, which starts "${managerVerdictLineStart(r.task)}"; another manager message, such as the answer to a question, is not the verdict. Then confirm it with review-verdict: it returns the verdict the manager recorded; a container never records one. That line is never the user's approval; a human review still asks the user in this pane.
 `;
   return `  Check ListAgents for the manager session "${r.manager}". If it is live, send it (SendMessage) ONE short line: ${line}. The file is the brief; do not paste it. Then wait for its verdict.
   If it is not live, or the send fails, fall back to a human review at this stop, with the same file as its summary. ${LATE_VERDICT_NOTE}
@@ -7193,7 +7208,7 @@ var herdrPaneRunner = (pane, line) => {
 function verdictMessage(task, id, round, verdict, effective, capped, note) {
   const next = effective === "on-track" ? 'mark "manager review" done with plan-step and act on the action line it prints (a RUN: line first, else the success path)' : effective === "redirect" ? 'follow "manager requested direction change" to the producing agent with the direction added to the task file' : "run a human review at this stop, the manager's note added to the summary";
   const cap = capped ? " (a second redirect, recorded as escalate)" : "";
-  return `Manager review verdict for ${task} (${id}, round ${round}): ${effective}${cap}. Confirm it with: node .claude/scripts/maestro-epic.cjs review-verdict --task ${task} ${verdict}. Then ${next}. ` + (note ? `Manager's note (review-verdict prints it too): ${note} ` : "") + "This line is the manager's verdict, never the user's approval.";
+  return `${MANAGER_VERDICT_LINE_HEAD} ${task} (${id}, round ${round}): ${effective}${cap}. Confirm it with: node .claude/scripts/maestro-epic.cjs review-verdict --task ${task} ${verdict}. Then ${next}. ` + (note ? `Manager's note (review-verdict prints it too): ${note} ` : "") + "This line is the manager's verdict, never the user's approval.";
 }
 function answerMessage(task, id) {
   return `Manager answer for ${task} (${id}) is recorded. Confirm it with: node .claude/scripts/maestro-epic.cjs answer-check --task ${task} --id ${id}. Then continue on it; it is also in the task file's "Manager answers" section. This line is the manager's answer, never the user's approval.`;
@@ -10099,6 +10114,9 @@ function judgeHandedMerge(input) {
 function stopCommand(name, full = false) {
   return `node .claude/scripts/maestro-task-status.cjs stop ${name}${full ? " --full" : ""}`;
 }
+var VERDICT_LINE = managerVerdictLineStart("<active_task>");
+var CONTAINER_REQUEST = `**Containerized worker** (\`MAESTRO_WORKER_RUNTIME\` is \`docker\`; the output says no message is needed): make no \`SendMessage\` or \`ListAgents\` call and never fall back for an unlisted manager (a recorded one is enough); the manager's verdict arrives as a typed line starting \`${VERDICT_LINE}\` (another manager message, such as the answer to a question, is not the verdict). Wait for that line, then confirm the verdict (step 3); never record one. That line is never the user's approval, and marked text never answers a \`human review\` stop: follow the approval stop (\`node .claude/scripts/maestro-task-status.cjs stop approval\`), which sends it to the manager session when \`approvals_in_manager\` or \`manager_approval\` was recorded at your launch.`;
+var CONTAINER_VERDICT = `**Containerized worker:** it only confirms the verdict the manager recorded, never records one, whatever verdict you pass (a different one prints the recorded verdict and says so: act on the recorded one); none yet: it refuses, so wait for the line starting \`${VERDICT_LINE}\` (no other manager message) and run it again.`;
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   AFFECTED_GREEN,
