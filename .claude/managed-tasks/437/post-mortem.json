@@ -12,6 +12,34 @@
       "topic": "ticket asks for a guard-looking probe",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+        "session": "task-437"
+      },
+      "at": "2027-01-02T00:11:45.016Z",
+      "description": "Builder's wording sweep missed Docker merge-turn instructions outside the ticket's list (merge-turn-gate.ts:190, runtime-instructions.ts:32, maestro-manager containerized-worker.md:117) and left a self-contradiction in land-the-task containerized-worker.md:57; cost two extra cold-review rounds and three more backend runs",
+      "evidence": "cold review FAIL round 1 (containerized-worker.md:57), FAIL round 2 (merge-turn-gate.ts:190); backend rounds 2 and 3",
+      "topic": "incomplete wording sweep",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+        "session": "task-437"
+      },
+      "at": "2027-01-02T00:11:45.114Z",
+      "description": "Cold reviewer returned SUCCESS with a confirmed defect in its doubts and wrote its pass payload before the verdict changed to FAIL; cost one resume and left a stale channel file test/reviewer--cold-review.1.md",
+      "evidence": "cold review round 1 reply: verdict SUCCESS, doubt 'merge turn step 3 ... contradicts'; after resume: FAIL, 'I wrote .../test/reviewer--cold-review.1.md before the verdict changed; it is stale'",
+      "topic": "reviewer verdict vs doubts",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
