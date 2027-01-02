@@ -2,11 +2,22 @@
   "slug": "task:437",
   "created_at": "2026-12-29T16:10:39.560Z",
   "manager": {
-    "name": "maestro-mgr-c82c53c2",
-    "set_at": "2026-12-29T16:10:39.560Z",
-    "session_id": "c82c53c2-9968-47fe-a8fb-8a5afdc367fd"
+    "name": "maestro-mgr-aca736ab",
+    "set_at": "2027-01-01T23:00:55.028Z",
+    "session_id": "aca736ab-6d62-4e12-895f-288b59b16b75"
   },
-  "workers": [],
+  "workers": [
+    {
+      "name": "task-437",
+      "task": ".claude/maestro-tasks/437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "pane": "w1:p33",
+      "added_at": "2027-01-01T23:01:06.718Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    }
+  ],
   "log": [
     {
       "kind": "question",
@@ -71,6 +82,55 @@
       "file": "inbox/r002-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
       "at": "2026-12-29T16:51:15.387Z",
       "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.review.md",
+      "at": "2027-01-01T23:14:10.743Z",
+      "from": "task-437"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2027-01-01T23:44:16.957Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Exit 2 and the host request on a key-order-only difference: accepted, the safe side. Patch bump: right (no new skill, agent, command or hook event). host-merge-turn.md: correct to leave, it covers host workers only. Overlap: 463 also edits the fast-test-suite SKILL.md and should merge first; keep both edits in your merge turn."
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "file": "inbox/r003-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2027-01-02T00:12:10.992Z",
+      "from": "task-437"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2027-01-02T00:46:27.967Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "file": "inbox/r004-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2027-01-02T00:47:02.908Z",
+      "from": "task-437"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2027-01-02T00:47:14.533Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md"

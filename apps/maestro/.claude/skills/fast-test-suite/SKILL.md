@@ -74,6 +74,10 @@ is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testin
    - Build temp projects and repos once in `beforeAll` or a shared fixture, and reset what a test
      changes. When tests write to the fixture, build it once with `fromTemplate`
      (`test/helpers/template.ts`) and copy it in `beforeEach`. Do not rebuild it per test.
+   - Renderer tests that mount a route tree per test: import the tree once in a `beforeAll` with its own
+     limit (hooks get 10 s by default), and give each mount its own host and root. A mount whose test timed
+     out can still hold an `act()` scope open and fail every later test, so `afterEach` waits (bounded) for
+     the mounts that test started before it unmounts.
    - Add to an existing test file on the same subject rather than a new `<subject>-rN.test.ts`: a
      new file pays the setup again.
    - Never use a fixed sleep. Wait on a condition (a file, an event, `cdp.waitFor`) with a timeout,

@@ -110,6 +110,37 @@ function sectionOf(content, headingPattern) {
   return nextHeading === -1 ? rest : rest.slice(0, nextHeading + 1);
 }
 
+// `464`: the Post-Mortem section's own rule, twin of the same names in apps/maestro/src/core/tasks.ts.
+// A `## Post-Mortem` heading line with the blank lines after it, never the next line's indentation.
+const POST_MORTEM_HEADING = /^##[^\S\r\n]+Post-Mortem[^\S\r\n]*$(?:[^\S\r\n]*\r?\n)*/m;
+const POST_MORTEM_HEADINGS = new RegExp(POST_MORTEM_HEADING.source, "gm");
+
+// The exact text of the section, heading included. Unlike sectionOf, another `## Post-Mortem` heading
+// never ends it: only a different `## ` heading does. For a save, which finds the section by this text.
+function rawPostMortemSection(content) {
+  const start = content.search(POST_MORTEM_HEADING);
+  if (start === -1) return null;
+  const rest = content.slice(start);
+  const nextHeading = rest.slice(1).search(/^##(?![^\S\r\n]+Post-Mortem[^\S\r\n]*$)\s/m);
+  return nextHeading === -1 ? rest : rest.slice(0, nextHeading + 1);
+}
+
+// The section for a reader (the post-mortem context hook, the team meeting): one heading, repeated
+// heading lines left out. null when the file has no such section.
+function extractPostMortemSection(content) {
+  const section = rawPostMortemSection(content);
+  if (section === null) return null;
+  return `## Post-Mortem\n\n${section.replace(POST_MORTEM_HEADINGS, "")}`.trim();
+}
+
+// The bullets of a text to save, without a `## Post-Mortem` heading at its top; throws when none are left.
+function postMortemBullets(text) {
+  let bullets = String(text).trim();
+  while (bullets.search(POST_MORTEM_HEADING) === 0) bullets = bullets.replace(POST_MORTEM_HEADING, "").trim();
+  if (!bullets) throw new Error("no problem to record: the text is empty or holds only the ## Post-Mortem heading");
+  return bullets;
+}
+
 function parseBlockedBy(content) {
   const body = sectionOf(content, /^##\s+Blocked by\s*$/m);
   if (body === null) return [];
@@ -343,14 +374,15 @@ function currentTaskView(projectDir, only) {
 // `200`: appends `text` (bullets) to a task file's `## Post-Mortem` section, creating the section when
 // absent, and re-stamps the file it wrote, so a container's own Maestro write never locks it out of its
 // next command. Any other edit made in a container stays refused until the host syncs. A stale view is
-// refused first (assertFreshStatus). Returns false for an unknown task. Twin of appendPostMortem in tasks.ts.
+// refused first (assertFreshStatus). `464`: a `## Post-Mortem` heading at the top of `text` is ignored, and a
+// text with no bullets is refused (throws). Returns false for an unknown task. Twin of appendPostMortem in tasks.ts.
 function appendPostMortem(projectDir, filename, text) {
   assertFreshStatus(projectDir);
   if (!listTaskFiles(projectDir).includes(filename)) return false;
   const file = path.join(tasksDir(projectDir), filename);
   const content = fs.readFileSync(file, "utf8");
-  const bullets = String(text).trim();
-  const section = sectionOf(content, /^##\s+Post-Mortem\s*$/m);
+  const bullets = postMortemBullets(text);
+  const section = rawPostMortemSection(content);
   let next;
   if (section === null) {
     next = `${content.replace(/\s*$/, "\n")}\n## Post-Mortem\n\n${bullets}\n`;
@@ -545,4 +577,5 @@ module.exports = {
   markMerged,
   recordLanding,
   appendPostMortem,
+  extractPostMortemSection,
 };

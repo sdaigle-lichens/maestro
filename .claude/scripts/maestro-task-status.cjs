@@ -5465,6 +5465,7 @@ try {
   // `200`: `post-mortem <task> --file <bullets.md>` appends the file's bullets to the task's
   // `## Post-Mortem` section and re-stamps the task file, so a containerized worker's own write does not
   // lock it out of its next command (an `Edit` of the task file in a container is refused until the host syncs).
+  // `464`: a `## Post-Mortem` heading at the top of the file is ignored; a file with no bullets is refused.
   if (command === "post-mortem") {
     const argv = process.argv.slice(3);
     const at = argv.indexOf("--file");

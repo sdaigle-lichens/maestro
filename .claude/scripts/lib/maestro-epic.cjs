@@ -3699,6 +3699,8 @@ function parseBlockedBy(content) {
   const refs = body.match(/`(\d{3}-[\w-]+\.md)`/g) ?? [];
   return Array.from(new Set(refs.map((r) => r.replace(/`/g, ""))));
 }
+var POST_MORTEM_HEADING = /^##[^\S\r\n]+Post-Mortem[^\S\r\n]*$(?:[^\S\r\n]*\r?\n)*/m;
+var POST_MORTEM_HEADINGS = new RegExp(POST_MORTEM_HEADING.source, "gm");
 function readStatusMap(dir) {
   try {
     return statusMapOf(import_node_fs28.default.readFileSync(import_node_path27.default.join(dir, STATUS_FILE), "utf8"));

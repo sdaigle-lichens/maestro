@@ -451,3 +451,99 @@ describe("apply-kinds and guide section 6 (460, round 4): the places outside the
     expect(schema).not.toMatch(/orchestrator\.edit/);
   });
 });
+
+// `464`: the second search is shorter: no file path, each line cut at 250 characters, and the guide says
+// how to open a full entry. The first search keeps its file names (covered above).
+describe("past-fix search (464): shorter, no path, the full entry found by a few words", () => {
+  const epicSearch = guideRaw.split("\n").filter((l) => /^grep -rsE/.test(l))[1];
+  const LONG_TAIL = "finalmarker words close this long description";
+  const LONG = `Élan reviewer note ${"padding words for length ".repeat(10)}${LONG_TAIL}`;
+  let fixture: string;
+  beforeAll(() => {
+    fixture = fs.mkdtempSync(path.join(os.tmpdir(), "fix-placement-464-"));
+    fs.mkdirSync(path.join(fixture, ".claude", "epics", "e2"), { recursive: true });
+    fs.mkdirSync(path.join(fixture, ".claude", "managed-tasks", "7"), { recursive: true });
+    fs.writeFileSync(
+      path.join(fixture, ".claude", "epics", "e2", "post-mortem.json"),
+      JSON.stringify(
+        {
+          items: [
+            { id: "q1", description: LONG, status: "fix", decision_note: "c.md: changed the long one" },
+            { id: "q2", description: "short task item", status: "task", decision_note: "ticket 999" },
+            { id: "q3", description: "open item", status: "unreviewed" },
+          ],
+        },
+        null,
+        2
+      )
+    );
+    fs.writeFileSync(
+      path.join(fixture, ".claude", "managed-tasks", "7", "post-mortem-archive.json"),
+      JSON.stringify(
+        { items: [{ id: "q9", description: "archived fix", status: "fix", decision_note: "d.md: done" }] },
+        null,
+        2
+      )
+    );
+  });
+  afterAll(() => {
+    fs.rmSync(fixture, { recursive: true, force: true });
+  });
+
+  const out = () => {
+    try {
+      return execFileSync("/bin/sh", ["-c", epicSearch], { cwd: fixture, encoding: "utf8" });
+    } catch (e) {
+      return (e as { stdout?: string }).stdout ?? "";
+    }
+  };
+
+  it("the second search prints no file path", () => {
+    const o = out();
+    expect(o).not.toContain(".json");
+    expect(o).not.toContain("epics/");
+    expect(o).not.toContain("managed-tasks/");
+    expect(o).toContain('"status": "fix"');
+  });
+
+  it("every item decided fix or task is found, and the unreviewed one is not", () => {
+    const o = out();
+    expect(o).toContain('"decision_note": "c.md: changed the long one"');
+    expect(o).toContain('"decision_note": "ticket 999"');
+    expect(o).toContain('"decision_note": "d.md: done"');
+    expect(o).not.toContain("open item");
+  });
+
+  it("every line is at most 250 characters (cut counts characters or bytes, both within the limit)", () => {
+    const lines = out()
+      .split("\n")
+      .filter((l) => l.length > 0);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect([...line].length, line).toBeLessThanOrEqual(250);
+  });
+
+  it("the long description line is cut, and a few of its words open the full entry in .claude/epics", () => {
+    const o = out();
+    const descLine = o.split("\n").find((l) => l.includes('"description": "Élan'));
+    expect(descLine).toBeDefined();
+    expect(descLine).not.toContain("finalmarker");
+    const words = "finalmarker words close";
+    const found = execFileSync("/bin/sh", ["-c", `grep -rs "${words}" .claude/epics .claude/managed-tasks || true`], {
+      cwd: fixture,
+      encoding: "utf8",
+    });
+    expect(found).toContain(path.join(".claude", "epics", "e2", "post-mortem.json"));
+  });
+
+  it("the guide tells the reader to search .claude/epics and .claude/managed-tasks for a few words of the description", () => {
+    expect(guide).toMatch(
+      /Any line of the second may be cut short: to read the full entry, search `\.claude\/epics` and `\.claude\/managed-tasks` for a few words of its description\./
+    );
+  });
+
+  it("the first search is unchanged: it keeps its file names and its grep -rsE start", () => {
+    const first = guideRaw.split("\n").filter((l) => /^grep -rsE/.test(l))[0];
+    expect(first).toContain("grep -rsE --exclude-dir=.stamps");
+    expect(first).not.toContain("cut -c");
+  });
+});

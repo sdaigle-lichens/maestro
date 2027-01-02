@@ -24,11 +24,12 @@ grep -rsE --exclude-dir=.stamps '\*\*Fix:\*\*' .claude/maestro-tasks .claude/pos
 ```
 
 ```bash
-grep -rsE -B5 -A2 '"status": "(fix|task)"' --include='post-mortem*.json' .claude/epics .claude/managed-tasks | grep -E '"(description|status|decision_note)"' || true
+grep -rsE -h -B5 -A2 '"status": "(fix|task)"' --include='post-mortem*.json' .claude/epics .claude/managed-tasks | grep -E '"(description|status|decision_note)"' | cut -c1-250 || true
 ```
 
 The first covers task files and the log of deleted tasks; the second the managers' post-mortem items, archives
-included. How to read them:
+included. Any line of the second may be cut short: to read the full entry, search `.claude/epics` and
+`.claude/managed-tasks` for a few words of its description. How to read them:
 
 - Only a Fix line inside a `## Post-Mortem` section counts. Open the file of a line that looks related and read
   its whole entry. A Fix line that is exactly `none` says nothing was done (the search leaves it out).

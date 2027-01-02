@@ -256,6 +256,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-31T18:40:48.142Z"
+    },
+    {
+      "name": "manager-sidebar-463",
+      "task": ".claude/maestro-tasks/463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "pane": "w1:p32",
+      "added_at": "2027-01-01T23:01:06.520Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2623,6 +2633,138 @@
       "file": "inbox/r101-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
       "at": "2026-12-31T18:39:13.112Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q014",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/q014-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "source": ".claude/maestro-tasks/notes/463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.question.md",
+      "at": "2027-01-01T23:05:01.563Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "answer",
+      "id": "q014",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "text": "Option A. The open act() scope is the confirmed cause of the cascade; it replaces the ticket's unverified assumption.\n\n- Scope unchanged: test code only, same 37 tests and assertions, shared test configuration untouched, no application code.\n- Keep the ticket's other changes too: route tree loaded outside a test's time limit, one host and root per mount, an ended mount renders nothing.\n- Proof for the first criterion: rerun both forced cases after the change (slow first mount, failed first mount). In each, only the forced test fails. Report the before and after counts (before: 37 of 37 and 1 of 37). Remove the forcing code before the commit.\n- If waiting for or cancelling an abandoned mount can itself hang or exceed the hook's limit, give that wait its own limit inside this file. If a slow mount still cascades after A, stop and file a question with the counts.\n- GlobalDocsIndex message: out of scope, leave it and name it in the done report.",
+      "at": "2027-01-01T23:05:16.057Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r102",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/r102-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-01T23:11:07.219Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "ack",
+      "id": "r102",
+      "file": "inbox/r102-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-01T23:43:56.604Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r103",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/r103-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-01T23:44:18.075Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "ack",
+      "id": "r103",
+      "file": "inbox/r103-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-01T23:45:38.807Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r104",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/r104-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-01T23:50:19.989Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "ack",
+      "id": "r104",
+      "file": "inbox/r104-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:45:29.785Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r105",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/r105-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:45:38.767Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "question",
+      "id": "q015",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/q015-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "source": ".claude/maestro-tasks/notes/463-new-merge-turn.question.md",
+      "at": "2027-01-02T00:45:51.948Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "ack",
+      "id": "r105",
+      "file": "inbox/r105-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:45:53.802Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r106",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/r106-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:46:05.011Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "answer",
+      "id": "q015",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "text": "A. The new merge turn is given: merge default-branch commit 7b0114fccf2225d66c816be37eddf989990b4ce0, following the steps of the merge turn message. Commit approval for 2cd26750 first: your request r106 is with the user; wait for its recorded answer.",
+      "at": "2027-01-02T00:46:34.941Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "ack",
+      "id": "r106",
+      "file": "inbox/r106-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:47:04.311Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r107",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/r107-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:50:05.887Z",
+      "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "ack",
+      "id": "r107",
+      "file": "inbox/r107-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:53:03.059Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r108",
+      "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "file": "inbox/r108-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:53:08.024Z",
+      "from": "manager-sidebar-463"
     }
   ],
   "boundaries": {
@@ -2639,9 +2781,9 @@
     }
   },
   "merge_turn": {
-    "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
-    "base": "814b83698c61479db1161ef3ec91a21bd237de4f",
-    "at": "2026-12-31T18:21:30.270Z"
+    "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+    "base": "7b0114fccf2225d66c816be37eddf989990b4ce0",
+    "at": "2027-01-02T00:45:53.554Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -2787,6 +2929,12 @@
       "base": "814b83698c61479db1161ef3ec91a21bd237de4f",
       "result": "green",
       "at": "2026-12-31T18:34:08.370Z"
+    },
+    "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md": {
+      "commit": "db06e4069e58e7b9b3b4aeafa0921bec49c94c8c",
+      "base": "7b0114fccf2225d66c816be37eddf989990b4ce0",
+      "result": "green",
+      "at": "2027-01-02T00:49:59.895Z"
     }
   },
   "suite_attempts": {
