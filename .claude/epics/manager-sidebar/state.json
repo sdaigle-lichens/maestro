@@ -270,12 +270,12 @@
     {
       "name": "manager-sidebar-462",
       "task": ".claude/maestro-tasks/462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
-      "pane": "w1:p34",
       "added_at": "2027-01-02T01:05:34.033Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2027-01-02T01:30:46.283Z"
     }
   ],
   "log": [
@@ -2854,6 +2854,13 @@
       "file": "inbox/r112-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
       "at": "2027-01-02T01:30:36.064Z",
       "from": "manager-sidebar-462"
+    },
+    {
+      "kind": "ack",
+      "id": "r112",
+      "file": "inbox/r112-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:30:36.946Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
