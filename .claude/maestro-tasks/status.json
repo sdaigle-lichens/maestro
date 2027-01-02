@@ -3810,11 +3810,12 @@
     ]
   },
   "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md": {
     "status": "done",

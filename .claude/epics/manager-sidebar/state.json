@@ -266,6 +266,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2027-01-02T00:53:25.150Z"
+    },
+    {
+      "name": "manager-sidebar-462",
+      "task": ".claude/maestro-tasks/462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "pane": "w1:p34",
+      "added_at": "2027-01-02T01:05:34.033Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2772,6 +2782,78 @@
       "file": "inbox/r108-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
       "at": "2027-01-02T00:53:10.611Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m027",
+      "task": "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.review.md",
+      "at": "2027-01-02T01:11:55.324Z",
+      "from": "manager-sidebar-462"
+    },
+    {
+      "kind": "verdict",
+      "id": "m027",
+      "task": "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2027-01-02T01:12:11.345Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "On-track. Shared label module: fine. The agent-forks.json and maestro.json changes are in scope only as version restamps from the refresh, as in earlier plugin bumps; any other change there goes back out. Name both files, the label module and worker-delivery.ts in the commit request. 460 and 437 are merged. Open task 466 (not started) shares generated libs and the version: whoever merges second merges main and bumps again."
+    },
+    {
+      "kind": "report",
+      "id": "r109",
+      "task": "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "file": "inbox/r109-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:23:02.103Z",
+      "from": "manager-sidebar-462"
+    },
+    {
+      "kind": "ack",
+      "id": "r109",
+      "file": "inbox/r109-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:23:39.610Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r110",
+      "task": "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "file": "inbox/r110-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:24:09.480Z",
+      "from": "manager-sidebar-462"
+    },
+    {
+      "kind": "ack",
+      "id": "r110",
+      "file": "inbox/r110-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:25:22.107Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r111",
+      "task": "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "file": "inbox/r111-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:28:38.374Z",
+      "from": "manager-sidebar-462"
+    },
+    {
+      "kind": "ack",
+      "id": "r111",
+      "file": "inbox/r111-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:30:32.106Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r112",
+      "task": "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "file": "inbox/r112-462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+      "at": "2027-01-02T01:30:36.064Z",
+      "from": "manager-sidebar-462"
     }
   ],
   "boundaries": {
@@ -2788,9 +2870,9 @@
     }
   },
   "merge_turn": {
-    "task": "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
-    "base": "7b0114fccf2225d66c816be37eddf989990b4ce0",
-    "at": "2027-01-02T00:45:53.554Z"
+    "task": "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md",
+    "base": "6848f314be116cd596b076d8498901bacb8325ea",
+    "at": "2027-01-02T01:25:36.723Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -2942,6 +3024,12 @@
       "base": "7b0114fccf2225d66c816be37eddf989990b4ce0",
       "result": "green",
       "at": "2027-01-02T00:49:59.895Z"
+    },
+    "462-a-docker-worker-can-only-confirm-a-manager-review-verdict-never-create-one.md": {
+      "commit": "77e00014cd61dcb53d528cee5695439ba044aeff",
+      "base": "6848f314be116cd596b076d8498901bacb8325ea",
+      "result": "green",
+      "at": "2027-01-02T01:28:28.234Z"
     }
   },
   "suite_attempts": {
