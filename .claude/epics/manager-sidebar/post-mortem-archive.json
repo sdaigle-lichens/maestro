@@ -1,0 +1,984 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "worker",
+        "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+        "session": "manager-sidebar-267"
+      },
+      "at": "2026-12-18T14:00:48.885Z",
+      "description": "maestro-epic.cjs question failed once with 'names epic manager-sidebar, which does not exist' although the epic and its state.json existed; an immediate retry succeeded (likely read during the host's rename of state.json at 13:38)",
+      "evidence": "maestro-epic: task \"267-...\" names epic \"manager-sidebar\", which does not exist [exit 1], then q002 recorded on retry",
+      "topic": "transient epic-state read in container",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-8299ce4c"
+      },
+      "at": "2026-12-18T14:40:03.300Z",
+      "description": "A Docker worker's container could not see the epic (\"epic manager-sidebar does not exist\"), so its review request and report were refused; the user had to have it relaunched with --resume. 267 hit the same once (p001).",
+      "evidence": "268 pane after resume; 267 report r005 post-mortem p001",
+      "topic": "container-stale-epic-view",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+        "session": "manager-sidebar-268"
+      },
+      "at": "2026-12-18T14:45:34.190Z",
+      "description": "The worker container could not see epic manager-sidebar, though `of` named it, so the manager review request and the report were refused until the user had the manager relaunch the worker with --resume.",
+      "evidence": "maestro-epic.cjs review-request: 'names epic \"manager-sidebar\", which does not exist'; maestro-epic.cjs list and .claude/epics/ in the container did not show it",
+      "topic": "stale epic view in container",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+        "session": "manager-sidebar-268"
+      },
+      "at": "2026-12-18T14:45:34.299Z",
+      "description": "The reviewer's Skill tool call was refused in its sandbox (it read maestro-review-checklist with cat), and the scribe's edit to the managers-rail SKILL.md frontmatter description was refused by the auto-mode check, so the skill's description still omits the manager page.",
+      "evidence": "reviewer warning: 'The Skill tool was refused in this sandbox'; scribe known gap: 'The auto-mode check refused the edit because it touches the frontmatter block'",
+      "topic": "subagent permission refusals",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+        "session": "manager-sidebar-268"
+      },
+      "at": "2026-12-18T14:45:34.408Z",
+      "description": "The orchestrator recorded 'mark-task-done' as a plan step, so the first `done` refused until that step was marked by hand.",
+      "evidence": "maestro-task-status.cjs done: 'done REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")'",
+      "topic": "plan includes mark-task-done",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+        "session": "manager-sidebar-269"
+      },
+      "at": "2026-12-18T16:08:15.028Z",
+      "description": "The default workflow has no @reviewer-cold edge, though guard-diff-check marked this diff cold-review (guarded-files.txt names manager-menu.ts and manager-page.ts). The run stopped for a manager question and a user-chosen one-off dispatch; the cold review then ran after @test had already written tests.",
+      "evidence": "q003: 'the default workflow cannot route to @reviewer-cold'; only workflow Backend has the 'on-track, and guard-diff-check prints cold-review' edge",
+      "topic": "workflow-gap: cold review",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+        "session": "manager-sidebar-269"
+      },
+      "at": "2026-12-18T16:08:15.137Z",
+      "description": "The first backend round missed guard-design rules on the approval-key path: it took the menu digits from screen text a worker can spoof, and opened the review file by name through a symlink-able path. The fix of the second created a check-then-open race (row 8). It took two cold rounds plus a third fix.",
+      "evidence": "reviewer-cold round 1 FAIL C1 (manager-menu.ts menuOptions) and C2 (latestReviewFile, shell.openPath); round 2 FAIL C2b (managers-rail.ts openManagerReviewFile)",
+      "topic": "guard-design adherence",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+        "session": "manager-sidebar-269"
+      },
+      "at": "2026-12-18T16:08:15.246Z",
+      "description": "Orchestrator slips: listing 'mark-task-done' as a plan step made the first done refuse, and telling @backend to end with the Backend workflow's cold-review label produced a NO ROUTE under default.",
+      "evidence": "done REFUSED: 1 unfinished step 'mark-task-done'; handoff-issues: NO ROUTE for 'a fix of a cold review FAIL is done: cold re-review'",
+      "topic": "orchestrator plan/labels",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-8299ce4c"
+      },
+      "at": "2026-12-18T16:25:42.609Z",
+      "description": "A Docker worker edited its own review brief after its last commit (merge-turn notes), so merge-plan refused on an uncommitted path; the worker had to copy the notes out and restore the file",
+      "evidence": "merge-plan BLOCKER for task 269; reports r017, r018",
+      "topic": "review-brief-dirty-at-merge",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "worker",
+        "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+        "session": "manager-sidebar-363"
+      },
+      "at": "2026-12-27T00:32:48.746Z",
+      "description": "A reviewer 'non-blocking' warning that broke acceptance criterion 1 (rail badge could lag up to 30 s after a fast turn during a running refresh) was passed on to scribe and the commit stop instead of being looped back; the manager had to order a second fix commit after the first commit.",
+      "evidence": "reviewer round 1 warnings[0]: refreshPanes drops the cache before awaiting an in-flight refresh; fixed in 993858ef",
+      "topic": "warning vs acceptance criterion",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-0ffd88ee"
+      },
+      "at": "2026-12-27T00:37:29.899Z",
+      "description": "363 was planned and reviewed as app-only, but it edited core/herdr-client.ts, which the plugin bundles into maestro-epic.cjs. Neither the merge plan nor the manager's review of its touches caught it, and it only showed as a red full suite in the merge turn.",
+      "evidence": ".claude/logs/verify-20261227T003637.log (parity.test.ts), report r031",
+      "topic": "app-only task edits a file bundled into the plugin",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-340efb3e"
+      },
+      "at": "2026-12-27T12:10:40.351Z",
+      "description": "Task 414 reached its commit request without the cold review, although it changes a guarded file. The manager found it by hand; nothing in the commit request or the gate said the step was missing.",
+      "evidence": "Report r034; the worker session plan lists manager review then @test, no cold review; manager-page.ts is on line 114 of guarded-files.txt",
+      "topic": "cold review skipped",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "worker",
+        "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+        "session": "manager-sidebar-414"
+      },
+      "at": "2026-12-27T12:17:29.540Z",
+      "description": "The orchestrator skipped the cold review step for a guarded file: after the manager review's on-track verdict, plan-step printed no RUN: guard-diff-check line, and the orchestrator went straight to @test though the ticket said 'manager-page.ts (guarded file: cold review)'. The manager rejected the first commit request (r034) for it; the cold review then ran and found a real race in pickManagerOption.",
+      "evidence": "approval-check r034: NOT APPROVED (rejected): The cold review did not run: apps/maestro/src/core/manager-page.ts is changed and is in guarded-files.txt",
+      "topic": "cold review not triggered",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-340efb3e"
+      },
+      "at": "2026-12-27T12:27:31.139Z",
+      "description": "The plugin updated from 0.16.163 to 0.16.166 between the commit approval and the merge approval. The sandbox exclusions name the old version, so the escalation, the merge, the worktree removal and the prune became the user's steps until maestro-update runs.",
+      "evidence": "excluded approval-escalate printed a line starting with ! at the merge stop of 414 (r037); merge-plan said the docker-merge exclusion is not in effect",
+      "topic": "stale sandbox exclusions after a plugin update",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-29T14:33:07.852Z",
+      "description": "Docker launch refused (f002): the new task file 434 was not committed on main. spawning.md states the committed-file requirement only for host workers (step 4.0); docker-workers.md does not mention it, and ready printed [spawn] anyway.",
+      "evidence": "inbox/f002; launcher output in pane w1:p21; references/docker-workers.md 'Launching a Docker worker'",
+      "topic": "docker-launch-uncommitted-task",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:29:39.318Z",
+      "decision_note": "462"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-29T15:04:32.475Z",
+      "description": "The user's answer to an approval escalation menu came back twice as the text of an option from an earlier plain marked question, so the hook recorded nothing and the worker kept waiting. Cause unknown; not checked whether the text was typed, or sent by the app's pick list while the menu was open.",
+      "evidence": "434 commit stop, r039: both AskUserQuestion answers were '1. Approve the plan as is (recommended)', the option of the 435 plan question asked just before; hook said NOT recorded both times",
+      "topic": "escalation-answer-not-recorded",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-29T15:34:09.063Z",
+      "description": "A notes file committed to main by another epic after a worker's tested run made docker-merge refuse, which costs a second full run and new approvals",
+      "evidence": "docker-merge 435 refused: main changed since 432ea2c0bb88 outside bookkeeping: .claude/maestro-tasks/notes/431-landing-cost-report.md (97f8f9c8)",
+      "topic": "main moved during merge turn",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+        "session": "manager-sidebar-436"
+      },
+      "at": "2026-12-29T16:15:24.689Z",
+      "description": "Menu check read a menu cursor line right under the input box's top rule as the input box (no-menu); backend's first pass missed it and the cold review rated it unlikely; cost one loop-back round (backend, frontend, cold re-review, test).",
+      "evidence": "test round 1 HANDOFF: FAIL: backend code; channels/task-436/backend/test.1.md; fix in inputBoxIsLast (manager-menu.ts)",
+      "topic": "screen-parser edge case",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.039Z",
+      "description": "Backend's round 1 dropped mid-turn messages from worker tabs as an 'SDK limit' without checking how task 441 already shows them; cost a manager redirect and a full extra backend, frontend and manager-review round.",
+      "evidence": "m014 redirect note: '441, in your base, already shows them, so it is not an SDK limit'",
+      "topic": "unverified limit claim",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.136Z",
+      "description": "Round 1 attribution missed the launcher's first prompt and the manager's own pane (found by the cold review); cost a q006 question, a third backend round, a cold re-review and a test round after tests had already passed.",
+      "evidence": "cold review doubts -> q006 answer 1:a, 2:a; plan-step @backend pending after @test success",
+      "topic": "incomplete attribution design",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.233Z",
+      "description": "Backend's first run took about 7.5 h, and its second affected-tests run had 2 flaky failures on a slow host (escalation-answer-219, manager-herdr-resume-394), leaving no passing run on its final tree.",
+      "evidence": "backend duration_ms 27177256; 'Both pass when run alone, and the host was very slow'",
+      "topic": "slow host / flaky tests",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.331Z",
+      "description": "@test ended 'HANDOFF: success (payload: ...)'; the bracketed text left it unrouted, and the stale issue stayed queued after the agent corrected the line; cost a resume and a manual handoff-issues clear.",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: success (payload: /…/reviewer/test.3.md)",
+      "topic": "handoff line format",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.429Z",
+      "description": "Backend took the 'fix of a cold review FAIL' condition for a manager-answer fix (no cold FAIL happened); the route came out right, but the label misreports the history.",
+      "evidence": "backend round 3 HANDOFF: a fix of a cold review FAIL is done: cold re-review…",
+      "topic": "handoff label misuse",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.686Z",
+      "description": "Host-only step asked of the user in the worker pane, not the manager. The user said they want to monitor workers only from the manager session; the rules routed it to the user because manager_approval was not recorded",
+      "evidence": "3 mirror tests (parity x2, worktree-merge) blocked the reviewer step until `pnpm refresh:runtime` ran on the host; user: 'my goal is also to be able to monitor you uniquely from the manager session'",
+      "topic": "host action routing",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.783Z",
+      "description": "Orchestrator corrupted its own session.json by running two status commands in parallel; plan read 'none recorded' until 7 trailing bytes were trimmed by hand",
+      "evidence": "Promise.all of `stop handoff-issues` + `stop blocked` -> ENOENT rename session.json.tmp; JSON parse error at position 2768",
+      "topic": "concurrent session writes",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p026",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.896Z",
+      "description": "Test agent ended `HANDOFF: blocked` for unfinished work (104 stale tests), not an environment problem; the router took it for a user blocker and the orchestrator had to reroute by hand",
+      "evidence": "test round 1: 'not rewritten yet ... HANDOFF: blocked'",
+      "topic": "wrong verdict label",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p027",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.997Z",
+      "description": "Test agent's first pass missed tests the ticket's criteria name (AC4 rail exclusion and closed-manager worker, AC9 claim release and name leak), costing a reviewer FAIL round",
+      "evidence": "reviewer round 1: 'acceptance criteria 4 and 9 lack the tests the ticket asks for'; test agent resolved to claude-haiku-5-5",
+      "topic": "test coverage vs criteria",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p028",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:35.108Z",
+      "description": "Router kept routing to moot @frontend (and cold-review/test) after each backend-only or docs-only loop-back; orchestrator skipped them by hand 3 times",
+      "evidence": "`NEXT: SendMessage ... (resume @frontend)` after rounds 2, 3 and 5; `plan-step @frontend skipped`",
+      "topic": "loop-back reopens moot steps",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p029",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:35.213Z",
+      "description": "HANDOFF line with a trailing '(payload: ...)' was unrouted, costing an extra resume to get the bare line",
+      "evidence": "`HANDOFF: success (payload: .../reviewer/test.4.md)` -> NO ROUTE",
+      "topic": "handoff parsing",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p030",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:35.321Z",
+      "description": "Scribe could not fix stale source comments or published plugin docs, so a backend loop-back plus a reviewer round were needed for two comment lines and two docs",
+      "evidence": "scribe: 'HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make (backend)'",
+      "topic": "scribe remit",
+      "priority": "low",
+      "status": "fix",
+      "decided_at": "2026-12-31T19:22:51.510Z",
+      "decision_note": "6d2d6c90: backend and frontend report templates tell the builder to correct comments and published docs its change makes wrong"
+    },
+    {
+      "id": "p031",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:10:04.330Z",
+      "description": "Correction to p024: manager_approval WAS recorded at launch for 443; the 'not recorded' answer came from `stop blocked` reading the half-written session.json (p025). So the host refresh should have gone to the manager, and the user was asked directly by mistake: rule p024 proposes may be unneeded, but stops should fail loudly on an unreadable session",
+      "evidence": "`stop blocked` (15:24, during the corruption): 'no active task ... It is not recorded for this task'; `stop approval` (16:09): 'Recorded at this worker's launch: approvals_in_manager on, manager_approval on'",
+      "topic": "stale read from corrupted session",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p032",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:29.969Z",
+      "description": "@test's first round passed without AC1's automated tooltip check; the reviewer returned FAIL: a test, which cost a loop-back round",
+      "evidence": "reviewer a4b55227 verdict FAIL, HANDOFF: FAIL: a test; test.1.md listed AC1 as untested",
+      "topic": "test coverage of named ACs",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p033",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:30.072Z",
+      "description": "The container can't run renderer UI checks (Electron: libgtk-3.so.0 missing; Chromium sandbox refused). This needed a manager question (q007) and a new jsdom devDependency",
+      "evidence": "test round 2 HANDOFF: blocked; electron exit 127 libgtk-3.so.0; 'Chromium sandboxing failed'",
+      "topic": "worker image UI test support",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p034",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:30.179Z",
+      "description": "@test ended with HANDOFF: reviewer, a label with no route in the default workflow; it needed an extra resume to get a valid line",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: reviewer (verdict SUCCESS)",
+      "topic": "handoff label discipline",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p035",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:30.277Z",
+      "description": "@test edited pnpm-lock.yaml with the Edit tool 4 times, and its pnpm install left a 1.1 GB .pnpm-store/ in the worktree; done then flagged it as an ignored path the merge loses",
+      "evidence": "digest: test edited pnpm-lock.yaml 4x; done: ignored path .pnpm-store/ exists only in the worktree",
+      "topic": "dependency install in container",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p036",
+      "source": {
+        "kind": "worker",
+        "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+        "session": "manager-sidebar-451"
+      },
+      "at": "2026-12-30T22:50:20.091Z",
+      "description": "The \"deleted session folder is never recreated\" rule took 4 loop-back rounds (test → backend 167 red → swept mark failed open → worktree gap): about an hour of extra rounds.",
+      "evidence": "test FAIL rounds 3 and 6; backend round 4 \"affected-tests 8872 passed, 167 failed\"; cold review round 5 FAIL \"The new swept mark fails open\"",
+      "topic": "under-specified requirement",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p037",
+      "source": {
+        "kind": "worker",
+        "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+        "session": "manager-sidebar-451"
+      },
+      "at": "2026-12-30T22:50:20.190Z",
+      "description": "Backend first handoff broke a live lock after 3 s by age and claimed success without rerunning affected-tests on final code: manager direction and an extra backend round were needed.",
+      "evidence": "manager note m020 Q2 \"a live holder never loses its lock\"; backend round 1 \"just affected-tests was not repeated on the final code\"",
+      "topic": "lock design",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p038",
+      "source": {
+        "kind": "worker",
+        "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+        "session": "manager-sidebar-451"
+      },
+      "at": "2026-12-30T22:50:20.287Z",
+      "description": "Test step round 1 reported SUCCESS with 4 acceptance criteria untested, and its AC6 hook tests named uninstalled .js scripts so they passed vacuously: a reviewer FAIL round.",
+      "evidence": "reviewer FAIL \"four acceptance criteria have no tests\"; test round 6 \"AC6 tests named .js scripts that are not installed, so they passed vacuously\"",
+      "topic": "test coverage",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p039",
+      "source": {
+        "kind": "worker",
+        "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+        "session": "manager-sidebar-451"
+      },
+      "at": "2026-12-30T22:50:20.385Z",
+      "description": "A concurrent plan-step once failed with a false \"session.json.lock is a symlink … planted\" refusal while a hook held the lock; never reproduced, the fix is a guess.",
+      "evidence": "plan-step \"manager review\" done exit 1, \"session.json.lock is a symlink, so nothing was written through it\"; succeeded 1 s later",
+      "topic": "lock / no-follow",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p040",
+      "source": {
+        "kind": "worker",
+        "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+        "session": "manager-sidebar-451"
+      },
+      "at": "2026-12-30T22:50:20.483Z",
+      "description": "pnpm refresh:runtime cannot run in the worker container (settings.local.json rename EBUSY, later blocked by auto mode), so parity.test.ts 066/087 stayed red from round 6 on and must be cleared on the host.",
+      "evidence": "backend \"pnpm refresh:runtime fails at its settings step\"; affected-tests \"2 failed (parity 066/087)\"",
+      "topic": "container environment",
+      "priority": "low",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.254Z",
+      "decision_note": "covered by task 437, on hold"
+    },
+    {
+      "id": "p041",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-30T23:20:07.026Z",
+      "description": "A merge turn that brings in a new dependency leaves a Docker worker's container without it: the merge-turn steps have no install step, so the full suite goes red once.",
+      "evidence": "r078: 451 merged a3635e44 (448 added jsdom); tested exited 1, Cannot find package 'jsdom'. The worker proposed a host install, which does not reach its container-only node_modules.",
+      "topic": "container-deps-after-merge",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p042",
+      "source": {
+        "kind": "worker",
+        "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+        "session": "manager-sidebar-452"
+      },
+      "at": "2026-12-31T01:29:33.008Z",
+      "description": "A rule repeated across many texts drifted: the host version-only commit was placed after advance-branch in mergeTurnSteps, then again in merging.md after that fix; cost two loop-backs (cold review FAIL, reviewer FAIL).",
+      "evidence": "cold review round 1 FAIL merge-turn-gate.ts:190; reviewer round 2 FAIL merging.md:83-84",
+      "topic": "rule-drift-across-texts",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p043",
+      "source": {
+        "kind": "worker",
+        "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+        "session": "manager-sidebar-452"
+      },
+      "at": "2026-12-31T01:29:33.152Z",
+      "description": "Backend round 1 ended with a free-text HANDOFF label, not an exact edge label; the hook routed it as a near miss to PARTIAL.",
+      "evidence": "handoff-issues --final: \"routed @test. 3 tests are broken ... -> PARTIAL\"",
+      "topic": "handoff-label",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p044",
+      "source": {
+        "kind": "worker",
+        "task": "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
+        "session": "manager-sidebar-452"
+      },
+      "at": "2026-12-31T01:29:33.287Z",
+      "description": "The cold reviewer could not run just affected-tests (hook refused it as not read-only) and ran targeted vitest files instead.",
+      "evidence": "cold review reply: \"just affected-tests was refused by the hook\"",
+      "topic": "reviewer-checks",
+      "priority": "low",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p045",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:43.571Z",
+      "description": "Backend guessed the herdr pane process-info JSON shape and added \"--\" before dash-led text without verifying herdr; cold review FAIL, one extra backend round.",
+      "evidence": "cold review round 1: parser read keys not in result.process_info.foreground_processes[]; runInPane added \"--\" (herdr-client.ts:159-174, :280)",
+      "topic": "unverified external CLI shape",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p046",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:43.782Z",
+      "description": "Docker container-name check accepted a --name placed after the docker image, a guard bypass; caught only by @test probes, cost backend round 3 plus frontend and cold re-review rounds.",
+      "evidence": "test round 2: just affected-tests exit 1 on tree 9cda91f, 2 failed --name probes in herdr-reply-454.test.ts",
+      "topic": "guard parser fail-open",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p047",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:43.993Z",
+      "description": "Builders missed plugins/maestro/docs/app/session-and-log.md:40 (\"read only\"); scribe may not edit plugins/, so a frontend round 4 and reviewer re-review were needed late.",
+      "evidence": "scribe round 1 HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make (frontend)",
+      "topic": "doc sweep scope",
+      "priority": "normal",
+      "status": "fix",
+      "decided_at": "2026-12-31T19:22:51.510Z",
+      "decision_note": "6d2d6c90: backend and frontend report templates tell the builder to correct comments and published docs its change makes wrong"
+    },
+    {
+      "id": "p048",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:44.204Z",
+      "description": "Routing sent a core-only fix through @frontend, a no-op round.",
+      "evidence": "after backend round 3: NEXT resume @frontend; frontend reply \"I changed nothing in round 3\"",
+      "topic": "routing",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p049",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:44.433Z",
+      "description": "Reviewer could not confirm the tested tree id: its sandbox refuses git write-tree on a copied index, so it cited @test's run unverified.",
+      "evidence": "reviewer reply: \"making the git write-tree id needs a copied index, which my sandbox refuses\"",
+      "topic": "sandbox",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p050",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.103Z",
+      "description": "The ticket's \"(no plan.ts)\" scope left the Refactor route unable to reach @test: an off-plan cold review SUCCESS resumed @refactor. It cost a test loop-back, manager question q010, a second builder round and a second cold-review round.",
+      "evidence": "test round 2: handoff-payload-453 'a Refactor finding ... -> test' failed; q010 answer accepted advanceOffPlan in plan.ts",
+      "topic": "ticket scoping",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p051",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.205Z",
+      "description": "The builder's cold re-review route carries no payload to @test, so its brokenTests reached the test agent only through its reply. The orchestrator had to copy them into the broken-tests file by hand.",
+      "evidence": "backend round 3 doubt: 'this route sends no payload to @test. The list is in this reply only'",
+      "topic": "payload routing",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p052",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.307Z",
+      "description": "The confined cold reviewer is refused `just affected-tests` and ran vitest files directly. It could not see worktree-merge 076's result, so the doubt went on to @test.",
+      "evidence": "cold review round 1: 'just affected-tests was refused for this confined agent'",
+      "topic": "agent permissions",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p053",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.409Z",
+      "description": "The test agent ended with 'HANDOFF: backend' instead of the exact FAIL label. It was routed by near-miss, and handoff-issues --final reported it.",
+      "evidence": "handoff-issues --final: 'HANDOFF: backend ... fits exactly one: FAIL: backend code (a test exposes a defect)'",
+      "topic": "handoff labels",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p054",
+      "source": {
+        "kind": "worker",
+        "task": "453-a-finished-reply-is-understood-the-first-time-and-agents-get-no-wasted-or-impossible-steps.md",
+        "session": "manager-sidebar-453"
+      },
+      "at": "2026-12-31T13:27:00.511Z",
+      "description": "The plugin version 0.16.192 clashes with task 454, which landed with the same version. The final review's `just lint` plugin-version check failed, and the landing must set 0.16.193.",
+      "evidence": "reviewer: 'main moved to 9ddd8221: task 454 landed, also at 0.16.192'",
+      "topic": "version bump",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.060Z",
+      "decision_note": "already covered by merged work (267, 268, 451, 452, 453, default workflow cold-review edge aa28e8a0); p016 cause never found, area reworked since"
+    },
+    {
+      "id": "p055",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-31T13:57:40.748Z",
+      "description": "455: @test ended with 'HANDOFF: HANDOFF: success' (prefix doubled); the hook found no edge, so the worker had to ask the manager although the verdict was clear",
+      "evidence": "q012",
+      "topic": "handoff-label-format",
+      "priority": "low",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p056",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-31T15:53:51.231Z",
+      "description": "A Docker worker ran review-verdict on-track on its own pending review after receiving a question answer; the command accepted it, and the manager's later verdict was refused as already recorded, so its note was not delivered.",
+      "evidence": "459, m026 round 1, 2026-12-31: worker pane shows answer-check q013, then review-verdict ... on-track; the manager's review-verdict then printed 'was already recorded: on-track'. Notes sent with send instead.",
+      "topic": "worker records its own manager review verdict",
+      "priority": "high",
+      "status": "task",
+      "decided_at": "2026-12-31T19:29:39.318Z",
+      "decision_note": "462"
+    },
+    {
+      "id": "p057",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.368Z",
+      "description": "Orchestrator ran review-verdict on-track for m026 itself after the q013 answer, before the manager's verdict; the manager had to correct it.",
+      "evidence": "maestro-epic.cjs review-verdict --task 459... on-track printed 'verdict on m026: on-track' at 15:53; manager message m026 'Never run review-verdict'",
+      "topic": "worker ran review-verdict",
+      "priority": "high",
+      "status": "task",
+      "decided_at": "2026-12-31T19:29:39.318Z",
+      "decision_note": "462"
+    },
+    {
+      "id": "p058",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.477Z",
+      "description": "Backend missed the ticket rule that with several calls waiting any non-Bash call gives no buttons; this cost one test loop-back (round 2).",
+      "evidence": "test round 1: 4 failing tests in session-prompt-459.test.ts, HANDOFF FAIL: backend code",
+      "topic": "spec rule missed",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p059",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.579Z",
+      "description": "Frontend gave the prompt card the same React key as the reply box in worker-chat.tsx; this cost one review loop-back plus a re-run of the cold review and the test step.",
+      "evidence": "reviewer FAIL: worker-chat.tsx:219/226 both key={sessionDraftKey(replyRef)}",
+      "topic": "renderer defect",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p060",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.688Z",
+      "description": "A resumed backend sat about 40 min with no work while the host slept. The orchestrator judged progress from the size of the task output file, which never grows, so it wrongly took the agent for stalled and dispatched a duplicate backend.",
+      "evidence": "tasks/ab3bfef978e09aadb.output stayed 154 bytes from 16:23 to 17:05; a second backend found the fix already in the worktree",
+      "topic": "progress signal",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-31T19:18:21.330Z",
+      "decision_note": "one-off or low cost; p017 is the deliberate narrow bookkeeping list (364)"
+    },
+    {
+      "id": "p061",
+      "source": {
+        "kind": "worker",
+        "task": "459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+        "session": "manager-sidebar-459"
+      },
+      "at": "2026-12-31T17:31:40.813Z",
+      "description": "Test agent ended with a HANDOFF line that was not a workflow label ('reviewer, payload at ...'); one extra resume to correct it.",
+      "evidence": "hook: @test unrouted, 'HANDOFF: reviewer, payload at .../reviewer/test.2.md'",
+      "topic": "handoff label",
+      "priority": "low",
+      "status": "task",
+      "decided_at": "2026-12-31T19:18:21.146Z",
+      "decision_note": "covered by task 457, not merged yet"
+    },
+    {
+      "id": "p062",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-31T18:30:57.590Z",
+      "description": "maestro-settings-page-456.test.ts times out at 60 s on its first mount in a full run under load; one timeout cascades to all 37 tests of the file. Candidate ticket: cut the mount cost, and isolate tests from a failed first mount.",
+      "evidence": "459 merge turn, ad2d22bb, verify-20261231T182939.log: 37 failed, 13869 passed; same file alone: 37/37 in 29.8 s, first test 19.5 s. 456 is already on main.",
+      "topic": "slow first mount in the 456 settings page test",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-31T19:29:39.359Z",
+      "decision_note": "463"
+    }
+  ]
+}
