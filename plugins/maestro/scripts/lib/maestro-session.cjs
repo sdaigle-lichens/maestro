@@ -3685,6 +3685,8 @@ var TASKS_SUBDIR = ".claude/maestro-tasks";
 function tasksDirFor(projectRoot) {
   return import_node_path27.default.join(mainCheckoutRoot(projectRoot), TASKS_SUBDIR);
 }
+var POST_MORTEM_HEADING = /^##[^\S\r\n]+Post-Mortem[^\S\r\n]*$(?:[^\S\r\n]*\r?\n)*/m;
+var POST_MORTEM_HEADINGS = new RegExp(POST_MORTEM_HEADING.source, "gm");
 
 // src/core/session-end.ts
 function endSessionState(claudeDir, sessionId, reason, now = /* @__PURE__ */ new Date()) {

@@ -150,7 +150,7 @@ Every `maestro-team-meeting.cjs` command prints one line of JSON.
       slice concerned, keep every other key, and write it without a trailing newline.
 
 12. **Finish.**
-    - Run `/maestro-update` if any agent, skill or workflow changed.
+    - Run `/maestro-update` after any change to `.claude/maestro.json`, or when an agent, skill or workflow changed.
     - Then report in a few lines: what was applied (a replacement with the id it replaced), what was rejected, and what is blocked, with the step the user must take for each blocked row.
 
 ## Focus: context and flow

@@ -3553,11 +3553,12 @@
     }
   },
   "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md",
       "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md"
-    ]
+    ],
+    "unmerged": true
   },
   "438-the-test-agent-owns-every-test-and-one-command-finds-and-runs-the-tests-a-change-affects.md": {
     "status": "done",
@@ -3812,13 +3813,19 @@
     "epic": "manager-sidebar"
   },
   "463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "464-post-mortem-notes-are-never-lost-to-a-doubled-heading-and-the-past-fix-search-is-shorter.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "landing": {
+      "result": "merged",
+      "sha": "0de5bd66b160d7a20aae0135a0a14c6779664460",
+      "at": "2027-01-02T00:42:15.900Z"
+    }
   },
   "465-a-late-fix-to-a-guard-always-gets-a-cold-review-and-the-guard-check-never-clears-the-wrong-checkout.md": {
     "status": "ready",

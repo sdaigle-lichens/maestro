@@ -58,16 +58,6 @@ function inject(event, text) {
   process.stdout.write(text + "\n");
 }
 
-/** Same section-slicing convention as apps/maestro/src/core/tasks.ts's extractPostMortemSection. */
-function extractPostMortemSection(content) {
-  const start = content.search(/^##\s+Post-Mortem\s*$/m);
-  if (start === -1) return null;
-  const rest = content.slice(start);
-  const nextHeading = rest.slice(1).search(/^##\s/m);
-  const body = nextHeading === -1 ? rest : rest.slice(0, nextHeading + 1);
-  return body.trim();
-}
-
 function readFileSafe(p) {
   try {
     return fs.readFileSync(p, "utf8");
@@ -101,6 +91,8 @@ function readFileSafe(p) {
     const session = sess ? readSession(sess.state) : null;
     const activeTask = session && typeof session.active_task === "string" ? session.active_task : null;
     if (activeTask) {
+      // Loaded here, so a missing lib only drops this part (`464`: the one reader rule for the section).
+      const { extractPostMortemSection } = require("./lib/maestro-tasks.cjs");
       const taskContent = readFileSafe(path.join(claudeDir, "maestro-tasks", path.basename(activeTask)));
       const section = taskContent ? extractPostMortemSection(taskContent) : null;
       if (section) {

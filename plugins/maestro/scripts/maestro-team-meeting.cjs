@@ -54,6 +54,7 @@ const {
   readLogLines,
 } = require("./lib/maestro-session.cjs");
 const tm = require("./lib/maestro-team-meeting.cjs");
+const { extractPostMortemSection } = require("./lib/maestro-tasks.cjs");
 
 const argv = process.argv.slice(2);
 const command = argv[0];
@@ -290,8 +291,8 @@ function taskPostMortems() {
   for (const d of listDir(dir)) {
     if (!d.isFile() || !d.name.endsWith(".md")) continue;
     const text = readText(path.join(dir, d.name)) || "";
-    const m = /^## Post-Mortem\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text);
-    if (m && m[1].trim()) out.push({ file: `.claude/maestro-tasks/${d.name}`, text: m[1] });
+    const body = (extractPostMortemSection(text) || "").replace(/^## Post-Mortem\s*/, "");
+    if (body) out.push({ file: `.claude/maestro-tasks/${d.name}`, text: body });
   }
   return out;
 }
