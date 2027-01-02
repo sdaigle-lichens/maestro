@@ -3558,7 +3558,11 @@
       "384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md",
       "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md"
     ],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "da44ca3fd23cfd1afcee65a894910f363bb8a0b1",
+      "at": "2027-01-02T01:03:35.409Z"
+    }
   },
   "438-the-test-agent-owns-every-test-and-one-command-finds-and-runs-the-tests-a-change-affects.md": {
     "status": "done",
