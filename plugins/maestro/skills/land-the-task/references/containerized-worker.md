@@ -24,18 +24,24 @@ Group read-only git checks (`status --short`, `rev-parse`, `log`, `diff --stat`)
 again a check whose result is already in the conversation. Approval checks and requests, commits and
 merges stay separate calls, each as its step says.
 
-## Step 5: `pnpm refresh:runtime` runs on the host
+## Step 5: run `pnpm refresh:runtime` yourself (`437`)
 
-In a containerized worker never run `pnpm refresh:runtime` (its `.claude/scripts` are read-only). Once
-the plugin changes are complete, before the review, ask once for exactly
-`pnpm --dir <WT> refresh:runtime` (`<WT>` from `git rev-parse --show-toplevel`), run on the host with
-`!`, never plain `pnpm refresh:runtime`, which would refresh the main checkout. Ask again only if a later
-fix changes plugin files or your merge turn conflicts in generated plugin files. Who to ask: a worker
-whose questions go to its manager files it as a `question` to the manager; any other worker in an epic
-with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. Wait
-for the reply that it ran, then re-run the parity test and the affected tests (not the full verification)
-before the review. A parity failure caused only by the
-missing refresh is never a red suite.
+A containerized worker runs `pnpm refresh:runtime` itself, from `<WT>` (`git rev-parse --show-toplevel`),
+once its plugin changes are complete, before the review. Run it again when a later fix changes plugin
+files, and in the merge turn whenever plugin files or their sources changed on either side, even when the
+merge had no conflict. In the container it refreshes only your own worktree (it refuses any other
+checkout, and a `.claude/maestro.json` with conflict markers), and it writes neither
+`.claude/settings.json` nor `.claude/settings.local.json`, nor the git exclude file or the git hooks
+folder: it says so, then compares what the install would leave in `.claude/settings.json` with the file.
+Exit 0: nothing is left for the host; re-run the parity test and the affected tests (not the full
+verification) before the review. Only when the run says `needs the host` (exit 2), ask once for exactly
+the line it prints, `pnpm --dir <WT> refresh:runtime`, run on the host with `!`, never plain
+`pnpm refresh:runtime`, which would refresh the main checkout. Who to ask: a worker whose questions go to
+its manager files it as a `question` to the manager; any other worker in an epic with a manager reports
+it to the manager first; with no epic or no reachable manager, ask the user. Wait for the reply that it
+ran, then re-run the parity test and the affected tests before the review. A refusal by a hook or auto
+mode is reported, never worked around. A parity failure caused only by a missing refresh is never a red
+suite.
 
 ## The merge turn (a Docker worker's landing `288`)
 
@@ -43,12 +49,12 @@ A Docker worker's merge runs only git on the host: no `verify_command`, no `land
 other project command (except the default branch's own `landing.worktree_teardown`), with git hooks
 and fsmonitor off. It trusts instead the worker's full verification recorded for the exact commit:
 that `tested` run is the task's one full run. The order is always: commit approval, merge of the
-handed commit (and, when needed, an install from the changed lockfile and one version-only commit),
+handed commit (and, when needed, an install from the changed lockfile and one extra commit for the version or the refreshed files),
 `tested`, merge approval.
 
 1. The manager gives one worker at a time the turn (`approve --merge-turn <task> --base <sha>` hands over the host's default-branch SHA); the others wait. That turn usually also records the commit approval for `<BRANCH>`'s current commit (`410`): the turn's message says whether it did.
 2. Run the approval check for `<BRANCH>`'s current commit first (`approval-check --stop commit` with `git -C <WT> rev-parse HEAD`). Only when it fails, request the commit approval (`approval-request --stop commit`) and wait for it.
-3. Merge the handed commit, never rebase, with exactly `git -C <WT> merge <sha>`, alone in one Bash call: `<WT>` absolute, `<sha>` in full, no option but `--no-ff` or `--no-edit`. The landing gate accepts this one command under the commit approval; any other merge needs the merge approval. On a conflict, resolve it in `<WT>` and run `git commit` under the same approval (`git merge --continue` is refused). Right after the merge (after the resolution commit when it conflicted), when the merge changed the lockfile, run the frozen install command the turn's message prints, before any other commit or test run: your container's packages are its own and do not follow the merge. Skip it when the lockfile did not change or the message has no such step. When the project requires a version bump and your version is not higher than the handed commit's (read it from the handed commit, never from your view of `<DEFAULT>`), add one commit with only the version change; when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. That extra commit is not covered by the turn's approval: run the tests your change affects on the merge commit, then file `approval-request --stop commit` for the merge commit naming that run, and commit only once it is approved.
+3. Merge the handed commit, never rebase, with exactly `git -C <WT> merge <sha>`, alone in one Bash call: `<WT>` absolute, `<sha>` in full, no option but `--no-ff` or `--no-edit`. The landing gate accepts this one command under the commit approval; any other merge needs the merge approval. On a conflict, resolve it in `<WT>` and run `git commit` under the same approval (`git merge --continue` is refused). Right after the merge (after the resolution commit when it conflicted), when the merge changed the lockfile, run the frozen install command the turn's message prints, before any other commit or test run: your container's packages are its own and do not follow the merge. Skip it when the lockfile did not change or the message has no such step. When plugin files or their sources changed on either side (even with no conflict), the order is: merge the handed commit; resolve sources, `plugin.json` (with the version below) and `.claude/maestro.json` first (the install refuses a `maestro.json` it cannot parse); run `pnpm refresh:runtime` (Step 5); run the parity test; commit; then `tested`. The version: when the project requires a version bump and your version is not higher than the handed commit's (read it from the handed commit, never from your view of `<DEFAULT>`), set the next one. What the merge leaves to commit (the version change, the files the refresh changed, or both) goes in one place: in the conflict resolution when the merge conflicted, with no extra commit; otherwise in one extra commit after the merge, holding only those changes. With nothing left to commit, add no commit. That extra commit is not covered by the turn's approval: run the tests your change affects on the merge commit with those changes, then file `approval-request --stop commit` for the merge commit naming that run, and commit only once it is approved.
 4. Run `<STATUS> tested "<TASK>" --base <sha>`. It refuses unless the branch contains that SHA, runs the full verification in the container and records `{commit, base, result}`. A red result goes to the manager (section 6).
 5. Ask for the merge approval for the new commit (no commit approval of its own; the single merge approval and the merge-plan sequence are unchanged). `merge` refuses, changing nothing and printing the next step, when the record is missing, red, for another commit, or the default branch moved since `<sha>` in anything but bookkeeping (`status.json`, task and review files, `.claude/epics/**`, `scribe-output/**`, stamp-only skill version changes). A conflict outside `status.json` and `scribe-output/**` comes back to you with the merge undone.
 6. A branch that changes a file the host itself runs (`.claude/settings*.json`, `.claude/scripts/**`, `.claude/hooks/**`, a file a registered hook runs, `.claude/skills/**`, `.claude/agents/**`, `.claude/rules/**`, `.claude/maestro.json`, `.mcp.json`, `CLAUDE.md`, a tracked git hooks folder, plugin source run from the checkout, a file the worktree teardown could run) merges only with the user's recorded answer for that commit. `merge` finds these in git, not in your report; the manager asks with `approval-escalate --reason host-run-change`.

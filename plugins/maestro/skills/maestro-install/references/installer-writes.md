@@ -60,6 +60,10 @@ install step 6 or update step 2 (both run this installer). Idempotent: a re-run 
   `<git common dir>/hooks` (`pre-commit`, `maestro-secret-scan.sh`, `maestro-secret-scan.mjs`):
   [`secret-scan.md`](secret-scan.md).
 - **Formatter ignore files**: [`formatter-ignore.md`](formatter-ignore.md).
+- **`--skip-settings`** (`437`, for a run that must not touch them, such as Maestro's own repository
+  refresh in a Docker worker): writes neither `.claude/settings.json` nor `.claude/settings.local.json`,
+  nor the git exclude file or the git hooks folder (`secretScan` is `null`); every other write above runs
+  as usual, in the same order. Without the flag nothing changes.
 
 ## JSON summary fields
 
@@ -68,7 +72,7 @@ install step 6 or update step 2 (both run this installer). Idempotent: a re-run 
 `retiredScriptsRemoved`, `wroteRepoGitignore`, `ignoreMode`, `wroteGitExclude`, `gitExcludePath`,
 `gitExcludeMigrated`, `seededConfig`, `skillListsSeeded`, `implAgents`, `projectTags`, `runtimeVersion`,
 `runtimeVersionUpdated`, `formatterIgnore`, `formatterIgnoreFailed`, `formatterDetected`, `reportsSync`,
-`handoffsSync`, `secretScan`.
+`handoffsSync`, `secretScan`, `settingsSkipped`.
 
 A refusal exits 1, writes nothing and prints `{"ok": false, "refused": ..., "reason": ...}`:
 `"config"`, `"ignore-mode"` and `"secret-scan"` (install step 6), or `"downgrade"`, which adds `projectRuntimeVersion` and

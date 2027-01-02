@@ -2381,7 +2381,7 @@ function generatedLibResolution(conflicts, worktree) {
   return (
     "Every conflicting file is a generated plugin lib or its tracked mirror, so do NOT edit the bundle text. Resolve like this in the worktree:\n" +
     "  1. resolve any conflict in apps/maestro/src/core/** first (none listed here means the sources merged cleanly);\n" +
-    `  2. run \`pnpm --dir ${worktree || "<worktree>"} refresh:runtime\` for that worktree (rebuilds the libs and copies each over its .claude/scripts/lib/ mirror). A session that cannot run it (a sandboxed or containerized one) asks for exactly that command, run on the host with \`!\`: a worker whose questions go to its manager files it as a question to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user;\n` +
+    `  2. run \`pnpm --dir ${worktree || "<worktree>"} refresh:runtime\` for that worktree (rebuilds the libs and copies each over its .claude/scripts/lib/ mirror). A containerized worker runs it itself in its own worktree (\`437\`) and asks for that command only when the run says it needs the host; a session that cannot run it (a sandboxed one) asks for exactly that command, run on the host with \`!\`: a worker whose questions go to its manager files it as a question to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user;\n` +
     "  3. `git add` those files, run `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, commit, then ask for the merge again.\n"
   );
 }

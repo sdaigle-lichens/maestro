@@ -105,12 +105,16 @@ print "no message is needed" (chosen by `isContainerWorker`, `MAESTRO_WORKER_RUN
 | `[manager message]` marker | Pane input looks like user typing, so the marker says a manager wrote it. A worker never counts marked text as approval. A permission prompt appears in the worker's own pane; a human review follows the approval stop, which sends it to the manager session when `approvals_in_manager` or `manager_approval` was recorded at launch (`452`). |
 | Review fallback | A containerized worker with a recorded manager does not fall back to a human review because the manager is missing from `ListAgents`. A host worker does. |
 
-**`pnpm refresh:runtime` (`258`).** `.claude/scripts` and `.claude/settings.json` are read-only in a container, so the
-worker asks once, when its plugin changes are complete and before the review, for `pnpm --dir <its task worktree> refresh:runtime`
-on the host, and again only if a later fix changes plugin files or its merge turn conflicts in generated plugin files
-(`452`), then re-runs the parity test and the affected tests, not the full verification (`298`). Who to ask: a worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. The full instruction is in land-the-task
+**`pnpm refresh:runtime` (`258`, `437`).** The worker runs it itself in its own task worktree, when its plugin changes are
+complete and before the review, again after a later fix that changes plugin files, and in its merge turn whenever plugin
+files or their sources changed on either side (after resolving sources, `plugin.json` and `.claude/maestro.json`, before
+its commit and `tested`). In the container `scripts/refresh-runtime.mjs` passes the installer's `--skip-settings`
+(neither settings file, git exclude nor git hooks), refuses any checkout but `MAESTRO_WORKER_WORKTREE` (a linked worktree)
+and a `maestro.json` with conflict markers, and exits 2 with the exact host line `pnpm --dir <worktree> refresh:runtime`
+only when what the install plus the `353` strip would leave in the tracked `.claude/settings.json` differs from the
+file. Then it re-runs the parity test and the affected tests, not the full verification (`298`). Who to ask for that host line: a worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user. The full instruction is in land-the-task
 step 5. When several requests wait at once, the manager gives the user one `!` line joining the commands with `&&`, in
-merge-plan order (`372`). `refreshRuntimeWords()` has no caller; it is not the instruction path.
+merge-plan order (`372`).
 
 ## Finish and prune (`180`)
 

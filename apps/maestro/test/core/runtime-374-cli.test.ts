@@ -62,7 +62,7 @@ describe("374: runtime text, pure", () => {
   it("a Docker worker's rules keep the container-only passages (refresh, Docker absence, question routing)", () => {
     const docker = renderRuntime("worker", true);
     expect(docker).toContain("Containerized worker (`MAESTRO_WORKER_RUNTIME` is `docker`)");
-    expect(docker).toContain("never run `pnpm refresh:runtime` in the container");
+    expect(docker).toContain("run `pnpm refresh:runtime` yourself, in your own worktree**");
     expect(docker).toContain("**Docker is never available in the container**");
     expect(docker).toContain("**Questions go to the manager too**");
     expect(docker).toContain("**Step 6, the epic report.**");

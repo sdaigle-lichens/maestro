@@ -59,7 +59,7 @@ describe("the merge turn's install step (457)", () => {
     const steps = mergeTurnSteps(TASK, WT, SHA, false, null);
     expect(steps).toBe(mergeTurnSteps(TASK, WT, SHA));
     expect(steps).not.toContain("install");
-    expect(steps).toContain("(3) if the project requires a version bump");
+    expect(steps).toContain("(3) when plugin files or their sources changed");
     expect(steps).toContain("(5) when it is green");
   });
 
@@ -74,7 +74,7 @@ describe("the merge turn's install step (457)", () => {
       at("(3) when the merge changed the lockfile"),
       at(PNPM),
       at("skip this step"),
-      at("(4) if the project requires a version bump"),
+      at("(4) when plugin files or their sources changed"),
       at("(5) run the project's full suite"),
       at("(6) when it is green"),
     ];

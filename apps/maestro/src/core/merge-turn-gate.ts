@@ -174,6 +174,10 @@ function handedMergeFolder(worktree: string): string {
  * bump, a version that is not higher than the handed commit's gets one version-only commit before `tested`, under
  * a new commit approval for the merge commit (the turn's approval does not cover it). A host worker makes it on the
  * still-detached HEAD, before advance-branch: its sandbox cannot update its branch once HEAD is back on it.
+ * `437`: a Docker worker's version step also holds the refresh: when plugin files or their sources changed on either
+ * side it resolves sources, `plugin.json` and `.claude/maestro.json`, runs the generation step and the parity test, and
+ * what is left (the version change, the refreshed files, or both) goes in the resolution or one extra commit. The step
+ * keeps its place, so the numbering is unchanged; the host text is unchanged.
  * `457`: with `install` (`mergeTurnInstall`) a Docker worker installs from a lockfile the merge changed, right after
  * the merge, since its container's packages are its own. A host worker's turn never holds that step. Text only.
  */
@@ -189,6 +193,14 @@ export function mergeTurnSteps(
     "if the project requires a version bump for your changed files and your version is not higher than the handed commit's " +
     "(read it from the handed commit, never from this checkout's view of the default branch), add one commit with only the version change; " +
     "when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. " +
+    `That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved`;
+  const dockerCommitStep = (approval: string) =>
+    "when plugin files or their sources changed on either side, even with no conflict, resolve the sources, plugin.json and .claude/maestro.json first, " +
+    "then run the project's generation step (in Maestro's own repository: pnpm refresh:runtime, which says when it needs the host) and its parity test; " +
+    "if the project requires a version bump for your changed files and your version is not higher than the handed commit's " +
+    "(read it from the handed commit, never from this checkout's view of the default branch), set the next one. " +
+    "What is left to commit (the version change, the refreshed files, or both) goes in the conflict resolution when the merge conflicted, with no extra commit; " +
+    "otherwise in one extra commit holding only those changes, and with nothing left, no commit. " +
     `That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved`;
   if (host) {
     const num = worktreeBranchFor(task)?.replace(/^task-/, "") ?? "NNN";
@@ -210,7 +222,7 @@ export function mergeTurnSteps(
       "only when it fails, request the commit approval and wait for it",
     `merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
       "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new)",
-    versionStep(
+    dockerCommitStep(
       `file node .claude/scripts/maestro-epic.cjs approval-request --task "${name}" --stop "commit" --commit <merge commit> --file <report>`
     ),
     `run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}`,

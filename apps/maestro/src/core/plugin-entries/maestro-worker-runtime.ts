@@ -126,7 +126,6 @@ export {
   parseProbeOutput,
   missingPluginMessage,
   isContainerWorker,
-  refreshRuntimeWords,
   parsePackageManager,
   detectToolchain,
   packageManagerInstall,

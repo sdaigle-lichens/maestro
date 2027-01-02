@@ -563,7 +563,8 @@ describe("the steps typed to a Docker worker, and the texts that state them (410
     const docker = mergeTurnSteps(TASK, wt, handed);
     const host = mergeTurnSteps(TASK, wt, handed, true);
     const VERSION = "add one commit with only the version change";
-    const dv = docker.indexOf(VERSION);
+    const DOCKER_VERSION = "otherwise in one extra commit holding only those changes";
+    const dv = docker.indexOf(DOCKER_VERSION);
     expect(dv).toBeGreaterThan(docker.indexOf("merge the handed commit"));
     expect(dv).toBeLessThan(docker.indexOf("(4) run the project's full suite"));
     expect(docker).toContain("read it from the handed commit, never from this checkout's view of the default branch");
