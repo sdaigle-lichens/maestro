@@ -26,6 +26,7 @@ Source: `apps/maestro/src/core/repl-code.ts` (tables `TOOLS`, `JUST`, `GIT`, `RE
 - `git diff --output`, any write-capable git form.
 - `sed -i`, `sed` with anything but `-n <range>p`.
 - `find -exec`, `node`, `pnpm refresh:runtime`.
+- `git write-tree` with a temporary index, and `sha256sum` (`450`): cite the tree ID you were given, and say it was not recomputed.
 - Unquoted `\`, `$`, backtick, `(`, `)`, `{`, `}`, `<`, `>`, and `#` at a word start. Single-quote a regex or a `$` pattern.
 - Double quotes containing `\`, `$` or a backtick.
 
