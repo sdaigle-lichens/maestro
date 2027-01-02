@@ -33,7 +33,9 @@ files excluded) carry a stamp, `<name>.<sha256-20>` in a git-ignored `.stamps/` 
 - A container refuses a task body that matches no stamp, and a task file whose `## Blocked by` disagrees with the tracker. So **a
   hand edit needs a host `maestro-task-status.cjs sync`** before a running container accepts it.
 - A container's own writes re-stamp only through `maestro-task-status.cjs post-mortem <task> --file <bullets.md>` (appends to
-  `## Post-Mortem`) and `maestro-write-tasks.cjs`. Any other edit made inside a container stays refused.
+  `## Post-Mortem`) and `maestro-write-tasks.cjs`. Any other edit made inside a container stays refused. `464`: the bullets file
+  needs no `## Post-Mortem` heading (one at its top is ignored), and a file with no bullets is refused. Section rule:
+  [Delete and `postmortems.log`](delete-and-postmortems.md).
 
 **Writing a batch.** `/to-maestro-tasks` hands `maestro-write-tasks.cjs` a JSON array of slices: title, body, `blockedBy` (indices into
 that array, or strings naming a queued task by filename or `NNN`, refused unless exactly one file matches), and optional

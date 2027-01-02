@@ -44,6 +44,16 @@ only says who handles a red run; it never makes one approvable.
 `mergeTurnSteps` and `handedMergeCommand` are the only source of the merge-turn wording (`410`: the lines around them, whether a commit record came with the turn, are `handOverManagerLine` and `handOverWorkerLead` in `manager-approval.ts`).
 `parseHandedMerge` matches that exact text, so change them together.
 
+**The step between the merge and `tested`** differs by runtime:
+
+- Host (`versionStep`): when the project requires a version bump and the branch's version is not higher than the handed
+  commit's, one version-only commit, made on the still-detached HEAD before `advance-branch`.
+- Docker (`dockerCommitStep`, `437`): when plugin files or their sources changed on either side, even with no conflict, resolve the
+  sources, `plugin.json` and `.claude/maestro.json`, run the generation step and the parity test, then set the version if needed.
+- Both: on a conflict the change goes in the resolution, with no extra commit. Otherwise it is one extra commit, which the turn's
+  approval does **not** cover: run the affected tests on the merge commit and get a new commit approval for it first. With
+  nothing to change, no commit.
+
 ## The merge plan
 
 | Local copy | Step |
