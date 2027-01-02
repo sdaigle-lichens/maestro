@@ -260,12 +260,12 @@
     {
       "name": "manager-sidebar-463",
       "task": ".claude/maestro-tasks/463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
-      "pane": "w1:p32",
       "added_at": "2027-01-01T23:01:06.520Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2027-01-02T00:53:25.150Z"
     }
   ],
   "log": [
@@ -2765,6 +2765,13 @@
       "file": "inbox/r108-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
       "at": "2027-01-02T00:53:08.024Z",
       "from": "manager-sidebar-463"
+    },
+    {
+      "kind": "ack",
+      "id": "r108",
+      "file": "inbox/r108-463-the-settings-page-test-survives-a-slow-first-load-and-one-failed-mount-cannot-fail-the-others.md",
+      "at": "2027-01-02T00:53:10.611Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
