@@ -19,7 +19,8 @@ paths:
   `just plugin-libs`, or the hooks silently run stale code.
 - After a plugin change is complete, before the review, run `pnpm --dir <worktree> refresh:runtime` for your
   own worktree (libs, `.claude/scripts/` mirrors, orchestrator, settings), and again only if a later fix
-  changes plugin files or the merge turn conflicts in generated plugin files. A session that cannot run it
+  changes plugin files or the merge turn conflicts in generated plugin files. A Docker worker runs it itself in its own worktree (`437`: settings skipped, and it asks for that line only when the run says `needs the host`). In a
+  merge turn it runs whenever plugin files or their sources changed on either side. Another session that cannot run it
   asks for exactly that line, run on the host with `!`. Who to ask: a worker whose questions go to its manager files it as a `question` to the manager;
   any other worker in an epic with a manager reports it to the manager first;
   with no epic or no reachable manager, ask the user. Then run

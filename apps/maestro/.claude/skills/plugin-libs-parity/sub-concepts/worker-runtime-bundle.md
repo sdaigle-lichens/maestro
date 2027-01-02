@@ -17,8 +17,7 @@ feature does for a worker is in `workers-and-landing`.
     `dockerfileFor`, not `rt.<name>`, so **the `216` test does not cover them**. Stale: a project that sets
     `dockerfile` is refused for an unknown `worker_image` key; `worker_skip_plugins` is ignored with no
     error.
-- **Toolchain**: `parsePackageManager`, `detectToolchain`, `packageManagerInstall`, `EMPTY_TOOLCHAIN`,
-  `refreshRuntimeWords`.
+- **Toolchain**: `parsePackageManager`, `detectToolchain`, `packageManagerInstall`, `EMPTY_TOOLCHAIN`.
 - **Settings**: `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan`, `freshLaunchDir`
   (called as `rt.`); `launchCwd` and `CONTAINER_MANAGED_SETTINGS` (not called through `rt.`);
   `userSettingsJsonFor`, `liftReadBlock` (the settings copy without the read block),

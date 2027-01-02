@@ -203,6 +203,8 @@ describe("the Docker worker marker is read one way (407)", () => {
     "apps/maestro/src/core/docker-worker.ts", // the shared predicate itself
     "plugins/maestro/scripts/maestro-secret-guard.js", // self-contained guard: no lib for its judgement
     "scripts/with-verify-slot.mjs", // repository tooling, outside the plugin and its bundles
+    // repository tooling that reads the marker itself before the libs it would load are rebuilt (437)
+    "scripts/refresh-runtime.mjs",
     // the reader the other scripts' `containerRefreshAdvice` reaches when their own bundle is missing (392)
     "plugins/maestro/scripts/maestro-check-runtime.cjs",
     // stops a Docker worker whose session bundle is missing or predates the hook check (406), so fails closed

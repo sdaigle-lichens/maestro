@@ -211,7 +211,7 @@ export {
 } from "../manager-herdr-resume.js";
 
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).
-export { isContainerWorker, mergeTurnInstall, refreshRuntimeWords, WORKER_BASE_ENV } from "../worker-runtime.js";
+export { isContainerWorker, mergeTurnInstall, WORKER_BASE_ENV } from "../worker-runtime.js";
 
 // `287`: `finish-worker` removes a Docker worker's compose services with their volumes (runner injected).
 export { parseWorkerServices, servicesProjectName } from "../worker-services-config.js";

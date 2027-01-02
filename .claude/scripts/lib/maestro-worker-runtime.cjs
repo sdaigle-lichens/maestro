@@ -154,7 +154,6 @@ __export(maestro_worker_runtime_exports, {
   readWorkerToken: () => readWorkerToken,
   recordWorkerModulesTask: () => recordWorkerModulesTask,
   refGuardScript: () => refGuardScript,
-  refreshRuntimeWords: () => refreshRuntimeWords,
   removeImageRecord: () => removeImageRecord,
   removeWorkerModules: () => removeWorkerModules,
   removeWorkerTranscripts: () => removeWorkerTranscripts,
@@ -1059,14 +1058,6 @@ var WORKER_INSTALL_FOLLOWS_ENV = "MAESTRO_WORKER_INSTALL_FOLLOWS";
 var KNOWN_HOOK_PACKAGES = {
   "ts-morph": "28.0.0"
 };
-var REFRESH_WHO = "A worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user.";
-function refreshRuntimeWords(env = process.env, worktree) {
-  const where = worktree?.trim();
-  if (!isContainerWorker(env))
-    return `run \`pnpm refresh:runtime\` in your worktree (a sandboxed agent asks for exactly \`pnpm --dir ${where || "<worktree>"} refresh:runtime\`, the user pasting it with the \`!\` prefix. ${REFRESH_WHO})`;
-  const command = where ? `\`pnpm --dir ${where} refresh:runtime\`` : "`pnpm --dir <worktree> refresh:runtime` with <worktree> the absolute path `git rev-parse --show-toplevel` prints in this session";
-  return `run \`pnpm refresh:runtime\` on the HOST, not in this container: \`.claude/scripts\` and \`.claude/settings.json\` are read-only here by design. Ask once, when your plugin changes are complete and BEFORE THE REVIEW, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout); ask again only if a later fix changes plugin files or your merge turn conflicts in generated plugin files. ${REFRESH_WHO} Wait until it is said to have run, then re-run the parity test and the tests your change affects, not the full verification (it runs once, at the landing), and only then go on to the review with the green result. A parity failure caused only by the missing refresh is never reported as a red suite`;
-}
 function resolveWorkerRuntime(cfg) {
   if (!cfg || cfg.version !== 3) return "host";
   const v = cfg.worker_runtime;
@@ -4065,7 +4056,6 @@ function committedImageInputs(git, projectDir, readWorking) {
   readWorkerToken,
   recordWorkerModulesTask,
   refGuardScript,
-  refreshRuntimeWords,
   removeImageRecord,
   removeWorkerModules,
   removeWorkerTranscripts,

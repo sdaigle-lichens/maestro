@@ -55,6 +55,9 @@ so the version can never advance) and leaves the file alone, silently. `matchesK
   checkout's bundled seeds and never opens the `~/.claude/*.sqlite` stores (first-install tag and catalog
   reads are skipped too). `pnpm refresh:runtime` passes it. Those stores are shared by every checkout, and
   opening one moves its rows to that build's seed, so a refresh could copy another branch's body in.
+- **`--skip-settings` (`437`, terminal only)**: writes neither settings file, the git exclude file nor the git hooks
+  folder; the summary reports `settingsSkipped: true`. `pnpm refresh:runtime` passes it in a Docker worker. The
+  app's `installRuntime()` has no such option.
 - **Writes `maestro.json` and the git exclude file through `writeAtomic` (`319`)**, as well as the settings
   files, which both paths write atomically.
 - **Runs as two steps by contract**: scaffold, then `maestro-render-orchestrator.cjs`. The skill owns the

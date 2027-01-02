@@ -244,7 +244,6 @@ __export(maestro_epic_exports, {
   recordUserAnswer: () => recordUserAnswer,
   recordedManagerApproval: () => recordedManagerApproval,
   recordedWorker: () => recordedWorker,
-  refreshRuntimeWords: () => refreshRuntimeWords,
   releaseMergeTurn: () => releaseMergeTurn,
   removeLandedTaskModules: () => removeLandedTaskModules,
   removeWorker: () => removeWorker,
@@ -2967,14 +2966,6 @@ var CONTAINER_PNPM_STORE = "/pnpm-store";
 var CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(import_node_path19.default.sep).join("/")}`;
 var WORKER_BRANCH_ENV = "MAESTRO_WORKER_BRANCH";
 var WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
-var REFRESH_WHO = "A worker whose questions go to its manager files it as a `question` to the manager; any other worker in an epic with a manager reports it to the manager first; with no epic or no reachable manager, ask the user.";
-function refreshRuntimeWords(env = process.env, worktree) {
-  const where = worktree?.trim();
-  if (!isContainerWorker(env))
-    return `run \`pnpm refresh:runtime\` in your worktree (a sandboxed agent asks for exactly \`pnpm --dir ${where || "<worktree>"} refresh:runtime\`, the user pasting it with the \`!\` prefix. ${REFRESH_WHO})`;
-  const command = where ? `\`pnpm --dir ${where} refresh:runtime\`` : "`pnpm --dir <worktree> refresh:runtime` with <worktree> the absolute path `git rev-parse --show-toplevel` prints in this session";
-  return `run \`pnpm refresh:runtime\` on the HOST, not in this container: \`.claude/scripts\` and \`.claude/settings.json\` are read-only here by design. Ask once, when your plugin changes are complete and BEFORE THE REVIEW, for exactly ${command} (the user pastes it with the \`!\` prefix; never plain \`pnpm refresh:runtime\`, which would refresh the main checkout); ask again only if a later fix changes plugin files or your merge turn conflicts in generated plugin files. ${REFRESH_WHO} Wait until it is said to have run, then re-run the parity test and the tests your change affects, not the full verification (it runs once, at the landing), and only then go on to the review with the green result. A parity failure caused only by the missing refresh is never reported as a red suite`;
-}
 function resolveWorkerRuntime(cfg) {
   if (!cfg || cfg.version !== 3) return "host";
   const v = cfg.worker_runtime;
@@ -10027,6 +10018,7 @@ function handedMergeFolder(worktree) {
 function mergeTurnSteps(task, worktree, base, host = false, install = null) {
   const name = import_node_path47.default.basename(task);
   const versionStep = (approval) => `if the project requires a version bump for your changed files and your version is not higher than the handed commit's (read it from the handed commit, never from this checkout's view of the default branch), add one commit with only the version change; when the merge conflicted, set the version in the conflict resolution instead, with no extra commit. That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved`;
+  const dockerCommitStep = (approval) => `when plugin files or their sources changed on either side, even with no conflict, resolve the sources, plugin.json and .claude/maestro.json first, then run the project's generation step (in Maestro's own repository: pnpm refresh:runtime, which says when it needs the host) and its parity test; if the project requires a version bump for your changed files and your version is not higher than the handed commit's (read it from the handed commit, never from this checkout's view of the default branch), set the next one. What is left to commit (the version change, the refreshed files, or both) goes in the conflict resolution when the merge conflicted, with no extra commit; otherwise in one extra commit holding only those changes, and with nothing left, no commit. That extra commit is not covered by this turn's approval: run the tests your change affects on the merge commit, then ${approval} for the merge commit, naming that run, and commit only once it is approved`;
   if (host) {
     const num = worktreeBranchFor(task)?.replace(/^task-/, "") ?? "NNN";
     return `(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); (2) detach HEAD at that commit: git -C ${handedMergeFolder(worktree)} switch --detach; (3) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (4) on the still-detached HEAD, ${versionStep("ask for a new commit approval")}; (5) move your branch to that last commit with the advance-branch command your worktree's sandbox.excludedCommands lists, exactly as listed and alone in the call (node <installed plugin>/scripts/maestro-advance-branch.cjs --task ${num} --worktree ${worktree}); (6) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}; (7) when it is green, ask for the merge approval for the new commit.`;
@@ -10034,7 +10026,7 @@ function mergeTurnSteps(task, worktree, base, host = false, install = null) {
   const steps = [
     `run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): node .claude/scripts/maestro-epic.cjs approval-check --task "${name}" --stop "commit" --commit <sha>; only when it fails, request the commit approval and wait for it`,
     `merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new)`,
-    versionStep(
+    dockerCommitStep(
       `file node .claude/scripts/maestro-epic.cjs approval-request --task "${name}" --stop "commit" --commit <merge commit> --file <report>`
     ),
     `run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${name} --base ${base}`,
@@ -10318,7 +10310,6 @@ function stopCommand(name, full = false) {
   recordUserAnswer,
   recordedManagerApproval,
   recordedWorker,
-  refreshRuntimeWords,
   releaseMergeTurn,
   removeLandedTaskModules,
   removeWorker,

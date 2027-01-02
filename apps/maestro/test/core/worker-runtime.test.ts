@@ -45,8 +45,6 @@ import {
   imagePluginProbe,
   installedPluginsJsonFor,
   isContainerWorker,
-  refreshRuntimeWords,
-  REFRESH_WHO,
   parsePackageManager,
   detectToolchain,
   packageManagerInstall,
@@ -942,31 +940,6 @@ describe("project toolchain in the image (179)", () => {
     for (const f of fs.readdirSync(ctx))
       if (fs.statSync(path.join(ctx, f)).isFile())
         expect(fs.readFileSync(path.join(ctx, f), "utf8")).not.toMatch(/ada@example\.com|GIT_AUTHOR/);
-  });
-
-  it("refreshRuntimeWords tells a container worker to run it on the host; both name the worktree and the three who-to-ask cases (452)", () => {
-    const container = refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "docker" });
-    expect(container).toContain("on the HOST");
-    expect(container).toContain("read-only");
-    expect(container).not.toContain("sandboxed agent");
-    expect(container).toContain("BEFORE THE REVIEW");
-    expect(container).toContain(REFRESH_WHO);
-    expect(container).toContain("ask again only if a later fix changes plugin files");
-    // `298`: after the refresh, the parity test and the affected tests; the full verification is the landing's.
-    expect(container).toContain("re-run the parity test and the tests your change affects, not the full verification");
-    expect(container).toContain("git rev-parse --show-toplevel");
-    expect(container).toContain("manager");
-    const named = refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "docker" }, "/home/u/repo-task-258");
-    expect(named).toContain("`pnpm --dir /home/u/repo-task-258 refresh:runtime`");
-    expect(named).not.toContain("git rev-parse");
-    const host = refreshRuntimeWords({});
-    expect(host).toContain("`pnpm --dir <worktree> refresh:runtime`");
-    expect(host).toContain(REFRESH_WHO);
-    expect(host).not.toContain("on the HOST");
-    expect(refreshRuntimeWords({ MAESTRO_WORKER_RUNTIME: "host" })).toBe(host);
-    expect(refreshRuntimeWords({}, "/home/u/repo-task-258")).toContain(
-      "`pnpm --dir /home/u/repo-task-258 refresh:runtime`"
-    );
   });
 });
 

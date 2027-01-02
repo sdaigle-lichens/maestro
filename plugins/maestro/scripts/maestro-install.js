@@ -97,6 +97,12 @@
 // Summary field: secretScan { setting, state, lines, findings, hooksDir, userHookLine }. Refusal for another
 // value: `{ ok:false, refused:"secret-scan", reason }`, before anything is written.
 //
+// `--skip-settings` (`437`, a bare flag): write neither `.claude/settings.json` nor `.claude/settings.local.json`,
+// nor the git exclude file, nor the git hooks folder (the secret scan is not applied: `secretScan` is null).
+// Every other step runs as without it, in the same order. `pnpm refresh:runtime` passes it in a Docker worker,
+// where those files are not the worker's to write; no other caller does, and without it nothing changes.
+// Summary field: settingsSkipped.
+//
 // Prints a JSON summary to stdout.
 
 const fs = require("fs");
@@ -284,6 +290,13 @@ function claudeDirIsIgnored(projectDir) {
   } catch {
     return false;
   }
+}
+
+// The exclude mode this installer left in the checkout's exclude file, or null (none, or not a git repo).
+function previousIgnoreMode(projectDir) {
+  const p = resolveGitExcludePath(projectDir);
+  if (!p || !fs.existsSync(p)) return null;
+  return excludeModeOf(fs.readFileSync(p, "utf8"));
 }
 
 // Absolute path of this checkout's info/exclude, or null outside a git repo.
@@ -937,21 +950,52 @@ function readSettingsFile(settingsPath) {
 function mergeSettings(settingsPath, otherPath, channelRules, dropRules = [], pluginHooks = false) {
   const settings = readSettingsFile(settingsPath);
   const other = otherPath ? readSettingsFile(otherPath) : null;
+  const merged = mergeSettingsInto(settings, other, channelRules, dropRules, pluginHooks);
+  if (merged.changed) writeAtomic(settingsPath, JSON.stringify(settings, null, 2));
+  return {
+    hooksAdded: merged.hooksAdded,
+    hooksRemoved: merged.hooksRemoved,
+    permissionsAdded: merged.permissionsAdded,
+  };
+}
+
+// mergeSettings' edits on a settings object in memory, with no file read or written. `changed`: the install
+// would rewrite the file.
+function mergeSettingsInto(settings, other, channelRules, dropRules = [], pluginHooks = false) {
   const hooksRemoved = removeRetiredHooks(settings);
   const hooksMoved = pluginHooks ? [] : [...updateHookMatchers(settings), ...updateHookCommands(settings)];
   const hooksAdded = pluginHooks ? [] : addMissingHooks(settings, other);
   const channel = addChannelAllowRules(settings, other, channelRules, dropRules);
   const permissionsAdded = [...channel.added, ...addApprovalDenyRules(settings, other)];
-  if (
+  const changed =
     hooksRemoved.length > 0 ||
     hooksMoved.length > 0 ||
     hooksAdded.length > 0 ||
     permissionsAdded.length > 0 ||
-    channel.changed
-  ) {
-    writeAtomic(settingsPath, JSON.stringify(settings, null, 2));
+    channel.changed;
+  return { hooksAdded, hooksRemoved, permissionsAdded, changed };
+}
+
+// `437`: what a flagless install would leave in `projectDir`'s tracked `.claude/settings.json`, computed in
+// memory: the `290` migration to plugin hooks, then the committed-mode merge (an exclude-mode install changes the
+// shared file only by that migration). Reads both settings files and the git exclude file; writes nothing. The
+// gitignored settings.local.json is only read, as the install reads it (hooks or rules already there are not
+// added to the shared file). `pnpm refresh:runtime` in a Docker worker compares this with the file on disk to
+// know whether the host is still needed. Returns the settings object (`{}` for an absent or unparsable file, as
+// the install reads it).
+function plannedSharedSettings(projectDir, { env = process.env } = {}) {
+  const claudeDir = path.join(projectDir, ".claude");
+  const settings = readSettingsFile(path.join(claudeDir, "settings.json"));
+  const other = readSettingsFile(path.join(claudeDir, "settings.local.json"));
+  const skillAvailability = require("./lib/maestro-skill-availability.cjs");
+  const delivery = skillAvailability.hookDelivery(projectDir, { env });
+  const isObject = (s) => s && typeof s === "object" && !Array.isArray(s);
+  if (delivery.protected) for (const s of [settings, other]) if (isObject(s)) skillAvailability.removeMaestroHooks(s);
+  if ((previousIgnoreMode(projectDir) || "committed") === "committed") {
+    const [anchoredRule, absoluteRule] = channelAllowRules(projectDir);
+    mergeSettingsInto(settings, other, [anchoredRule], [absoluteRule], delivery.protected);
   }
-  return { hooksAdded, hooksRemoved, permissionsAdded };
+  return settings;
 }
 
 // `290`: remove every Maestro hook registration (the replaceable `.claude/scripts` form) from each settings
@@ -1357,6 +1401,7 @@ module.exports = {
   workerSandboxEntries,
   launchesAllowReadEntries,
   LEGACY_CHANNEL_WRITE_ALLOW_RULE,
+  plannedSharedSettings,
 };
 
 // The refusal `main()` prints when the project's stamped runtime is NEWER than this plugin, or null.
@@ -1408,6 +1453,7 @@ function main() {
     // `--allow-downgrade` is a bare boolean; every other flag takes the next argument as its value.
     if (argv[i] === "--allow-downgrade") flags["allow-downgrade"] = true;
     else if (argv[i] === "--checkout-seeds") flags["checkout-seeds"] = true;
+    else if (argv[i] === "--skip-settings") flags["skip-settings"] = true;
     else if (argv[i].startsWith("--")) flags[argv[i].slice(2)] = argv[++i] ?? "";
     else positional.push(argv[i]);
   }
@@ -1467,11 +1513,7 @@ function main() {
   // An absent flag on a project this installer already put in `ignored` or `maestro-only` mode (its
   // marker or block is in the exclude file) keeps that mode, so /maestro-update, which runs the
   // installer without a flag, never writes the tracked settings.json or the committed .gitignore block.
-  const previousMode = (() => {
-    const p = resolveGitExcludePath(projectDir);
-    if (!p || !fs.existsSync(p)) return null;
-    return excludeModeOf(fs.readFileSync(p, "utf8"));
-  })();
+  const previousMode = previousIgnoreMode(projectDir);
   const ignoreMode = flags["ignore-mode"] === undefined ? previousMode || "committed" : flags["ignore-mode"];
   // Both exclude-file modes keep Maestro out of the tracked settings.json and .gitignore.
   const excludeMode = ignoreMode !== "committed";
@@ -1521,6 +1563,8 @@ function main() {
   // recorded, same as omitting the flag entirely.
   // `171`: --checkout-seeds reads no machine-wide store, this one included.
   const checkoutSeeds = flags["checkout-seeds"] === true;
+  // `437`: --skip-settings writes neither settings file, the git exclude file nor the git hooks folder.
+  const skipSettings = flags["skip-settings"] === true;
   let projectTagsCatalog = [];
   try {
     if (!checkoutSeeds) {
@@ -1586,7 +1630,9 @@ function main() {
     // Switching from `maestro-only` to `ignored` drops the block first; `maestro-only` replaces an
     // `ignored` pair or the hand-made layout itself (`migrated`).
     let gitExclude = null;
-    if (ignoreMode === "ignored") {
+    if (skipSettings) {
+      // `437`: the git exclude file is left as it is.
+    } else if (ignoreMode === "ignored") {
       if (fs.existsSync(gitExcludePath)) {
         const stripped = stripMaestroOnlyBlock(fs.readFileSync(gitExcludePath, "utf8"));
         if (stripped.removed) writeAtomic(gitExcludePath, stripped.text);
@@ -1636,16 +1682,23 @@ function main() {
     // `.claude/scripts` hook runs a file a sandboxed session can replace) and the ones found are removed.
     const skillAvailability = require("./lib/maestro-skill-availability.cjs");
     const delivery = skillAvailability.hookDelivery(projectDir);
-    const hooksMigrated = delivery.protected ? migrateToPluginHooks([sharedSettings, localSettings]) : [];
+    const hooksMigrated =
+      delivery.protected && !skipSettings ? migrateToPluginHooks([sharedSettings, localSettings]) : [];
     const oldFormWorktrees = delivery.protected
       ? skillAvailability.oldFormWorktrees(skillAvailability.linkedWorktrees(projectDir))
       : [];
-    const { hooksAdded, hooksRemoved, permissionsAdded } = excludeMode
-      ? mergeSettings(localSettings, sharedSettings, [anchoredRule, absoluteRule], [], delivery.protected)
-      : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule], delivery.protected);
-    if (!excludeMode) permissionsAdded.push(...mergeLocalChannelRule(localSettings, sharedSettings, projectDir));
-    // `248`: both modes keep the workers cache allowed write in the (gitignored) local file.
-    permissionsAdded.push(...mergeLocalSandboxWrite(localSettings, projectDir));
+    // `437`: --skip-settings leaves both files untouched, by this option and never by a caught write error, so
+    // every later step still runs.
+    const { hooksAdded, hooksRemoved, permissionsAdded } = skipSettings
+      ? { hooksAdded: [], hooksRemoved: [], permissionsAdded: [] }
+      : excludeMode
+        ? mergeSettings(localSettings, sharedSettings, [anchoredRule, absoluteRule], [], delivery.protected)
+        : mergeSettings(sharedSettings, localSettings, [anchoredRule], [absoluteRule], delivery.protected);
+    if (!skipSettings) {
+      if (!excludeMode) permissionsAdded.push(...mergeLocalChannelRule(localSettings, sharedSettings, projectDir));
+      // `248`: both modes keep the workers cache allowed write in the (gitignored) local file.
+      permissionsAdded.push(...mergeLocalSandboxWrite(localSettings, projectDir));
+    }
     // After the settings write: a crash between the two leaves a harmless unreferenced file, never
     // a hook pointing at a file that is gone.
     const retiredScriptsRemoved = [];
@@ -1708,11 +1761,14 @@ function main() {
         }
       }
     }
-    const secretScan = skillAvailability.applySecretScan(projectDir, {
-      setting: skillAvailability.secretScanSetting(secretScanConfig),
-      run: runProcess,
-      node: process.execPath,
-    });
+    // `437`: --skip-settings never writes the git hooks folder.
+    const secretScan = skipSettings
+      ? null
+      : skillAvailability.applySecretScan(projectDir, {
+          setting: skillAvailability.secretScanSetting(secretScanConfig),
+          run: runProcess,
+          node: process.execPath,
+        });
 
     // Stamp runtimeVersion last, after every file it describes is current on disk. Mirrors
     // apps/maestro/src/core/install.ts's installRuntime() so both delivery paths produce the same
@@ -1762,6 +1818,7 @@ function main() {
         runtimeVersion,
         runtimeVersionUpdated,
         checkoutSeeds,
+        settingsSkipped: skipSettings,
         reportsSync,
         handoffsSync,
         formatterIgnore: formatterIgnoreResult.files,

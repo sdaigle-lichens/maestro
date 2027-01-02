@@ -108,17 +108,17 @@ describe("the manager skill names who merges a containerized worker's task (189)
 // the template keeps one pointer line; the manager describes one combined request for workers waiting together.
 // Wording tests only: they show the instruction exists where the agent reads it, not that the agent obeys it.
 describe("the containerized refresh instruction is written in full only in land-the-task step 5 (372)", () => {
-  const FULL_LEAD = "In a containerized worker never run `pnpm refresh:runtime`";
+  const FULL_LEAD = "A containerized worker runs `pnpm refresh:runtime` itself";
 
-  it("land-the-task step 5 keeps the exact --dir command, 'never plain', 'on the host', and the parity plus affected-tests re-run", () => {
+  it("land-the-task step 5 states the self-run rule, the host line, 'never plain', the wait and the parity plus affected-tests re-run", () => {
     // 374: step 5 points to the containerized reference, whose step 5 section holds the paragraph.
     expect(fs.readFileSync(LAND, "utf8")).toContain(
-      "[references/containerized-worker.md](references/containerized-worker.md) says how the host runs it"
+      "[references/containerized-worker.md](references/containerized-worker.md) says how."
     );
     const text = fs.readFileSync(LAND_CONTAINER, "utf8");
     const at = text.indexOf(FULL_LEAD);
     expect(at).toBeGreaterThan(-1);
-    const step5 = text.indexOf("## Step 5: `pnpm refresh:runtime` runs on the host");
+    const step5 = text.indexOf("## Step 5: run `pnpm refresh:runtime` yourself (`437`)");
     const step6 = text.indexOf("\n## ", step5 + 5);
     expect(step5).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(step5);
@@ -149,7 +149,7 @@ describe("the containerized refresh instruction is written in full only in land-
     const text = renderRuntime("worker", true);
     const lines = text.split("\n").filter((l) => l.includes("refresh:runtime"));
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain("never run `pnpm refresh:runtime` in the container");
+    expect(lines[0]).toContain("run `pnpm refresh:runtime` yourself, in your own worktree");
     expect(lines[0]).toContain("land-the-task step 5 says how");
     expect(text).not.toContain("pnpm --dir");
   });

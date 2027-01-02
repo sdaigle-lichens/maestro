@@ -88,8 +88,7 @@ the approval, human-review and question gates, and parts of `maestro-task-status
   `formatServicesRemoval`. `finish-worker` calls them for a Docker worker with no guard.
 - `worktree-footprint.ts`: `OS_JUNK_FILES`, read with no guard to treat a task folder holding only OS junk
   as missing. `worktree.ts`: `mainCheckoutRoot`, `worktreePathFor`.
-- `worker-runtime.ts`: `isContainerWorker`, `refreshRuntimeWords` (`maestro-task-status.cjs`'s refresh
-  hint), `WORKER_BASE_ENV`, `mergeTurnInstall` (`457`: the install step of a Docker worker's merge turn;
+- `worker-runtime.ts`: `isContainerWorker`, `WORKER_BASE_ENV`, `mergeTurnInstall` (`457`: the install step of a Docker worker's merge turn;
   `maestro-epic.cjs` calls it with no guard, for a Docker worker only); `worker-image-record.ts`:
   `unknownImageCheck`.
 

@@ -118,8 +118,8 @@ rule names.
 
 ## 5. Rebuild generated files
 
-If the project documents a generation step for files this task touched, run it from `<WT>`, then `git -C <WT> status --short`. A sandbox-blocked path gets the `!` hand-off. In a containerized worker,
-[references/containerized-worker.md](references/containerized-worker.md) says how the host runs it.
+If the project documents a generation step for files this task touched, run it from `<WT>`, then `git -C <WT> status --short`. A sandbox-blocked path gets the `!` hand-off. A containerized worker runs it itself:
+[references/containerized-worker.md](references/containerized-worker.md) says how.
 
 If steps 3 to 5 changed anything, commit it once approved (**Asking for an approval**, `commit`, the
 new HEAD) and take the new SHA.
