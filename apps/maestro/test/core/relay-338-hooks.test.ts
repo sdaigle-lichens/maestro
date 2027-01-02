@@ -689,14 +689,19 @@ describe("342 S5: the CLI reaches the pane runner, and a rejection never reads a
     expect(h.typed()).toBe(typedByHost);
   });
 
-  it("(b) a container's own fresh redirect with --note prints the note back and types nothing", () => {
+  it("(b) a container's own fresh redirect is refused: nothing is recorded and nothing is typed (462)", () => {
     const h = fakeHerdr();
+    const stateFile = path.join(root, ".claude", "epics", EPIC, "state.json");
+    const before = fs.readFileSync(stateFile, "utf8");
     const c = epicCli(["review-verdict", "--task", TASK, "redirect", "--note", noteFile("Tighten the test.")], {
       MAESTRO_WORKER_RUNTIME: "docker",
       PATH: h.PATH,
     });
-    expect(c.code).toBe(0);
-    expect(c.stdout).toContain("Manager's note: Tighten the test.");
+    expect(c.code).not.toBe(0);
+    expect(c.stderr).toContain("no verdict is recorded yet");
+    expect(c.stdout).not.toContain("Manager's note");
+    expect(fs.readFileSync(stateFile, "utf8")).toBe(before);
+    expect(fs.existsSync(path.join(root, ".claude", "epics", EPIC, ".verdicts"))).toBe(false);
     expect(h.typed()).toBe("");
   });
 

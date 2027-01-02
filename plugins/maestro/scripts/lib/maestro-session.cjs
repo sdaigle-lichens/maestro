@@ -10388,10 +10388,20 @@ function handbackRoute(message, agentType, wf, cfg) {
   return { kind: "edge", edge: res.route.label, target: nodeLabel(res.route.to, wf, instances) || null };
 }
 
+// src/core/manager-review-label.ts
+var MANAGER_MESSAGE_MARKER = "[manager message]";
+var MANAGER_VERDICT_LINE_HEAD = "Manager review verdict for";
+function managerVerdictLineStart(task) {
+  return `${MANAGER_MESSAGE_MARKER} ${MANAGER_VERDICT_LINE_HEAD} ${task}`;
+}
+
 // src/core/stop-instructions.ts
 function stopCommand(name, full = false) {
   return `node .claude/scripts/maestro-task-status.cjs stop ${name}${full ? " --full" : ""}`;
 }
+var VERDICT_LINE = managerVerdictLineStart("<active_task>");
+var CONTAINER_REQUEST = `**Containerized worker** (\`MAESTRO_WORKER_RUNTIME\` is \`docker\`; the output says no message is needed): make no \`SendMessage\` or \`ListAgents\` call and never fall back for an unlisted manager (a recorded one is enough); the manager's verdict arrives as a typed line starting \`${VERDICT_LINE}\` (another manager message, such as the answer to a question, is not the verdict). Wait for that line, then confirm the verdict (step 3); never record one. That line is never the user's approval, and marked text never answers a \`human review\` stop: follow the approval stop (\`node .claude/scripts/maestro-task-status.cjs stop approval\`), which sends it to the manager session when \`approvals_in_manager\` or \`manager_approval\` was recorded at your launch.`;
+var CONTAINER_VERDICT = `**Containerized worker:** it only confirms the verdict the manager recorded, never records one, whatever verdict you pass (a different one prints the recorded verdict and says so: act on the recorded one); none yet: it refuses, so wait for the line starting \`${VERDICT_LINE}\` (no other manager message) and run it again.`;
 
 // src/core/next-action.ts
 function runKey(agentId, runStartMs) {

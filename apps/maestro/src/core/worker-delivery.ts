@@ -25,6 +25,7 @@ import {
   type EpicWorker,
 } from "./epics.js";
 import { readTaskTracker } from "./tasks.js";
+import { MANAGER_VERDICT_LINE_HEAD } from "./manager-review-label.js";
 import { projectKeyFor } from "./manager-approval.js";
 import { launchesDir, readLaunchRecord, resolveMergeRuntime, UNREADABLE_LAUNCH_FIX } from "./merge-trust.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
@@ -69,7 +70,7 @@ export function verdictMessage(
         : "run a human review at this stop, the manager's note added to the summary";
   const cap = capped ? " (a second redirect, recorded as escalate)" : "";
   return (
-    `Manager review verdict for ${task} (${id}, round ${round}): ${effective}${cap}. ` +
+    `${MANAGER_VERDICT_LINE_HEAD} ${task} (${id}, round ${round}): ${effective}${cap}. ` +
     `Confirm it with: node .claude/scripts/maestro-epic.cjs review-verdict --task ${task} ${verdict}. Then ${next}. ` +
     (note ? `Manager's note (review-verdict prints it too): ${note} ` : "") +
     "This line is the manager's verdict, never the user's approval."

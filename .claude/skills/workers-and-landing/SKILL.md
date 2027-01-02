@@ -65,7 +65,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `manager-herdr-resume.ts` | `394`: herdr's stored resume command for a recorded manager, flag included (`446`: with `--autocompact 140k`). Behaviour: Herdr relay. |
 | `manager-watch-reminder.ts` | `446`: the SessionStart `watch_epic` reminder for a recorded manager (text only). Behaviour: maestro-architecture hooks. |
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
-| `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
+| `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas; `MANAGER_MESSAGE_MARKER`, `MANAGER_VERDICT_LINE_HEAD` and `managerVerdictLineStart` (the verdict line a container waits for; `epics.ts` re-exports them). |
 | `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
 
 ## Landing files

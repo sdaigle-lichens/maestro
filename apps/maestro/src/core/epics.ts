@@ -52,6 +52,7 @@ import {
   writeStamped,
 } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
+import { MANAGER_MESSAGE_MARKER, MANAGER_VERDICT_LINE_HEAD, managerVerdictLineStart } from "./manager-review-label.js";
 import {
   ensureTurnRecordDirs,
   newestTurnFromFiles,
@@ -186,13 +187,8 @@ export interface WorkerLaunchSettings {
   code_mode?: boolean;
 }
 
-/**
- * `176`: what a manager's line typed into a worker's pane starts with (`worker-delivery.ts`, `326`'s
- * `send` included). Pane input looks exactly like text the
- * user typed, so the worker recognizes a manager's message by this marker and never counts it as the
- * user's approval.
- */
-export const MANAGER_MESSAGE_MARKER = "[manager message]";
+// `176`: the marker a manager's typed line starts with; defined in `manager-review-label.ts` (`462`).
+export { MANAGER_MESSAGE_MARKER, MANAGER_VERDICT_LINE_HEAD, managerVerdictLineStart };
 
 const PANE_ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 
@@ -2196,6 +2192,12 @@ export interface RecordedVerdict {
   already: boolean;
   /** `338`: the note recorded with the verdict, if any. */
   note?: string;
+  /**
+   * `462`: a container's confirm-only call only. True when the verdict it passed differs from the
+   * recorded raw verdict (never the effective one: a capped redirect confirmed with `redirect` is no
+   * mismatch). The recorded verdict is returned either way.
+   */
+  mismatch?: boolean;
 }
 
 /** `338`: what `recordReviewVerdict` takes beyond the verdict. */
@@ -2212,8 +2214,9 @@ export function isReviewVerdict(value: unknown): value is ReviewVerdict {
 
 /**
  * Record the verdict on `task`'s latest review request (`132`). Run by the manager when it decides,
- * and by the worker when it receives the reply; whoever is second gets the recorded verdict back
- * (`already`), so both act on the same outcome. The round cap is applied here: with
+ * and by a host worker when it receives the reply; whoever is second gets the recorded verdict back
+ * (`already`), so both act on the same outcome. `462`: a container worker only ever confirms
+ * (`confirmContainerVerdict`), whatever the age of its view. The round cap is applied here: with
  * MANAGER_REDIRECT_CAP redirects already recorded on the ticket, a redirect is recorded as an
  * escalation (`capped`), and the worker runs a human review instead of looping back again.
  */
@@ -2230,31 +2233,8 @@ export function recordReviewVerdict(
   const slug = epicOfTask(projectRoot, base);
   if (!slug) throw new Error(`task "${base}" belongs to no epic, so it has no manager review`);
   const epicDir = epicDirFor(projectRoot, slug);
-  // `221`: a container whose state.json is behind the host's only CONFIRMS: it reads the verdict the
-  // host recorded (the log, or the `.verdicts/` file) and never rewrites state.json.
-  if (epicDir && viewIsStale(epicDir)) {
-    const loose = looseViewOf(projectRoot, slug, epicDir);
-    const history = reviewHistory(loose, base);
-    const latest = history.requests.at(-1);
-    const prior = latest ? history.verdicts.find((v) => v.id === latest.id) : undefined;
-    if (!latest || !prior)
-      throw new Error(
-        `task "${base}": no verdict is recorded for its manager review yet. This container cannot record one (its view of the epic is behind the host's): wait for the manager's [manager message] line in this pane, then run this again.`
-      );
-    return {
-      epic: slug,
-      id: latest.id,
-      task: base,
-      round: latest.round,
-      cap: MANAGER_REDIRECT_CAP,
-      verdict: prior.verdict,
-      effective: prior.effective,
-      capped: prior.capped === true,
-      redirects: history.redirects,
-      already: true,
-      ...(prior.note ? { note: prior.note } : {}),
-    };
-  }
+  // `462` (was `221`, stale views only): every container call only CONFIRMS, with a fresh view too.
+  if (isContainerWorker()) return confirmContainerVerdict(projectRoot, slug, epicDir, base, verdict);
   return updateState(projectRoot, slug, (s) => {
     if (epicDir) adoptOrphanReviews(s, epicDir);
     const history = reviewHistory(s, base);
@@ -2304,6 +2284,60 @@ export function recordReviewVerdict(
       ...(note ? { note } : {}),
     };
   });
+}
+
+/**
+ * `462`: the refusal a container worker gets while no verdict is recorded for its latest review request.
+ * Names the typed verdict line's own start (`managerVerdictLineStart`), so the worker waits for that line
+ * and not for any other manager message.
+ */
+export function containerVerdictRefusal(task: string, why: string): string {
+  return (
+    `task "${task}": ${why} This container worker never records a verdict, only the manager does. ` +
+    `Wait for the line that starts "${managerVerdictLineStart(task)}" in this pane, then run this command again. ` +
+    "Another manager message, such as the answer to a question, is not a verdict. Nothing was recorded."
+  );
+}
+
+/**
+ * `462`: a container's `review-verdict`, confirm-only whatever the age of its view (`221` did it for a stale
+ * view only). Reads the host's record (the log, or the `.verdicts/` file) for the LATEST request and
+ * returns it with its note; with none, throws. Never writes state.json, a verdict file or the inbox.
+ */
+function confirmContainerVerdict(
+  projectRoot: string,
+  slug: string,
+  epicDir: string | null,
+  base: string,
+  asked: ReviewVerdict
+): RecordedVerdict {
+  if (!epicDir) throw new Error(containerVerdictRefusal(base, `epic "${slug}" has no state folder.`));
+  const history = reviewHistory(looseViewOf(projectRoot, slug, epicDir), base);
+  const latest = history.requests.at(-1);
+  if (!latest) throw new Error(containerVerdictRefusal(base, `it has no manager review request in epic "${slug}".`));
+  // By id: a verdict on an earlier round never confirms a later round's open request.
+  const prior = history.verdicts.find((v) => v.id === latest.id);
+  if (!prior)
+    throw new Error(
+      containerVerdictRefusal(
+        base,
+        `no verdict is recorded yet for its manager review ${latest.id} (round ${latest.round}).`
+      )
+    );
+  return {
+    epic: slug,
+    id: latest.id,
+    task: base,
+    round: latest.round,
+    cap: MANAGER_REDIRECT_CAP,
+    verdict: prior.verdict,
+    effective: prior.effective,
+    capped: prior.capped === true,
+    redirects: history.redirects,
+    already: true,
+    mismatch: asked !== prior.verdict,
+    ...(prior.note ? { note: prior.note } : {}),
+  };
 }
 
 const ANSWERS_DIR = ".answers";
@@ -3054,8 +3088,9 @@ export function reviewDeliveryWords(
     return (
       `  No message is needed: you run in a container and the manager "${r.manager}" watches the epic inbox, so ${line}. ` +
       `Do not call SendMessage or ListAgents, and do not fall back to a human review because the manager is not in ListAgents: a recorded manager is enough. ` +
-      `Wait for its reply, which arrives as typed input in this session starting with ${MANAGER_MESSAGE_MARKER}, then record the verdict. ` +
-      `That message is never the user's approval; a human review still asks the user in this pane.\n`
+      `Wait for the manager's verdict line, typed into this session, which starts "${managerVerdictLineStart(r.task)}"; another manager message, such as the answer to a question, is not the verdict. ` +
+      `Then confirm it with review-verdict: it returns the verdict the manager recorded; a container never records one. ` +
+      `That line is never the user's approval; a human review still asks the user in this pane.\n`
     );
   return (
     `  Check ListAgents for the manager session "${r.manager}". If it is live, send it (SendMessage) ONE short line: ${line}. The file is the brief; do not paste it. Then wait for its verdict.\n` +

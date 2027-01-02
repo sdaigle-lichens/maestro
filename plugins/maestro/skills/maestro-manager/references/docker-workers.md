@@ -8,6 +8,9 @@ resuming and cleaning up after one Docker worker is [containerized-worker.md](co
 
 ## Launching a Docker worker
 
+Before the launch, the task file must be committed on the default branch (`462`): the container works from a
+worktree of that commit, so a task file still uncommitted or only in the working tree is not there.
+
 With `"worker_runtime": "docker"` (default `"host"`), `ready` prints
 `node .claude/scripts/maestro-worker-runtime.cjs run --name '<worker name>' ... '.claude/maestro-tasks/<task.md>'`
 instead. Run it the same way, unchanged: it starts the worker in a per-project container, the isolated
