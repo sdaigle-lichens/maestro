@@ -10,12 +10,12 @@
     {
       "name": "task-437",
       "task": ".claude/maestro-tasks/437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
-      "pane": "w1:p33",
       "added_at": "2027-01-01T23:01:06.718Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2027-01-02T01:04:55.325Z"
     }
   ],
   "log": [
@@ -161,6 +161,21 @@
       "file": "inbox/r006-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
       "at": "2027-01-02T01:03:30.950Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "file": "inbox/r007-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2027-01-02T01:03:35.543Z",
+      "from": "task-437"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2027-01-02T01:03:35.878Z",
+      "by": "host merge"
     }
   ],
   "merge_turn": {
