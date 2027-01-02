@@ -67,6 +67,7 @@ question is open, and return once it is answered.
 | 18 | 454 replies to other sessions and worker tabs (guarded: cold review) | main | 452: workers-and-landing skill; 453: none listed. Parallel OK, the later one merges main. No plugin bump expected. Skill edits: commit and merge stops go to the user |
 | 19 | 453 finished-reply labels, no wasted steps (guarded: cold review) | main | Blocked by 451 and 452. Edits agents, skills, maestro.json: stops go to the user |
 | 20 | 455 picked answer leaves the chat at once, no double send | main | After 453 merged (user, 2026-12-31). Renderer only, no version bump expected |
+| 21 | 462 a container only confirms a review verdict | main | After 437 and 464 merged. Version and generated files with any other plugin task |
 
 - 452 (3e70e29a, r081): one instruction path for refresh, reviews, version bump and Docker merges; text only, no gate changed; suite green at d6116ce1 (13,528 passed, 22 skipped).
 - 452 limits: land-the-task SKILL.md is at 11,998 of 12,000 characters; no test covers the three-case refresh wording, DOCKER_RUNTIME_LINE, the launch-failed row, the size caps and the acknowledgement wording.
@@ -85,4 +86,5 @@ question is open, and return once it is answered.
 - 459 merged 2026-12-31 as ce1d68fe (local, not pushed), cleaned up; suite green at ad2d22bb on the second run (13,906 passed, 22 skipped). First run red: 37 timeouts in 456's maestro-settings-page test, which passes alone (p062, no task).
 - 463 merged 2027-01-01 as 7357b869 (local, not pushed), cleaned up; suite green at db06e406. Cascade cause was an open act() scope left by a timed-out mount (q014), not the late render the ticket assumed. First merge refused: 464 landed during its turn (p063).
 - 437 (lone task) merged 2027-01-01 as da44ca3f (local, not pushed; plugin 0.16.198), cleaned up; suite green at 6c72b418. Replaces "a Docker worker's refresh is always a host step": the worker runs `refresh:runtime` in its own worktree, settings skipped; host line only when its run says `needs the host`. Host workers unchanged.
+- 462 merged 2027-01-01 as e6a9f158 (local, not pushed; plugin 0.16.199), cleaned up; suite green at 77e00014. A container's `review-verdict` only confirms the host's recorded verdict and note; none recorded: exits non-zero, writes nothing. Host workers may still record one first. 466 (other epic) shares generated libs and version: it merges main and bumps again.
 - 437 leftover, no ticket: `maestro-check-runtime.cjs:242,253` still says the refresh is "on the host, never in this container".

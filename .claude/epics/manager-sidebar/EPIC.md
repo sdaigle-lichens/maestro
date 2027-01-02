@@ -76,7 +76,8 @@ in its own commit, checked again against the handed commit in its merge turn (ru
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 1 | 462 | main | 437 and 464 merged: no open sibling in this epic. Version and generated files with any other plugin task: later one merges main and bumps again |
+
+No unmerged task (2027-01-01).
 
 459 merged 2026-12-31 as ce1d68fe (local, not pushed), cleaned up: see EPIC-decisions.md. Hand checks owed: Allow once and Deny on an other session with
 two commands waiting; on a host worker; on a Docker worker, including that its pane reads `blocked` and the card appears.
@@ -185,7 +186,7 @@ with sound; badge for blocked workers; message times; collapsed screen when butt
 Test notification from the branded app shown and clicked on the user's Mac: `.claude/maestro-tasks/notes/desktop-notification-check.md`.
 450 needs a recording by the user: Bash, file edit, one web or MCP tool, each prompt left open ~10 s, with herdr's status per second.
 The manager writes the recorder (watch only, presses nothing) and redacts the result into `permission-prompt-screen.md`.
-462 (container only confirms a verdict; p056 p057 p015) and 463 (456's settings page test; p062) written 2026-12-31, task files at 7f7d9010. 463 and 437 merged 2027-01-01 (see EPIC-decisions.md); 462 cleared to start (user). Post-mortem review complete.
+462 (container only confirms a verdict; p056 p057 p015) and 463 (456's settings page test; p062) written 2026-12-31, task files at 7f7d9010. 462, 463 and 437 merged 2027-01-01 (see EPIC-decisions.md). Post-mortem review complete.
 
 437 (lone task): merged, see EPIC-decisions.md. 447 belongs to no epic: not ours to start.
 
