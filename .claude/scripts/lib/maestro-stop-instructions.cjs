@@ -382,6 +382,8 @@ var STATUS_FILE = "status.json";
 function tasksDirFor(projectRoot) {
   return import_node_path28.default.join(mainCheckoutRoot(projectRoot), TASKS_SUBDIR);
 }
+var POST_MORTEM_HEADING = /^##[^\S\r\n]+Post-Mortem[^\S\r\n]*$(?:[^\S\r\n]*\r?\n)*/m;
+var POST_MORTEM_HEADINGS = new RegExp(POST_MORTEM_HEADING.source, "gm");
 function readStatusMap(dir) {
   try {
     return statusMapOf(import_node_fs29.default.readFileSync(import_node_path28.default.join(dir, STATUS_FILE), "utf8"));
@@ -759,11 +761,9 @@ var ROUTING = `Routing rules (Step 3), for the rest of this run.
 If the hook didn't run, run \`node .claude/scripts/maestro-task-status.cjs next\`: it settles the log and prints the action line.`;
 var POST_MORTEM = `Step 5, the post mortem.
 
-Write each problem as the bullets below, in user style (the user reads them), to a scratch file and append them with \`node .claude/scripts/maestro-task-status.cjs post-mortem --file <bullets.md>\`{{CONTAINER}}. \`/maestro-post-mortem\`, if run, fills in the \`Fix:\` lines. A clean session writes nothing.
+Write each problem as the bullets below, in user style (the user reads them), to a scratch file and append them with \`node .claude/scripts/maestro-task-status.cjs post-mortem --file <bullets.md>\`, which adds the \`## Post-Mortem\` heading{{CONTAINER}}. \`/maestro-post-mortem\`, if run, fills in the \`Fix:\` lines. A clean session writes nothing.
 
 \`\`\`markdown
-## Post-Mortem
-
 - **Problem:** <what went wrong>
   **Fix:** none
 \`\`\`

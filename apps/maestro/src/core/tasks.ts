@@ -80,13 +80,40 @@ export function parseBlockedBy(content: string): string[] {
   return Array.from(new Set(refs.map((r) => r.replace(/`/g, ""))));
 }
 
+/** A `## Post-Mortem` heading line with the blank lines after it, never the next line's indentation. */
+const POST_MORTEM_HEADING = /^##[^\S\r\n]+Post-Mortem[^\S\r\n]*$(?:[^\S\r\n]*\r?\n)*/m;
+const POST_MORTEM_HEADINGS = new RegExp(POST_MORTEM_HEADING.source, "gm");
+
+/**
+ * `464`: the exact text of a task file's Post-Mortem section, heading included. Unlike `sectionOf`,
+ * another `## Post-Mortem` heading never ends it: only a different `## ` heading does. For a save,
+ * which finds the section by this text; a reader uses `extractPostMortemSection`.
+ */
+function rawPostMortemSection(content: string): string | null {
+  const start = content.search(POST_MORTEM_HEADING);
+  if (start === -1) return null;
+  const rest = content.slice(start);
+  const nextHeading = rest.slice(1).search(/^##(?![^\S\r\n]+Post-Mortem[^\S\r\n]*$)\s/m);
+  return nextHeading === -1 ? rest : rest.slice(0, nextHeading + 1);
+}
+
 /**
  * Pull the "## Post-Mortem" section (heading included) the orchestrator or `/maestro-post-mortem`
- * appended to a task file, if any — cut by the same `sectionOf` as `parseBlockedBy`; the two
- * sections mean different things and can both be present.
+ * appended to a task file, if any, with repeated heading lines left out (`464`). Every reader of the
+ * section uses this rule; `maestro-tasks.cjs` carries its twin for the scripts.
  */
 export function extractPostMortemSection(content: string): string | null {
-  return sectionOf(content, /^##\s+Post-Mortem\s*$/m)?.trim() ?? null;
+  const section = rawPostMortemSection(content);
+  if (section === null) return null;
+  return `## Post-Mortem\n\n${section.replace(POST_MORTEM_HEADINGS, "")}`.trim();
+}
+
+/** The bullets of a text to save, without a `## Post-Mortem` heading at its top; throws when none are left. */
+function postMortemBullets(text: string): string {
+  let bullets = text.trim();
+  while (bullets.search(POST_MORTEM_HEADING) === 0) bullets = bullets.replace(POST_MORTEM_HEADING, "").trim();
+  if (!bullets) throw new Error("no problem to record: the text is empty or holds only the ## Post-Mortem heading");
+  return bullets;
 }
 
 function readStatusMap(dir: string): StatusMap {
@@ -362,7 +389,8 @@ export function setTaskEpic(projectRoot: string, filenames: string[], epic: stri
  * `200`: appends `text` (bullets) to a task file's `## Post-Mortem` section, creating the section when
  * absent, and re-stamps the file it wrote, so a container's own Maestro write never locks it out of its
  * next command. Any other edit made in a container stays refused until the host syncs. A stale task view
- * is refused first. False for an unknown task. Twin of `appendPostMortem` in maestro-tasks.cjs.
+ * is refused first. `464`: a `## Post-Mortem` heading at the top of `text` is ignored, and a text with no
+ * bullets is refused (throws). False for an unknown task. Twin of `appendPostMortem` in maestro-tasks.cjs.
  */
 export function appendPostMortem(projectRoot: string, filename: string, text: string): boolean {
   const dir = tasksDirFor(projectRoot);
@@ -371,8 +399,8 @@ export function appendPostMortem(projectRoot: string, filename: string, text: st
   if (!listTaskFiles(dir).includes(filename)) return false;
   const file = path.join(dir, filename);
   const content = fs.readFileSync(file, "utf8");
-  const bullets = text.trim();
-  const section = sectionOf(content, /^##\s+Post-Mortem\s*$/m);
+  const bullets = postMortemBullets(text);
+  const section = rawPostMortemSection(content);
   let next: string;
   if (section === null) {
     next = `${content.replace(/\s*$/, "\n")}\n## Post-Mortem\n\n${bullets}\n`;
