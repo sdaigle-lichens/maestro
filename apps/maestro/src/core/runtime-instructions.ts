@@ -80,11 +80,9 @@ If the hook didn't run, run \`node .claude/scripts/maestro-task-status.cjs next\
 /** Step 5 (`419`, moved from the template). */
 const POST_MORTEM = `Step 5, the post mortem.
 
-Write each problem as the bullets below, in user style (the user reads them), to a scratch file and append them with \`node .claude/scripts/maestro-task-status.cjs post-mortem --file <bullets.md>\`{{CONTAINER}}. \`/maestro-post-mortem\`, if run, fills in the \`Fix:\` lines. A clean session writes nothing.
+Write each problem as the bullets below, in user style (the user reads them), to a scratch file and append them with \`node .claude/scripts/maestro-task-status.cjs post-mortem --file <bullets.md>\`, which adds the \`## Post-Mortem\` heading{{CONTAINER}}. \`/maestro-post-mortem\`, if run, fills in the \`Fix:\` lines. A clean session writes nothing.
 
 \`\`\`markdown
-## Post-Mortem
-
 - **Problem:** <what went wrong>
   **Fix:** none
 \`\`\`
